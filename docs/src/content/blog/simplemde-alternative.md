@@ -1,16 +1,16 @@
 ---
 title: "SimpleMDE Alternative: The Diff Is Smaller Than You Think"
-description: "SimpleMDE has not shipped a commit since June 2024 and has 200+ open issues. Here is how to move to markdown-text-editor, including the option and toolbar mapping, and an honest list of what you lose."
-metaTitle: "SimpleMDE Alternative — Migration Guide | Frutjam"
-metaDescription: "A practical SimpleMDE migration guide: option mapping, toolbar names, the sync code you delete, and what is missing. SimpleMDE is unmaintained since June 2024."
+description: "SimpleMDE has not shipped a commit since June 2016 and has 290+ open issues. Here is how to move to markdown-text-editor, including the option and toolbar mapping, and an honest list of what you lose."
+metaTitle: "SimpleMDE Alternative: Migration Guide | Frutjam"
+metaDescription: "A practical SimpleMDE migration guide: option mapping, toolbar names, the sync code you delete, and what is missing. SimpleMDE is unmaintained since June 2016."
 image: "https://cdn.frutjam.com/media/blog/posts/simplemde-alternative.jpg"
 imageAlt: "Screen-print illustration of a dusty abandoned panel beside a working one, a single cable being unplugged from the first and seated into the second"
 createdAt: "2026-10-20T00:00:00+00:00"
-updatedAt: "2026-11-05T00:00:00+00:00"
+updatedAt: "2026-12-07T00:00:00+00:00"
 draft: false
 ---
 
-SimpleMDE's last commit was June 2024. It has 200+ open issues and 10,000+ stars, which is an awkward combination: enough people depend on it that it still does 94,000 installs a month, and nobody is answering any of them.
+SimpleMDE's last commit landed in June 2016, and the last release, 1.11.2, went out the same day. It has 290+ open issues and 10,000+ stars, which is an awkward combination: enough people depend on it that it still does 130,000 installs a month, and nobody has answered any of them in over ten years.
 
 If you're on it, you've probably already decided to move. This is the part nobody writes down: what the migration actually costs.
 
@@ -113,7 +113,7 @@ Everything else has an equivalent, including fullscreen and side-by-side preview
 
 ## If you're on EasyMDE instead
 
-EasyMDE is the maintained fork and does nearly a million installs a month, so "it's abandoned" doesn't apply to it. The migration is almost identical, since the API barely diverged.
+EasyMDE is the maintained fork and does 1.2 million installs a month, so "it's abandoned" doesn't apply to it. The migration is almost identical, since the API barely diverged.
 
 But the reason to move is different. It isn't maintenance, it's that EasyMDE also replaces the textarea, so you keep the sync code and everything that reads the form early still reads an empty string: `FormData`, htmx, Turbo, unsaved-changes guards, server-side validation. If none of that has ever bitten you, EasyMDE is a perfectly good editor and you should stay on it.
 
@@ -121,6 +121,6 @@ But the reason to move is different. It isn't maintenance, it's that EasyMDE als
 
 The realistic migration is: change the constructor, rename four toolbar entries, delete the sync handler, re-test the form.
 
-If you hit something this guide doesn't cover, [open an issue](https://github.com/nezanuha/markdown-text-editor/issues) — unlike the repo you're leaving, someone reads them.
+If you hit something this guide doesn't cover, [open an issue](https://github.com/nezanuha/markdown-text-editor/issues). Unlike the repo you're leaving, someone reads them.
 
 [Full documentation](https://frutjam.com/plugins/markdown-editor) · framework guides for [Django](https://frutjam.com/blog/django-markdown-editor-textarea), [Laravel](https://frutjam.com/blog/laravel-markdown-editor-textarea) and [plain JavaScript](https://frutjam.com/blog/javascript-markdown-editor-textarea).
