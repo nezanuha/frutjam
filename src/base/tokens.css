@@ -1,3 +1,82 @@
+/*
+ * Semantic tokens: surfaces, text tiers, borders, interaction fills and the
+ * focus ring. Every one is derived from the theme's own colors, so a theme
+ * that sets only --color-base / --color-on-base / --color-primary still gets
+ * all of them.
+ *
+ * They live in @layer theme, ahead of the theme files, so a theme can set any
+ * of them directly and win: the built-in themes and anything an author writes
+ * in @layer theme come later, and unlayered or @layer base rules beat it
+ * outright. They still land after Tailwind's own `--color-line:
+ * var(--color-line)` passthrough, which would otherwise be a cycle.
+ *
+ * Rules:
+ *  - line is decorative (dividers, card edges) and may sit under 3:1.
+ *  - line-strong is for anything a user must see to operate a control
+ *    (WCAG 1.4.11): at least 3:1 against every surface below.
+ *  - on-base-muted is secondary text; on-base-subtle is the floor for
+ *    placeholder and helper text. Both at least 4.5:1 on every surface,
+ *    base-soft included, because input-soft draws its placeholder there.
+ *  - {role}-text is a role color that is safe for text on any surface.
+ * scripts/contrast.test.mjs measures all of this in every built-in theme.
+ */
+@layer theme {
+  :root,
+  [data-theme] {
+    /* ── Surfaces ────────────────────────────────────────────────────── */
+    --color-canvas: light-dark(
+      color-mix(in oklch, var(--color-on-base) 3%, var(--color-base)),
+      color-mix(in oklch, black 25%, var(--color-base))
+    );
+    --color-base-raised: light-dark(
+      var(--color-base),
+      color-mix(in oklch, var(--color-on-base) 6%, var(--color-base))
+    );
+    --color-base-sunken: light-dark(
+      color-mix(in oklch, var(--color-on-base) 5%, var(--color-base)),
+      color-mix(in oklch, black 20%, var(--color-base))
+    );
+
+    /* ── Interaction fills ───────────────────────────────────────────── */
+    --color-base-hover: light-dark(
+      color-mix(in oklch, var(--color-on-base) 5%, var(--color-base)),
+      color-mix(in oklch, var(--color-on-base) 8%, var(--color-base))
+    );
+    --color-base-pressed: light-dark(
+      color-mix(in oklch, var(--color-on-base) 9%, var(--color-base)),
+      color-mix(in oklch, var(--color-on-base) 14%, var(--color-base))
+    );
+    --color-base-selected: light-dark(
+      color-mix(in oklch, var(--color-primary) 8%, var(--color-base)),
+      color-mix(in oklch, var(--color-primary) 16%, var(--color-base))
+    );
+
+    /* ── Text tiers ──────────────────────────────────────────────────── */
+    --color-on-base-muted: color-mix(in oklch, var(--color-on-base) 72%, var(--color-base));
+    --color-on-base-subtle: color-mix(in oklch, var(--color-on-base) 62%, var(--color-base));
+
+    /* ── Borders ─────────────────────────────────────────────────────── */
+    --color-line: light-dark(
+      color-mix(in oklch, var(--color-on-base) 12%, var(--color-base)),
+      color-mix(in oklch, var(--color-on-base) 20%, var(--color-base))
+    );
+    --color-line-strong: color-mix(in oklch, var(--color-on-base) 50%, var(--color-base));
+
+    /* ── Focus ring ──────────────────────────────────────────────────── */
+    --color-ring: var(--color-primary);
+
+    /* ── Role colors safe for text ───────────────────────────────────── */
+    --color-neutral-text:   light-dark(var(--color-neutral-700),   var(--color-neutral-300));
+    --color-primary-text:   light-dark(var(--color-primary-700),   var(--color-primary-300));
+    --color-secondary-text: light-dark(var(--color-secondary-700), var(--color-secondary-300));
+    --color-accent-text:    light-dark(var(--color-accent-700),    var(--color-accent-300));
+    --color-info-text:      light-dark(var(--color-info-700),      var(--color-info-300));
+    --color-success-text:   light-dark(var(--color-success-700),   var(--color-success-300));
+    --color-warning-text:   light-dark(var(--color-warning-800),   var(--color-warning-300));
+    --color-error-text:     light-dark(var(--color-error-700),     var(--color-error-300));
+  }
+}
+
 @layer base {
   :root,
   [data-theme] {
@@ -30,7 +109,7 @@
     --color-base-200: color-mix(in oklch, var(--color-on-base) 16%, var(--color-base) 84%);
     --color-base-300: color-mix(in oklch, var(--color-on-base) 26%, var(--color-base) 74%);
     --color-base-400: color-mix(in oklch, var(--color-on-base) 36%, var(--color-base) 64%);
-    --color-base-500: var(--color-base);
+    --color-base-500: color-mix(in oklch, var(--color-on-base) 45%, var(--color-base) 55%);
     --color-base-600: color-mix(in oklch, var(--color-on-base) 50%, var(--color-base) 50%);
     --color-base-700: color-mix(in oklch, var(--color-on-base) 62%, var(--color-base) 38%);
     --color-base-800: color-mix(in oklch, var(--color-on-base) 74%, var(--color-base) 26%);

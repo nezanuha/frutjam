@@ -15,13 +15,16 @@
     --color-input-active: var(--color-base-active);
     --color-on-input-active: var(--color-on-base);
 
+    /* The control's edge; separate from -active, which also fills the file button on hover. */
+    --color-input-border: var(--color-line-strong);
+
     --input--inline: 0.75rem;
     --input--block: 0.625rem;
     --input--font-size: 1rem;
 
     border-width: 1px;
     border-style: solid;
-    border-color: var(--color-input-active);
+    border-color: var(--color-input-border);
     background-color: transparent;
 
     &:not([type="file"]){
@@ -48,7 +51,7 @@
 
     @variant placeholder {
         font-size: var(--input--font-size);
-        color: --alpha(var(--color-on-base) / 30%);
+        color: var(--color-on-base-subtle);
         font-weight: 400;
     }
 
@@ -69,7 +72,7 @@
         background-color: var(--color-input);
         border-inline-end-width: 1px;
         border-style: solid;
-        border-color: var(--color-input-active);
+        border-color: var(--color-input-border);
         font-weight: semibold;
         color: var(--color-on-input);
 
@@ -95,6 +98,10 @@
         color: var(--input-disabled--color);
         user-select: var(--input-disabled--user-select);
         border-color: var(--input-disabled--border-color);
+
+        @variant placeholder {
+            color: var(--input-disabled--color);
+        }
     }
 
     @variant focus-or-within {

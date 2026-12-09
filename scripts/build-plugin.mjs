@@ -182,6 +182,22 @@ function mergeTopLevelAtRules(css) {
   return root.toString()
 }
 
+/*
+ * Tailwind's preflight sits directly in @layer base, and addBase() wraps what
+ * it is given in @layer base as well. The "@layer base" block these objects
+ * carry over from their source CSS would therefore land one level deeper, as a
+ * sub-layer, and a sub-layer loses to the rules sitting directly in its parent:
+ * every reboot rule that preflight also sets lost, the default border color
+ * among them (a bare `border` came out currentColor). Hoisting the block puts
+ * frutjam's base rules beside preflight and after it, where the PostCSS plugin
+ * has always put them. "@layer theme" stays nested, so the built-in themes
+ * still override the semantic defaults declared there.
+ */
+function hoistBaseLayer(obj) {
+  const { "@layer base": inner, ...rest } = obj
+  return inner ? { ...inner, ...rest } : obj
+}
+
 function cssToJsObject(cssString) {
   const root = postcss.parse(mergeTopLevelAtRules(cssString))
   const raw = postcssJs.objectify(root)
@@ -212,12 +228,12 @@ console.log(`\nBuilding frutjam v${version} plugin...\n`)
 console.log("[base]")
 const tokensCssRaw = resolveImports(readFile(join(srcDir, "base/tokens.css")), join(srcDir, "base"))
 const tokensCompiled = await runTailwind(tokensCssRaw)
-const BASE_TOKENS = cssToJsObject(tokensCompiled)
+const BASE_TOKENS = hoistBaseLayer(cssToJsObject(tokensCompiled))
 
 // Base reboot (full reset + tokens + theme)
 const rebootCssRaw = resolveImports(readFile(join(srcDir, "base/reboot.css")), join(srcDir, "base"))
 const rebootCompiled = await runTailwind(rebootCssRaw)
-const BASE_REBOOT = cssToJsObject(rebootCompiled)
+const BASE_REBOOT = hoistBaseLayer(cssToJsObject(rebootCompiled))
 
 // Write per-module base files
 writeDist(join(distDir, "base/tokens/object.js"), `export default ${toJSON(BASE_TOKENS)};\n`)

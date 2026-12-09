@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Semantic color tokens**: surfaces (`canvas`, `base-raised`, `base-sunken`), interaction fills (`base-hover`, `base-pressed`, `base-selected`), two text tiers (`on-base-muted` for secondary text, `on-base-subtle` for placeholders and helper text), borders (`line` for decorative edges, `line-strong` for control edges), the focus `ring`, and a text-safe `{role}-text` for every color. Each one has a utility (`bg-canvas`, `text-on-base-muted`, `border-line`, `ring-ring`, `text-primary-text`…). They are derived from your theme's own colors, so a custom theme gets them without doing anything, and a theme can set any of them directly.
+
+### Changed
+
+- **`base-500` is a mid gray now, not white**: the base scale ran 50, 100, 200, 300, 400, then jumped back to the page color at 500 before going dark again. `bg-base` still paints the page color. If you used `bg-base-500` to mean "the background", use `bg-base`.
+- **A bare `border` draws the line color**: with the reset on, `border`, `border-t` and the rest come out in `--color-line` rather than the text color, so a divider no longer needs a color class.
+- **Form controls have visible edges**: `input`, `textarea`, `select`, `checkbox`, `radio`, `toggle` and `range` drew their boundary at 1.2 to 1.9:1 against the page. They use `line-strong` now, at least 3:1 in every built-in theme (WCAG 1.4.11). The colorless `range` thumb is the text color, and its track is `line-strong`.
+- **Decorative edges share one color**: card, surface, stat, tabs, table, accordion, divider, header, modal, popover, combobox, kbd, timeline and the outline/dashed styles of `btn`, `badge`, `tag` and `alert` draw `line` instead of a surface fill. Colored variants keep their color through a new `--color-{component}-line` hook.
+- **Secondary text uses the text tiers**: `stat-title`, `stat-desc`, `menu-title`, `breadcrumb-link`, `timeline-start` and step labels read `on-base-muted`, placeholders read `on-base-subtle`, and `text-warning` moved one step darker so it passes on every surface.
+
+### Fixed
+
+- **Input placeholders looked like typed text**: the `input-disabled` variant applied its placeholder color to every input, enabled ones included, where the color is unset, so the placeholder came out in the full text color. It applies to disabled inputs only now.
+- **`prose-frutjam` lead paragraphs and captions were white in the light theme**: they read `on-neutral`. They use the muted and subtle text colors now.
+- **Through the Tailwind plugin, the reset lost to Tailwind's preflight**: frutjam's base rules were nested one layer deeper than preflight, and a nested layer loses to its parent, so wherever both set a property Tailwind's value won. They sit beside preflight now, as they always did through the PostCSS plugin.
+
 ## [2.4.3] - 2026-11-26
 
 ### Fixed

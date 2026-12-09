@@ -66,3 +66,225 @@ describe("custom themes", () => {
   it("injects ocean-dark theme", () => expect(cssCustomTheme).toContain('[data-theme="ocean-dark"]'))
   it("injects ocean-dark scheme", () => expect(cssCustomTheme).toContain("--scheme-color: dark"))
 })
+// ── Semantic tokens (v3 P0-1) ────────────────────────────────────────────────
+
+const SEMANTIC = [
+  "canvas", "base-raised", "base-sunken",
+  "base-hover", "base-pressed", "base-selected",
+  "on-base-muted", "on-base-subtle",
+  "line", "line-strong", "ring",
+]
+const ROLE_TEXT = ["neutral", "primary", "secondary", "accent", "info", "success", "warning", "error"].map(r => `${r}-text`)
+const TOKENS = [...SEMANTIC, ...ROLE_TEXT]
+
+const UTILITIES = [
+  "bg-canvas", "bg-base-raised", "bg-base-sunken", "bg-base-hover", "bg-base-selected",
+  "text-on-base-muted", "text-on-base-subtle",
+  "border-line", "border-line-strong", "divide-line", "ring-ring", "outline-ring",
+  "text-primary-text", "bg-base", "bg-base-500",
+]
+
+async function buildWith(options, html) {
+  const result = await postcss([frutjam({ logs: false, ...options }), tailwindcss()])
+    .process(`@import "tailwindcss";\n@source inline("${html}");`, { from: undefined })
+  return result.css
+}
+
+/** Every value a custom property is given, in source order. */
+function definitions(css, prop) {
+  const re = new RegExp(`${prop.replace(/[-]/g, "\\-")}\\s*:\\s*([^;}]+)`, "g")
+  return [...css.matchAll(re)].map(m => m[1].trim())
+}
+
+/** Each declaration of `prop` with the selectors of every rule around it, innermost first. */
+function declsWithSelectors(css, prop) {
+  const out = []
+  postcss.parse(css).walkDecls(prop, d => {
+    const chain = []
+    for (let n = d.parent; n; n = n.parent) if (n.type === "rule") chain.push(n.selector)
+    out.push({ value: d.value, chain })
+  })
+  return out
+}
+
+/** The declarations of the first rule whose selector is exactly `selector`. */
+function rule(css, selector) {
+  const at = css.indexOf(`${selector} {`)
+  if (at < 0) return null
+  return css.slice(at + selector.length + 2, css.indexOf("}", at))
+}
+
+let cssTokens, cssTokensFj, cssTokensRoot, cssTokensTheme
+
+beforeAll(async () => {
+  const html = [...UTILITIES, "input", "card-outline", "toggle", "range", "stat-title"].join(" ")
+  ;[cssTokens, cssTokensFj, cssTokensRoot, cssTokensTheme] = await Promise.all([
+    buildWith({}, html),
+    buildWith({ prefix: "fj" }, html),
+    buildWith({ root: ".app" }, html),
+    buildWith({ themes: { ocean: { "--color-primary": "oklch(60% 0.2 220)", "--color-line": "oklch(80% 0.05 220)" } } }, html),
+  ])
+}, 30000)
+
+describe("semantic tokens", () => {
+  for (const t of TOKENS) {
+    it(`derives --color-${t} from the theme`, () => {
+      // Tailwind's own `--color-x: var(--color-x)` passthrough is not a value.
+      const real = definitions(cssTokens, `--color-${t}`).filter(v => v !== `var(--color-${t})`)
+      expect(real.length, `no derived value for --color-${t}`).toBeGreaterThan(0)
+      expect(real.join(" ")).toMatch(/color-mix|light-dark|var\(--color-(primary|on-base|base|[a-z]+-[0-9]+)\)/)
+    })
+  }
+
+  it("line-strong is a fixed share of on-base, the 3:1 control edge", () => {
+    expect(definitions(cssTokens, "--color-line-strong")).toContain("color-mix(in oklch, var(--color-on-base) 50%, var(--color-base))")
+  })
+
+  it("subtle text sits between muted text and line-strong", () => {
+    const pct = t => +definitions(cssTokens, `--color-${t}`).join(" ").match(/on-base\) (\d+)%/)[1]
+    expect(pct("on-base-muted")).toBeGreaterThan(pct("on-base-subtle"))
+    expect(pct("on-base-subtle")).toBeGreaterThan(pct("line-strong"))
+  })
+
+  it("defaults sit in @layer theme, ahead of the built-in themes", () => {
+    const layer = cssTokens.lastIndexOf("@layer theme", cssTokens.indexOf("--color-line-strong: color-mix"))
+    const snow = cssTokens.indexOf('[data-theme="snowberry"]')
+    const dark = cssTokens.indexOf('[data-theme="darkberry"]')
+    expect(layer).toBeGreaterThan(-1)
+    // Nothing but the token block between the layer opening and the definition.
+    expect(cssTokens.slice(layer, cssTokens.indexOf("--color-line-strong: color-mix"))).not.toMatch(/@layer (base|components|utilities)/)
+    expect(cssTokens.indexOf("--color-line-strong: color-mix")).toBeLessThan(snow)
+    expect(cssTokens.indexOf("--color-line-strong: color-mix")).toBeLessThan(dark)
+  })
+
+  it("a custom theme can set a semantic token", () => {
+    const ocean = rule(cssTokensTheme, '[data-theme="ocean"]')
+    expect(ocean).toContain("--color-line: oklch(80% 0.05 220)")
+  })
+
+  it("follows the root option", () => {
+    const hit = declsWithSelectors(cssTokensRoot, "--color-line-strong").find(d => d.value.startsWith("color-mix"))
+    const selector = hit.chain[0]
+    expect(selector).toMatch(/\.app\b/)
+    expect(selector).toMatch(/\.app\[data-theme\]/)
+    expect(selector).not.toMatch(/:root/)
+  })
+})
+
+describe("base scale", () => {
+  it("base-500 is a mid step, not the surface", () => {
+    // Tailwind also emits a plain fallback ahead of each color-mix(); neither is the surface.
+    const v = definitions(cssTokens, "--color-base-500")
+    expect(v).toContain("color-mix(in oklch, var(--color-on-base) 45%, var(--color-base) 55%)")
+    expect(v).not.toContain("var(--color-base)")
+  })
+
+  it("steps get darker in order: 400 < 500 < 600 on-base share", () => {
+    const pct = n => +definitions(cssTokens, `--color-base-${n}`).join(" ").match(/on-base\)\s+(\d+)%/)[1]
+    const steps = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950].map(pct)
+    expect(steps).toEqual([...steps].sort((a, b) => a - b))
+    expect(new Set(steps).size).toBe(steps.length)
+  })
+
+  it("bg-base still paints the theme surface", () => {
+    expect(rule(cssTokens, ".bg-base")).toContain("background-color: var(--color-base)")
+  })
+})
+
+describe("semantic utilities", () => {
+  const expectations = {
+    ".bg-canvas": "background-color: var(--color-canvas)",
+    ".bg-base-raised": "background-color: var(--color-base-raised)",
+    ".bg-base-sunken": "background-color: var(--color-base-sunken)",
+    ".bg-base-hover": "background-color: var(--color-base-hover)",
+    ".bg-base-selected": "background-color: var(--color-base-selected)",
+    ".text-on-base-muted": "color: var(--color-on-base-muted)",
+    ".text-on-base-subtle": "color: var(--color-on-base-subtle)",
+    ".border-line": "border-color: var(--color-line)",
+    ".border-line-strong": "border-color: var(--color-line-strong)",
+    ".text-primary-text": "color: var(--color-primary-text)",
+  }
+  for (const [sel, decl] of Object.entries(expectations)) {
+    it(`generates ${sel}`, () => expect(rule(cssTokens, sel)).toContain(decl))
+  }
+
+  it("text-primary reads the role text token", () => {
+    expect(cssTokens).toMatch(/\.text-primary \{\s*color: var\(--color-primary-text\);/)
+  })
+})
+
+describe("components read the semantic tokens", () => {
+  it("input edge is line-strong through its own hook", () => {
+    expect(rule(cssTokens, ".input")).toContain("--color-input-border: var(--color-line-strong)")
+    expect(rule(cssTokens, ".input")).toContain("border-color: var(--color-input-border)")
+  })
+  it("card-outline edge is line", () => expect(rule(cssTokens, ".card-outline")).toContain("border-color: var(--color-line)"))
+  it("toggle track is line-strong", () => expect(rule(cssTokens, ".toggle")).toContain("--color-toggle: var(--color-line-strong)"))
+  it("range track is line-strong", () => expect(rule(cssTokens, ".range")).toContain("--color-on-range: var(--color-line-strong)"))
+  it("stat-title is muted text", () => expect(rule(cssTokens, ".stat-title")).toContain("color: var(--color-on-base-muted)"))
+  it("enabled input placeholder is subtle text, not the disabled color", () => {
+    const colors = declsWithSelectors(cssTokens, "color")
+    const enabled = colors.find(d => d.chain[0] === "&::placeholder" && d.chain[1] === ".input")
+    expect(enabled.value).toBe("var(--color-on-base-subtle)")
+    // The disabled color only ever applies under a disabled selector.
+    const disabled = colors.filter(d => d.value === "var(--input-disabled--color)")
+    expect(disabled.length).toBeGreaterThan(0)
+    for (const d of disabled) expect(d.chain.join(" ")).toMatch(/disabled/)
+  })
+})
+
+describe("semantic tokens with prefix fj", () => {
+  it("prefixes components that read them", () => {
+    expect(rule(cssTokensFj, ".fj-input")).toContain("border-color: var(--color-input-border)")
+    expect(rule(cssTokensFj, ".fj-card-outline")).toContain("border-color: var(--color-line)")
+  })
+  it("leaves the token names alone", () => {
+    expect(definitions(cssTokensFj, "--color-line-strong")).toContain("color-mix(in oklch, var(--color-on-base) 50%, var(--color-base))")
+    expect(cssTokensFj).not.toMatch(/--fj-color-|--color-fj-/)
+  })
+  it("leaves theme utilities unprefixed", () => {
+    expect(rule(cssTokensFj, ".bg-canvas")).toContain("background-color: var(--color-canvas)")
+    expect(rule(cssTokensFj, ".text-on-base-muted")).toContain("color: var(--color-on-base-muted)")
+    expect(cssTokensFj).not.toContain(".fj-bg-canvas")
+  })
+})
+
+describe("Tailwind JS plugin (dist/plugin.js)", () => {
+  let plugin
+  beforeAll(async () => { plugin = (await import("frutjam")).default })
+
+  it("registers every semantic color for utilities", () => {
+    const colors = plugin({}).config.theme.extend.colors
+    for (const t of TOKENS) expect(colors[t], t).toBe(`var(--color-${t})`)
+    expect(colors.base).toBe("var(--color-base)")
+  })
+
+  it("ships the derived token values in its base styles", () => {
+    const added = []
+    const api = { addBase: o => added.push(o), addUtilities: () => {}, matchUtilities: () => {}, theme: () => ({}) }
+    plugin({ logs: false }).handler(api)
+    const json = JSON.stringify(added)
+    for (const t of TOKENS) expect(json, t).toContain(`"--color-${t}":`)
+    expect(json).toContain("color-mix(in oklch, var(--color-on-base) 50%, var(--color-base))")
+  })
+
+  it("puts its base rules beside preflight, not in a sub-layer that loses to it", async () => {
+    const { css } = await postcss([tailwindcss()]).process(
+      `@import "tailwindcss";\n@plugin "frutjam" { logs: false; }\n@source inline("border");`,
+      { from: new URL("../app.css", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") },
+    )
+    const root = postcss.parse(css)
+    const layersOf = node => { const out = []; for (let n = node.parent; n; n = n.parent) if (n.type === "atrule" && n.name === "layer") out.unshift(n.params); return out }
+    let preflight, frutjam
+    root.walkDecls("border", d => {
+      if (d.value === "0 solid") preflight = d
+      if (d.value === "0 solid var(--color-line)") frutjam = d
+    })
+    expect(preflight, "preflight border reset").toBeTruthy()
+    expect(frutjam, "frutjam border default").toBeTruthy()
+    expect(layersOf(frutjam)).toEqual(["base"])
+    expect(layersOf(preflight)).toEqual(["base"])
+    // Same layer, same specificity: the later rule wins.
+    expect(css.indexOf("0 solid var(--color-line)")).toBeGreaterThan(css.indexOf("border: 0 solid;"))
+  })
+})
