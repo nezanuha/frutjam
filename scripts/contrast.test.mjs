@@ -15,7 +15,9 @@
  *     the real controls measured as rendered: input/textarea/select borders,
  *     the checkbox ring, the radio outline, the toggle track and thumb, the
  *     range track and thumb, placeholders, and the components whose secondary
- *     text used to be a hand-mixed gray.
+ *     text used to be a hand-mixed gray. Every role's on- color on its fill at
+ *     rest, on hover (-active) and soft; base text on every interaction fill;
+ *     and a floor on how far canvas, sunken and (dark) raised step from base.
  *
  * Why a browser: the themes are built from `oklch()`, `color-mix()` and
  * `light-dark()`, resolved through a cascade of custom properties. Nothing
@@ -70,6 +72,8 @@ const KNOWN = new Set([]);
 
 const WCAG_AA_NORMAL_TEXT = 4.5;
 const WCAG_NON_TEXT = 3;
+/** Minimum luminance ratio between base and the surfaces around it. */
+const SURFACE_STEP = 1.04;
 
 /** A free port, so two runs on one machine do not collide. */
 function freePort() {
@@ -167,6 +171,34 @@ function buildBoundaryPage(theme) {
 
     groups.push(`<section style="background-color:var(--color-${s});padding:8px">${cells.join('\n')}</section>`);
   }
+
+  // Every role's text on its fill: at rest, on hover (the -active step a
+  // filled button moves to) and in its soft form.
+  const pairs = [];
+  for (const r of ROLES) {
+    for (const [fill, ink, label] of [
+      [r, `on-${r}`, `${r}`],
+      [`${r}-active`, `on-${r}`, `${r}-active (hover)`],
+      [`${r}-soft`, `on-${r}-soft`, `${r}-soft`],
+    ]) {
+      pairs.push(`<div style="background-color:var(--color-${fill})"><span ${probe(`on-role on ${label}`, 'color', T)} style="color:var(--color-${ink})">Aa</span></div>`);
+    }
+  }
+  // Base text on the fills a row or control moves through.
+  for (const fill of ['base-soft', 'base-active', 'base-hover', 'base-pressed', 'base-selected']) {
+    pairs.push(`<div style="background-color:var(--color-${fill})"><span ${probe(`on-base on ${fill}`, 'color', T)} style="color:var(--color-on-base)">Aa</span></div>`);
+  }
+  groups.push(`<section style="padding:8px">${pairs.join('\n')}</section>`);
+
+  // Surfaces have to step visibly from base. A WCAG ratio is a blunt measure
+  // for this, so the floor is low; it catches a step that collapsed to nothing.
+  // A raised surface is lighter than base only in a dark theme; in a light
+  // one it is white like base and lifts with a shadow instead.
+  const dark = theme === 'dark' || theme === 'darkberry';
+  const steps = ['canvas', 'base-sunken', ...(dark ? ['base-raised'] : [])];
+  groups.push(`<section style="padding:8px;background-color:var(--color-base)">${steps
+    .map((s) => `<i ${probe(`surface step ${s} vs base`, 'bg', SURFACE_STEP)} ${swatch.replace('var(--c)', `var(--color-${s})`)}></i>`)
+    .join('\n')}</section>`);
 
   // Placeholder and muted text also have to survive a filled control.
   groups.push(`<section style="padding:8px">
@@ -395,9 +427,12 @@ test('text tokens reach 4.5:1 and control boundaries 3:1 on every surface', { ti
   const results = await inChrome(t, buildBoundaryPage);
   if (!results) return;
 
-  // Guard against a page that measured nothing: every theme must report every probe.
-  const counts = Object.values(results).map((r) => r.length);
-  assert.ok(counts.every((n) => n === counts[0] && n > 100), `probe counts differ or are too low: ${counts}`);
+  // Guard against a page that measured nothing: each theme reports every probe,
+  // and a theme measures as much as the other name for the same palette.
+  const n = Object.fromEntries(Object.entries(results).map(([k, r]) => [k, r.length]));
+  assert.ok(Object.values(n).every((c) => c > 100), `too few probes: ${JSON.stringify(n)}`);
+  assert.equal(n.light, n.snowberry, `light and snowberry measured differently: ${JSON.stringify(n)}`);
+  assert.equal(n.dark, n.darkberry, `dark and darkberry measured differently: ${JSON.stringify(n)}`);
 
   const failures = failuresOf(results);
   assert.deepEqual(

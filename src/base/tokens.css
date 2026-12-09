@@ -53,7 +53,12 @@
 
     /* ── Text tiers ──────────────────────────────────────────────────── */
     --color-on-base-muted: color-mix(in oklch, var(--color-on-base) 72%, var(--color-base));
-    --color-on-base-subtle: color-mix(in oklch, var(--color-on-base) 62%, var(--color-base));
+    /* A dark base-soft is a bigger step up from base than a light one is down,
+       so subtle text needs a larger share of on-base to clear 4.5:1 on it. */
+    --color-on-base-subtle: light-dark(
+      color-mix(in oklch, var(--color-on-base) 62%, var(--color-base)),
+      color-mix(in oklch, var(--color-on-base) 66%, var(--color-base))
+    );
 
     /* ── Borders ─────────────────────────────────────────────────────── */
     --color-line: light-dark(
