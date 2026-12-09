@@ -57,6 +57,13 @@ const families = [...new Set([...baseCss.matchAll(/--color-([a-z]+)-50\s*:/g)].m
 <style>
   .fj-palette {
     display: grid;
+    /* The rows below carry min-width: 34rem, and a grid track sizes to its
+       content by default -- so this box grew to 544px and pushed the whole
+       page sideways on a phone instead of scrolling inside itself. A track
+       that is allowed to be narrower than its content is what lets the
+       overflow-x below actually do something. */
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: 0.35rem;
     overflow-x: auto;
     padding-bottom: 0.25rem;
@@ -90,6 +97,14 @@ const families = [...new Set([...baseCss.matchAll(/--color-([a-z]+)-50\s*:/g)].m
   }
 
   .fj-swatch {
+    /* Each swatch carries an absolutely positioned .sr-only label. Without a
+       positioned ancestor those labels resolve against something outside the
+       scroller above, so the ones at the far end of the scrolled row sat at
+       x=527 in page coordinates and stretched every page carrying this
+       component sideways on a phone -- the home page and fourteen colour
+       pages. overflow-x on the scroller cannot clip them, because it is not
+       their containing block. This is. */
+    position: relative;
     display: block;
     height: 2.5rem;
     border-radius: calc(var(--border-radius) * 1.5);
