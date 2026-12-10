@@ -372,6 +372,20 @@ const THEME_CONFIG = (() => {
   return colors
 })()
 
+// 6a. Shadow config — the elevation levels from the same @theme inline block, so
+//     shadow-raised / shadow-floating / shadow-overlay work without frutjam/theme too.
+const SHADOW_CONFIG = (() => {
+  const root = postcss.parse(readFile(join(srcDir, "theme/base.css")))
+  const shadows = {}
+  root.walkAtRules("theme", node => {
+    if (!node.params.includes("inline")) return
+    node.walkDecls(decl => {
+      if (decl.prop.startsWith("--shadow-")) shadows[decl.prop.slice("--shadow-".length)] = decl.value.trim()
+    })
+  })
+  return shadows
+})()
+
 // 6b. Text-color overrides — @utility text-{color} from theme/base.css use light-dark() for
 //     accessibility (readable contrast in both light and dark mode). These must be registered
 //     via addUtilities() WITHOUT a prefix so they override the theme-generated text-{color}
@@ -428,6 +442,9 @@ const TEXT_COLOR_OVERRIDES = ${toJSON(TEXT_COLOR_OVERRIDES)}
 
 // Color name → CSS variable mapping (mirrors @theme inline in frutjam/theme)
 const THEME_CONFIG = ${toJSON(THEME_CONFIG)}
+
+// Shadow name → elevation variable (shadow-raised, shadow-floating, shadow-overlay)
+const SHADOW_CONFIG = ${toJSON(SHADOW_CONFIG)}
 
 // Prefix all class selectors in a selector string: ".tab" → ".fj-tab", "& > .tab" → "& > .fj-tab"
 function prefixClassesInSelector(sel, prefix) {
@@ -634,7 +651,8 @@ export default plugin.withOptions(
   () => ({
     theme: {
       extend: {
-        colors: THEME_CONFIG
+        colors: THEME_CONFIG,
+        boxShadow: SHADOW_CONFIG
       }
     }
   })

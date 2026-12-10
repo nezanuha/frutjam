@@ -34,14 +34,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, writeFileSync, rmSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { spawn } from 'node:child_process';
-import { tmpdir } from 'node:os';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { createServer } from 'node:net';
-
-const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const CSS = join(ROOT, 'dist', 'frutjam.min.css');
+import { ROOT, page, inChrome } from './lib/chrome.mjs';
 
 /** The themes a consumer can set, light and dark of each family. */
 const THEMES = ['light', 'dark', 'snowberry', 'darkberry'];
@@ -88,37 +83,6 @@ const WCAG_AA_NORMAL_TEXT = 4.5;
 const WCAG_NON_TEXT = 3;
 /** Minimum luminance ratio between base and the surfaces around it. */
 const SURFACE_STEP = 1.04;
-
-/** A free port, so two runs on one machine do not collide. */
-function freePort() {
-  return new Promise((resolve, reject) => {
-    const srv = createServer();
-    srv.on('error', reject);
-    srv.listen(0, '127.0.0.1', () => {
-      const { port } = srv.address();
-      srv.close(() => resolve(port));
-    });
-  });
-}
-
-function findChrome() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-    process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe'),
-    '/usr/bin/google-chrome',
-    '/usr/bin/google-chrome-stable',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ].filter(Boolean);
-  return candidates.find((p) => existsSync(p));
-}
-
-const page = (theme, body) => `<!doctype html><html data-theme="${theme}"><head><meta charset="utf-8">
-<link rel="stylesheet" href="frutjam.min.css"></head>
-<body><div style="padding:16px">${body}</div></body></html>`;
 
 // ── Test 1 page: every component, in every style, in every colour ─────────
 
@@ -333,83 +297,8 @@ const MEASURE = `(() => {
   return JSON.stringify(out);
 })()`;
 
-/** Minimal CDP client: open a tab, point it at a file, evaluate, read back. */
-async function measure(dir, file, port) {
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  const tab = targets.find((t) => t.type === 'page');
-  const ws = new WebSocket(tab.webSocketDebuggerUrl);
-  let id = 0;
-  const pending = new Map();
-  ws.addEventListener('message', (e) => {
-    const m = JSON.parse(e.data);
-    if (m.id && pending.has(m.id)) {
-      const p = pending.get(m.id);
-      pending.delete(m.id);
-      m.error ? p.reject(new Error(JSON.stringify(m.error))) : p.resolve(m.result);
-    }
-  });
-  const send = (method, params = {}) =>
-    new Promise((resolve, reject) => {
-      const n = ++id;
-      pending.set(n, { resolve, reject });
-      ws.send(JSON.stringify({ id: n, method, params }));
-    });
-  await new Promise((r) => ws.addEventListener('open', r, { once: true }));
-  await send('Page.enable');
-  await send('Page.navigate', { url: `file:///${join(dir, file).replace(/\\/g, '/')}` });
-  await new Promise((r) => setTimeout(r, 600));
-  const { result } = await send('Runtime.evaluate', { expression: MEASURE, returnByValue: true });
-  ws.close();
-  return JSON.parse(result.value);
-}
-
-/**
- * Render each page in headless Chrome and return every probe's ratio, keyed
- * by theme. Skips the test (returns null) when there is nothing to measure.
- */
-async function inChrome(t, buildPage) {
-  if (!existsSync(CSS)) {
-    t.skip('dist/frutjam.min.css is missing — run npm run build first');
-    return null;
-  }
-  const chrome = findChrome();
-  if (!chrome) {
-    t.skip('no Chrome found — set CHROME_PATH to run the contrast check');
-    return null;
-  }
-
-  const dir = mkdtempSync(join(tmpdir(), 'frutjam-contrast-'));
-  const port = await freePort();
-  let proc;
-  try {
-    writeFileSync(join(dir, 'frutjam.min.css'), readFileSync(CSS));
-    for (const theme of THEMES) writeFileSync(join(dir, `${theme}.html`), buildPage(theme));
-
-    proc = spawn(chrome, [
-      '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
-      `--remote-debugging-port=${port}`, `--user-data-dir=${join(dir, 'profile')}`,
-      '--allow-file-access-from-files', 'about:blank',
-    ], { stdio: 'ignore' });
-
-    // Wait for the debugging endpoint rather than sleeping a fixed amount.
-    for (let i = 0; i < 60; i++) {
-      try { await fetch(`http://127.0.0.1:${port}/json/version`); break; } catch { await new Promise((r) => setTimeout(r, 250)); }
-    }
-
-    const results = {};
-    for (const theme of THEMES) results[theme] = await measure(dir, `${theme}.html`, port);
-    return results;
-  } finally {
-    // Best effort, and never fatal. Windows keeps a lock on the browser
-    // profile for a moment after the process dies, and a temp directory that
-    // outlives the run is not a reason to fail a contrast check.
-    if (proc) {
-      proc.kill();
-      await new Promise((r) => { proc.once('exit', r); setTimeout(r, 3000); });
-    }
-    try { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
-  }
-}
+/** One page per theme, measured with MEASURE. */
+const measureThemes = (t, buildPage) => inChrome(t, Object.fromEntries(THEMES.map((th) => [th, buildPage(th)])), MEASURE);
 
 function failuresOf(results) {
   const failures = [];
@@ -425,7 +314,7 @@ function failuresOf(results) {
 }
 
 test('every variant label meets WCAG AA on its own background', { timeout: 120000 }, async (t) => {
-  const results = await inChrome(t, buildLabelPage);
+  const results = await measureThemes(t, buildLabelPage);
   if (!results) return;
   const failures = failuresOf(results);
   assert.deepEqual(
@@ -438,7 +327,7 @@ test('every variant label meets WCAG AA on its own background', { timeout: 12000
 });
 
 test('text tokens reach 4.5:1 and control boundaries 3:1 on every surface', { timeout: 120000 }, async (t) => {
-  const results = await inChrome(t, buildBoundaryPage);
+  const results = await measureThemes(t, buildBoundaryPage);
   if (!results) return;
 
   // Guard against a page that measured nothing: each theme reports every probe,

@@ -19,6 +19,18 @@
  *    base-soft included, because input-soft draws its placeholder there.
  *  - {role}-text is a role color that is safe for text on any surface.
  * scripts/contrast.test.mjs measures all of this in every built-in theme.
+ *
+ * Elevation: three levels, each a box-shadow list.
+ *  - raised: cards and other surfaces that sit on the page.
+ *  - floating: anchored to a control (popover, tooltip, dropdown lists).
+ *  - overlay: above the page, often over a backdrop (modal, drawer, toast).
+ * A black shadow barely shows on a dark canvas, so in dark the levels add a
+ * 1px top highlight and a dark hairline that outlines the lighter surface.
+ * Every level keeps the same four layers in both schemes (unused ones are
+ * transparent) so light-dark() can pick the colors. Light shadows take their
+ * tint from on-base, so a custom theme gets shadows of its own hue.
+ * scripts/elevation.test.mjs checks that every floating and overlay
+ * component resolves one.
  */
 @layer theme {
   :root,
@@ -79,6 +91,23 @@
     --color-success-text:   light-dark(var(--color-success-700),   var(--color-success-300));
     --color-warning-text:   light-dark(var(--color-warning-800),   var(--color-warning-300));
     --color-error-text:     light-dark(var(--color-error-700),     var(--color-error-300));
+
+    /* ── Elevation ───────────────────────────────────────────────────── */
+    --elevation-raised:
+      inset 0 1px 0 light-dark(transparent, oklch(1 0 0 / 5%)),
+      0 0 0 1px light-dark(transparent, oklch(0 0 0 / 40%)),
+      0 1px 2px light-dark(color-mix(in oklab, var(--color-on-base) 5%, transparent), oklch(0 0 0 / 40%)),
+      0 1px 3px light-dark(color-mix(in oklab, var(--color-on-base) 7%, transparent), oklch(0 0 0 / 30%));
+    --elevation-floating:
+      inset 0 1px 0 light-dark(transparent, oklch(1 0 0 / 7%)),
+      0 0 0 1px light-dark(transparent, oklch(0 0 0 / 50%)),
+      0 2px 4px -2px light-dark(color-mix(in oklab, var(--color-on-base) 6%, transparent), oklch(0 0 0 / 50%)),
+      0 12px 24px -6px light-dark(color-mix(in oklab, var(--color-on-base) 14%, transparent), oklch(0 0 0 / 65%));
+    --elevation-overlay:
+      inset 0 1px 0 light-dark(transparent, oklch(1 0 0 / 8%)),
+      0 0 0 1px light-dark(transparent, oklch(0 0 0 / 55%)),
+      0 8px 16px -8px light-dark(color-mix(in oklab, var(--color-on-base) 10%, transparent), oklch(0 0 0 / 60%)),
+      0 32px 64px -16px light-dark(color-mix(in oklab, var(--color-on-base) 28%, transparent), oklch(0 0 0 / 80%));
   }
 }
 

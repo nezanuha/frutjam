@@ -335,3 +335,118 @@ describe("frutjam-classic legacy theme", () => {
     try { expect(collect({ logs: false, classicTheme: true })).toContain('[data-theme=\\"frutjam-classic\\"]') } finally { console.warn = warn }
   })
 })
+
+// ── Elevation (v3 P0-2) ──────────────────────────────────────────────────────
+
+describe("elevation", () => {
+  const LEVELS = ["raised", "floating", "overlay"]
+  // Each component and the level it must use. The browser check that these
+  // resolve to a real shadow in every theme is scripts/elevation.test.mjs.
+  const USES = {
+    raised: [".card", ".header-shadow", ".header-solid"],
+    floating: [".popover-content", ".combobox-list"],
+    overlay: [".modal-content", ".drawer-content"],
+  }
+  const html = [...LEVELS.map(l => `shadow-${l}`), "card", "card-dashed", "header-shadow", "header-solid", "popover-content",
+    "combobox-list", "modal-content", "drawer-content", "tooltip", "toast", "select", "tabs-box", "menu-horizontal"].join(" ")
+  let css, cssFj
+  beforeAll(async () => {
+    ;[css, cssFj] = await Promise.all([buildWith({}, html), buildWith({ prefix: "fj" }, html + " " + html.replace(/(\S+)/g, "fj-$1"))])
+  }, 30000)
+
+  /** The rule's own declarations (nested rules left out), joined; "" if absent. */
+  const own = (src, selector) => {
+    let out = ""
+    postcss.parse(src).walkRules(r => {
+      if (out || r.selector !== selector) return
+      out = r.nodes.filter(n => n.type === "decl").map(d => `${d.prop}: ${d.value};`).join(" ")
+    })
+    return out
+  }
+  const usesLevel = (body, level) => new RegExp(`(box-shadow|--header-shadow): var\\((--card--shadow, var\\()?--elevation-${level}\\)`).test(body)
+
+  it("defines every level with a light and a dark value, in @layer theme", () => {
+    for (const l of LEVELS) {
+      const hit = declsWithSelectors(css, `--elevation-${l}`).find(d => d.value.includes("light-dark("))
+      expect(hit, l).toBeTruthy()
+      expect(hit.chain[0]).toMatch(/:root/)
+    }
+  })
+
+  it("dark levels carry a highlight and a hairline, not just a black blur", () => {
+    const dark = rule(css, ':is([data-theme="darkberry"], [data-theme="dark"])') ?? ""
+    for (const l of LEVELS) {
+      const v = definitions(dark, `--elevation-${l}`)[0]
+      expect(v, l).toMatch(/^inset 0 1px 0 oklch\(1 0 0/)
+      expect(v, l).toMatch(/0 0 0 1px oklch\(0 0 0/)
+    }
+  })
+
+  it("levels get heavier: raised < floating < overlay blur", () => {
+    const blur = l => Math.max(...definitions(css, `--elevation-${l}`).find(v => v.includes("light-dark(")).match(/ (\d+)px (?:-?\d+px )?light-dark/g).map(s => +s.match(/\d+/)[0]))
+    expect(blur("raised")).toBeLessThan(blur("floating"))
+    expect(blur("floating")).toBeLessThan(blur("overlay"))
+  })
+
+  for (const l of LEVELS) {
+    it(`generates shadow-${l}`, () => expect(own(css, `.shadow-${l}`)).toContain(`--tw-shadow: var(--elevation-${l})`))
+  }
+
+  for (const [level, selectors] of Object.entries(USES)) {
+    for (const sel of selectors) it(`${sel} is ${level}`, () => expect(usesLevel(own(css, sel), level), own(css, sel)).toBe(true))
+  }
+
+  it("tooltip, toast, select picker, tabs-box and menu dropdowns use the scale", () => {
+    const shadows = declsWithSelectors(css, "box-shadow")
+    const at = (pred, level) => shadows.some(d => pred(d.chain.join(" ")) && d.value === `var(--elevation-${level})`)
+    expect(at(c => c.includes(".tooltip") && c.includes("tooltip-content"), "floating"), "tooltip").toBe(true)
+    expect(at(c => c.includes(".toast"), "overlay"), "toast").toBe(true)
+    expect(at(c => c.includes("::picker(select)"), "floating"), "select picker").toBe(true)
+    expect(at(c => c.includes(".menu-horizontal"), "floating"), "menu dropdown").toBe(true)
+    expect(at(c => c.includes(".tabs-box"), "raised"), "tabs-box").toBe(true)
+  })
+
+  it("no component keeps an ad-hoc elevation recipe", () => {
+    // Toggle thumbs and the checkbox/radio rings are control parts, not elevation.
+    const adHoc = declsWithSelectors(css, "box-shadow")
+      .filter(d => /\d+px \d+px/.test(d.value) && !/elevation|checkbox|radio|toggle|tw-/.test(d.value + d.chain.join(" ")))
+    expect(adHoc).toEqual([])
+  })
+
+  it("a dashed card is flat", () => expect(own(css, ".card-dashed")).toContain("--card--shadow: none"))
+
+  it("floating and overlay surfaces sit on base-raised", () => {
+    expect(own(css, ".popover")).toContain("--color-popover: var(--color-base-raised)")
+    expect(own(css, ".combobox-list")).toContain("background-color: var(--color-base-raised)")
+    expect(own(css, ".modal-content")).toContain("background-color: var(--color-base-raised)")
+    expect(own(css, ".drawer-content")).toContain("background-color: var(--color-base-raised)")
+  })
+
+  describe("with prefix fj", () => {
+    it("prefixes the components", () => {
+      expect(usesLevel(own(cssFj, ".fj-card"), "raised")).toBe(true)
+      expect(usesLevel(own(cssFj, ".fj-popover-content"), "floating")).toBe(true)
+      expect(usesLevel(own(cssFj, ".fj-modal-content"), "overlay")).toBe(true)
+    })
+    it("leaves the shadow utilities and the tokens unprefixed", () => {
+      for (const l of LEVELS) expect(own(cssFj, `.shadow-${l}`)).toContain(`--tw-shadow: var(--elevation-${l})`)
+      expect(cssFj).not.toMatch(/\.fj-shadow-(raised|floating|overlay)\b|--fj-elevation|--elevation-fj/)
+    })
+  })
+
+  describe("Tailwind JS plugin", () => {
+    it("registers the levels as boxShadow", async () => {
+      const plugin = (await import("frutjam")).default
+      expect(plugin({}).config.theme.extend.boxShadow).toEqual(
+        Object.fromEntries(LEVELS.map(l => [l, `var(--elevation-${l})`])))
+    })
+    it("generates the utilities and ships the tokens", async () => {
+      const { css: out } = await postcss([tailwindcss()]).process(
+        `@import "tailwindcss";\n@plugin "frutjam" { logs: false; }\n@source inline("shadow-floating");`,
+        { from: new URL("../app.css", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") },
+      )
+      expect(rule(out, ".shadow-floating")).toContain("var(--elevation-floating)")
+      expect(definitions(out, "--elevation-floating").length).toBeGreaterThan(0)
+    })
+  })
+})
