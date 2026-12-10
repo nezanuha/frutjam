@@ -27,6 +27,9 @@
  *     or pressed fill.
  *  6. Motion: interactive controls transition color and shadow only, and
  *     nothing transitions under prefers-reduced-motion.
+ *  7. Invalid: aria-invalid="true" renders exactly as the -error class on
+ *     every form control, and its edge and focus ring are the error color
+ *     at 3:1 against the surface, in every state.
  *
  * A probe is an element with data-probe. Its other data- attributes say what
  * to check:
@@ -40,6 +43,9 @@
  *   data-unlike    a probe whose styles this one must differ from (so a
  *                  group that matches nothing cannot pass by being plain)
  *   data-disabled  dimmed, no hover or press
+ *   data-error     border | shadow | outline | fill: invalid; that edge is
+ *                  the error color and 3:1 against the surface in every
+ *                  state, and the :focus-visible ring is the error color
  *   data-force / data-no-force  force the state on that child instead of the
  *                  probe, for a ring drawn round a hidden or masked control
  *
@@ -177,6 +183,31 @@ ${dis('textarea', 'textarea', 'aria-label="x"', 'textarea-disabled').replaceAll(
 <label class="swap" data-probe="swap" data-no-force data-ring><input type="checkbox" aria-label="x" data-force><span class="swap-on">ON</span><span class="swap-off">OFF</span></label>
 </section>`);
 
+  // Invalid: aria-invalid="true" renders exactly as the -error class, in every
+  // state, on every form control, with the edge (border, the checkbox's
+  // shadow, the radio's outline, the toggle's track) and the ring in the error
+  // color. A wrapper input is invalid when the input inside it is.
+  const invalid = (group, unlike, edge, cls, err, extra, inner = '', close = '') => [
+    `<${cls.tag} class="${cls.name} ${err}" ${extra} data-probe="invalid.${group}.class" data-same="invalid-${group}" data-unlike="${unlike}" data-error="${edge}" data-ring>${inner}${close}`,
+    `<${cls.tag} class="${cls.name}" ${extra} aria-invalid="true" data-probe="invalid.${group}.aria" data-same="invalid-${group}" data-error="${edge}" data-ring>${inner}${close}`,
+  ].join('\n');
+  out.push(`<section>
+<input type="file" class="input" aria-label="x" data-probe="file" data-ring>
+${invalid('input', 'input', 'border', { tag: 'input', name: 'input' }, 'input-error', 'aria-label="x"')}
+${invalid('file', 'file', 'border', { tag: 'input', name: 'input' }, 'input-error', 'type="file" aria-label="x"')}
+<label class="input input-error" data-probe="invalid.wrapper.class" data-same="invalid-wrapper" data-unlike="input.wrapper" data-error="border" data-no-force data-ring><input aria-label="x" data-force></label>
+<label class="input" data-probe="invalid.wrapper.aria" data-same="invalid-wrapper" data-error="border" data-no-force data-ring><input aria-label="x" aria-invalid="true" data-force></label>
+${invalid('select', 'select', 'border', { tag: 'select', name: 'select' }, 'select-error', 'aria-label="x"', '<option>One</option>', '</select>')}
+${invalid('textarea', 'textarea', 'border', { tag: 'textarea', name: 'textarea' }, 'textarea-error', 'aria-label="x"', '', '</textarea>')}
+${invalid('checkbox', 'checkbox', 'shadow', { tag: 'input', name: 'checkbox' }, 'checkbox-error', 'type="checkbox" aria-label="x"')}
+${invalid('checkbox-checked', 'checkbox.checked', 'shadow', { tag: 'input', name: 'checkbox' }, 'checkbox-error', 'type="checkbox" aria-label="x" checked')}
+${invalid('radio', 'radio', 'outline', { tag: 'input', name: 'radio' }, 'radio-error', 'type="radio" name="ri1" aria-label="x"')}
+${invalid('radio-checked', 'radio.checked', 'outline', { tag: 'input', name: 'radio' }, 'radio-error', 'type="radio" name="ri2" aria-label="x" checked')}
+${invalid('toggle', 'toggle', 'fill', { tag: 'input', name: 'toggle' }, 'toggle-error', 'type="checkbox" aria-label="x"')}
+${invalid('toggle-checked', 'toggle.checked', 'fill', { tag: 'input', name: 'toggle' }, 'toggle-error', 'type="checkbox" aria-label="x" checked')}
+<i data-probe="token.error" style="display:block;width:8px;height:8px;background-color:var(--color-error)"></i>
+</section>`);
+
   // Swap's on state: class, aria-pressed and a checked box.
   out.push(`<section>
 <span class="swap swap-active"><span class="swap-on" data-probe="swap-on.class" data-same="swap-on" data-unlike="swap-on.off">ON</span><span class="swap-off">OFF</span></span>
@@ -205,6 +236,21 @@ ${dis('textarea', 'textarea', 'aria-label="x"', 'textarea-disabled').replaceAll(
 const MEASURE = `(() => {
   ${COLOR_JS}
   const px = (v) => parseFloat(v) || 0;
+  const splitTop = (s) => { const r = []; let d = 0, st = 0; for (let i = 0; i < s.length; i++) { const c = s[i]; if (c === '(') d++; else if (c === ')') d--; else if (c === ',' && d === 0) { r.push(s.slice(st, i)); st = i + 1; } } r.push(s.slice(st)); return r.map((x) => x.trim()); };
+  // The edge a control draws as its boundary, by kind (data-error).
+  const edgeOf = (cs, kind) => {
+    if (kind === 'border') return cs.borderTopStyle !== 'none' && px(cs.borderTopWidth) > 0 ? parse(cs.borderTopColor) : null;
+    if (kind === 'outline') return cs.outlineStyle !== 'none' && px(cs.outlineWidth) > 0 ? parse(cs.outlineColor) : null;
+    if (kind === 'fill') return parse(cs.backgroundColor);
+    // shadow: the solid ring, the widest unblurred shadow with no offset
+    let best = null;
+    for (const sh of splitTop(cs.boxShadow)) {
+      const m = /^(.*?)\\s+(-?[\\d.]+)px\\s+(-?[\\d.]+)px\\s+(-?[\\d.]+)px\\s+(-?[\\d.]+)px$/.exec(sh);
+      if (!m || +m[2] || +m[3] || +m[4] || +m[5] <= 0) continue;
+      if (!best || +m[5] > best.spread) best = { spread: +m[5], color: m[1] };
+    }
+    return best && parse(best.color);
+  };
   const out = [];
   for (const el of document.querySelectorAll('[data-probe]')) {
     const cs = getComputedStyle(el);
@@ -221,7 +267,8 @@ const MEASURE = `(() => {
       bg: own,
       fill,
       text: +ratio(over(text, fill), fill).toFixed(2),
-      ring: ring && { width: px(cs.outlineWidth), ratio: +ratio(over(ring, ringOn), ringOn).toFixed(2) },
+      ring: ring && { width: px(cs.outlineWidth), ratio: +ratio(over(ring, ringOn), ringOn).toFixed(2), color: ring },
+      edge: el.dataset.error ? (() => { const e = edgeOf(cs, el.dataset.error); return e && { color: e, ratio: +ratio(over(e, behind), behind).toFixed(2) }; })() : undefined,
       outline: [cs.outlineStyle, cs.outlineWidth, cs.outlineColor, cs.outlineOffset].join(' '),
       opacity: cs.opacity,
       sig: [cs.backgroundColor, cs.color, cs.borderColor, cs.borderStyle, cs.outlineStyle, cs.outlineColor,
@@ -399,6 +446,29 @@ test('ARIA states render exactly like their classes, in every state', { timeout:
     }
   }
   report('ARIA/class mismatch(es)', failures);
+});
+
+test('aria-invalid draws the -error edge and ring: the error color, 3:1 in every state', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  let lowest = { ratio: Infinity };
+  for (const theme of Object.keys(r)) {
+    const error = r[theme].rest.get('token.error').fill;
+    for (const [state, probes] of Object.entries(r[theme])) {
+      for (const [probe, m] of probes) {
+        if (!m.d.error) continue;
+        const at = `${theme} ${probe} ${state}`;
+        if (!m.edge) { failures.push(`${at}: no ${m.d.error} edge`); continue; }
+        if (dist(m.edge.color, error) > 3) failures.push(`${at}: ${m.d.error} ${hex(m.edge.color)} is not the error color ${hex(error)}`);
+        if (m.edge.ratio < RING) failures.push(`${at}: ${m.d.error} is ${m.edge.ratio}:1 against its surface, needs ${RING}:1`);
+        if (m.edge.ratio < lowest.ratio) lowest = { ratio: m.edge.ratio, at };
+        if (state === 'focus-visible' && m.ring && dist(m.ring.color, error) > 3) failures.push(`${at}: ring ${hex(m.ring.color)} is not the error color ${hex(error)}`);
+      }
+    }
+  }
+  t.diagnostic(`lowest invalid edge ${lowest.ratio}:1 (${lowest.at})`);
+  report('invalid edge/ring problem(s)', failures);
 });
 
 test('a selected menu item uses the selected token, not a gray block', { timeout: 180000 }, async (t) => {

@@ -61,6 +61,12 @@
         pointer-events: none;
     }
 
+    /* Invalid, by ARIA: exactly toggle-error. :where() keeps the specificity
+       of the class. */
+    &:where([aria-invalid="true"]) {
+        @copy toggle-error;
+    }
+
     /* Last, so it outranks the thumb's own transition above. */
     @variant motion-reduce {
         transition: none;

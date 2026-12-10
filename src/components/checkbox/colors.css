@@ -152,16 +152,17 @@
   }
 }
 
+/* Also [aria-invalid="true"] (src/components/checkbox/base.css). The edge
+   and the focus ring are the error color itself, in every state: at least
+   3:1 on every surface. The edge was error-600, and error-700 when focused,
+   which fell to 2.4 and 1.6:1 on a dark base-soft. */
 @utility checkbox-error {
   --color-checkbox: light-dark(var(--color-error-50), color-mix(in oklch, black 10%, var(--color-error-400) 20%));
   --color-on-checkbox: var(--color-on-error);
   --color-checkbox-active: var(--color-error-active);
+  --color-ring: var(--color-error);
 
-  --checkbox--box-shadow: 0 0 0 0px var(--color-error-50), 0 0 0 calc(1px + 0px) var(--color-error-600), 0 0 var(--color-error-50);
-
-  @variant focus-visible {
-    --checkbox--box-shadow: 0 0 0 0px var(--color-error-50), 0 0 0 calc(1px + 0px) var(--color-error-700), 0 0 var(--color-error-50);
-  }
+  --checkbox--box-shadow: 0 0 0 0px var(--color-error-50), 0 0 0 calc(1px + 0px) var(--color-error), 0 0 var(--color-error-50);
 
   @variant checked-or-aria-checked {
     --checkbox--bg-color: var(--color-error);

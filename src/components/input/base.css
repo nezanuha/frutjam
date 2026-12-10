@@ -143,4 +143,11 @@
     & > :where(input):focus-visible {
         outline: none;
     }
+
+    /* Invalid, by ARIA: exactly input-error, on the field or round an input
+       inside a wrapper. Last, so it follows the focus rules it overrides;
+       :where() keeps the specificity of the class. */
+    &:where([aria-invalid="true"], :has(> :where(input)[aria-invalid="true"])) {
+        @copy input-error;
+    }
 }
