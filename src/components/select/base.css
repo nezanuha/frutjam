@@ -4,13 +4,9 @@
 
 @utility select {
     font: inherit;
-    --radius-select: calc(var(--border-radius) * 2);
+    --radius-select: var(--radius-field);
 
     --color-select-active: var(--color-line-strong);
-
-    --select--inline: 0.75rem;
-    --select--block: 0.625rem;
-    --select--font-size: 1rem;
 
     border-width: 1px;
     border-style: solid;
@@ -18,14 +14,19 @@
     background-color: transparent;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
-    background-position: right 0.75rem center;
-    background-size: 1rem;
+    /* The chevron is an icon: it tracks the text size, like icons in btn. */
+    background-position: right calc(1em - 0.125rem) center;
+    background-size: calc(1em + 0.125rem);
 
-    padding-inline: var(--select--inline);
-    padding-inline-end: 2.5rem;
-    padding-block: var(--select--block);
+    /* Size: a height from the shared control scale (src/base/tokens.css),
+       never block padding. The end padding leaves room for the chevron. */
+    height: var(--select--h, var(--size-field-md));
+    padding-inline: calc(1em - 0.125rem);
+    padding-inline-end: calc(3em - 0.125rem);
+    padding-block: 0;
 
-    font-size: var(--select--font-size);
+    font-size: var(--select--fs, var(--text-field-md));
+    line-height: calc(1em + 0.375rem);
     color: var(--color-on-base);
     display: inline-flex;
     align-self: flex-start;
@@ -39,6 +40,14 @@
     cursor: pointer;
     transition: border-color 250ms;
     transition-timing-function: ease-in-out;
+
+    /* A list box shows several rows: it grows with them and has no chevron. */
+    &:where([multiple], [size]:not([size="1"], [size="0"])) {
+        height: auto;
+        padding-block: calc(1em - 0.375rem);
+        padding-inline-end: calc(1em - 0.125rem);
+        background-image: none;
+    }
 
     @variant focus-visible {
         outline-width: 2px;

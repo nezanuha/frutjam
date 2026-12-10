@@ -4,7 +4,7 @@
 
 @utility textarea {
     font: inherit;
-    --radius-textarea: calc(var(--border-radius) * 2);
+    --radius-textarea: var(--radius-field);
 
     --color-textarea: var(--color-base-soft);
     --color-on-textarea: var(--color-on-base-soft);
@@ -12,19 +12,19 @@
     --color-textarea-active: var(--color-line-strong);
     --color-on-textarea-active: var(--color-on-base);
 
-    --textarea--inline: 0.75rem;
-    --textarea--block: 0.625rem;
-    --textarea--font-size: 1rem;
-
     border-width: 1px;
     border-style: solid;
     border-color: var(--color-textarea-active);
     background-color: transparent;
 
-    padding-inline: var(--textarea--inline);
-    padding-block: var(--textarea--block);
+    /* Size: the block padding is what makes one line, plus padding and the
+       1px border, as tall as the control height (src/base/tokens.css). A
+       rows="1" textarea lines up with btn, input and select of its size. */
+    padding-inline: calc(1em - 0.125rem);
+    padding-block: calc((var(--textarea--h, var(--size-field-md)) - 1em - 0.375rem) / 2 - 1px);
 
-    font-size: var(--textarea--font-size);
+    font-size: var(--textarea--fs, var(--text-field-md));
+    line-height: calc(1em + 0.375rem);
     color: var(--color-on-base);
     display: block;
     align-self: flex-start;
@@ -36,13 +36,18 @@
     position: relative;
     font-weight: 500;
     width: 100%;
-    min-height: var(--textarea--min-height, 5rem);
+    /* Three lines unless told otherwise; one line when rows="1". */
+    min-height: var(--textarea--min-height, calc(var(--textarea--h, var(--size-field-md)) + 2 * (1em + 0.375rem)));
+
+    &[rows="1"] {
+        min-height: var(--textarea--h, var(--size-field-md));
+    }
     resize: vertical;
     transition: border-color 250ms;
     transition-timing-function: ease-in-out;
 
     @variant placeholder {
-        font-size: var(--textarea--font-size);
+        font-size: inherit;
         color: var(--color-on-base-subtle);
         font-weight: 400;
     }

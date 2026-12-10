@@ -450,3 +450,231 @@ describe("elevation", () => {
     })
   })
 })
+
+// ── Control sizes and density (v3 P0-4) ──────────────────────────────────────
+
+describe("control sizes and density", () => {
+  const SIZES = ["xs", "sm", "md", "lg", "xl", "2xl"]
+  const CONTROLS = ["btn", "input", "select", "textarea"]
+  const DENSITIES = ["density-compact", "density-comfortable", "density-touch"]
+  const html = [
+    ...CONTROLS, ...CONTROLS.flatMap(c => SIZES.map(s => `${c}-${s}`)),
+    "tabs", "tab", "tabs-box", ...SIZES.map(s => `tabs-${s}`),
+    "btn-block", "btn-square", "btn-circle", "input-square", "input-pill", "join", ...DENSITIES,
+  ].join(" ")
+  let css, cssFj, cssRoot
+  beforeAll(async () => {
+    ;[css, cssFj, cssRoot] = await Promise.all([
+      buildWith({}, html),
+      buildWith({ prefix: "fj" }, html.replace(/(\S+)/g, "fj-$1")),
+      buildWith({ root: ".app" }, html),
+    ])
+  }, 30000)
+
+  /** Declarations with the rule selectors (innermost first) and the layers around them. */
+  const decls = (src, prop) => {
+    const out = []
+    postcss.parse(src).walkDecls(prop, d => {
+      const chain = [], layers = []
+      for (let n = d.parent; n; n = n.parent) {
+        if (n.type === "rule") chain.push(n.selector)
+        if (n.type === "atrule" && n.name === "layer") layers.push(n.params)
+      }
+      out.push({ value: d.value, chain, layers })
+    })
+    return out
+  }
+  /** A rule's own declarations, nested rules left out, as "prop: value;" joined; "" if absent. */
+  const own = (src, selector) => {
+    let out = ""
+    postcss.parse(src).walkRules(r => {
+      if (out || r.selector !== selector) return
+      out = r.nodes.filter(n => n.type === "decl").map(d => `${d.prop}: ${d.value};`).join(" ")
+    })
+    return out
+  }
+  /** The six rem values of a scale ("size" or "text") as a rule body declares them. */
+  const scaleOf = (body, kind) => SIZES.map(s => parseFloat(body.match(new RegExp(`--${kind}-field-${s}: ([\\d.]+)rem`))?.[1]))
+  const rootValue = prop => decls(css, prop).find(x => x.chain[0] === ":root")?.value
+  const rootBody = kind => SIZES.map(s => `--${kind}-field-${s}: ${rootValue(`--${kind}-field-${s}`)};`).join(" ")
+
+  describe("tokens", () => {
+    it("define a height and a text size for every step, on :root in @layer theme", () => {
+      for (const kind of ["size", "text"]) for (const s of SIZES) {
+        const root = decls(css, `--${kind}-field-${s}`).find(x => x.chain[0] === ":root")
+        expect(root, `--${kind}-field-${s} on :root`).toBeTruthy()
+        expect(root.layers).toContain("theme")
+      }
+    })
+
+    it("md is 36px on 14px text", () => {
+      expect(rootValue("--size-field-md")).toBe("2.25rem")
+      expect(rootValue("--text-field-md")).toBe("0.875rem")
+    })
+
+    it("heights grow with every step and text never shrinks", () => {
+      const h = scaleOf(rootBody("size"), "size"), t = scaleOf(rootBody("text"), "text")
+      for (let i = 1; i < SIZES.length; i++) {
+        expect(h[i], SIZES[i]).toBeGreaterThan(h[i - 1])
+        expect(t[i], SIZES[i]).toBeGreaterThanOrEqual(t[i - 1])
+      }
+    })
+
+    it("are not reset by a nested data-theme, which would undo a density above it", () => {
+      for (const s of SIZES) for (const d of decls(css, `--size-field-${s}`)) expect(d.chain.join(" ")).not.toMatch(/data-theme/)
+    })
+
+    it("--radius-field follows the theme's --border-radius and every control reads it", () => {
+      const def = decls(css, "--radius-field").find(x => x.value.includes("--border-radius"))
+      expect(def.value).toBe("calc(var(--border-radius) * 2)")
+      expect(def.chain[0]).toMatch(/\[data-theme\]/)
+      for (const [sel, prop] of [[".btn", "--radius-btn"], [".input", "--radius-input"], [".select", "--radius-select"], [".textarea", "--radius-textarea"], [".join", "--join-radius"]]) {
+        expect(own(css, sel), sel).toContain(`${prop}: var(--radius-field);`)
+      }
+    })
+  })
+
+  describe("density", () => {
+    for (const d of DENSITIES) {
+      it(`${d} re-maps every height and text step, in order`, () => {
+        const body = own(css, `.${d}`)
+        for (const kind of ["size", "text"]) {
+          const v = scaleOf(body, kind)
+          expect(v.every(Number.isFinite), `${d} ${kind}: ${v}`).toBe(true)
+          for (let i = 1; i < v.length; i++) {
+            if (kind === "size") expect(v[i]).toBeGreaterThan(v[i - 1])
+            else expect(v[i]).toBeGreaterThanOrEqual(v[i - 1])
+          }
+        }
+      })
+    }
+
+    it("compact < default < comfortable at every step, and touch is 44px at md", () => {
+      const def = scaleOf(rootBody("size"), "size")
+      const compact = scaleOf(own(css, ".density-compact"), "size")
+      const comfy = scaleOf(own(css, ".density-comfortable"), "size")
+      const touch = scaleOf(own(css, ".density-touch"), "size")
+      SIZES.forEach((s, i) => {
+        expect(compact[i], s).toBeLessThan(def[i])
+        expect(comfy[i], s).toBeGreaterThan(def[i])
+      })
+      expect(touch[SIZES.indexOf("md")]).toBe(2.75)
+    })
+
+    it("touch text is never under 16px, so iOS does not zoom into a focused field", () => {
+      for (const v of scaleOf(own(css, ".density-touch"), "text")) expect(v).toBeGreaterThanOrEqual(1)
+    })
+  })
+
+  describe("components", () => {
+    for (const c of CONTROLS) for (const s of SIZES) {
+      it(`${c}-${s} is the ${s} step and nothing else`, () => {
+        const body = own(css, `.${c}-${s}`)
+        expect(body).toContain(`--${c}--h: var(--size-field-${s});`)
+        expect(body).toContain(`--${c}--fs: var(--text-field-${s});`)
+        expect(body).not.toMatch(/padding|font-size|line-height|min-height/)
+      })
+    }
+
+    for (const s of SIZES) {
+      it(`tabs-${s} sizes its tabs from the ${s} step`, () => {
+        const hit = decls(css, "--tab--h").find(d => d.chain[1] === `.tabs-${s}`)
+        expect(hit?.value).toBe(`var(--size-field-${s})`)
+      })
+    }
+
+    it("single-line controls set a height from the scale and no block padding", () => {
+      for (const c of ["btn", "input", "select"]) {
+        const body = own(css, `.${c}`)
+        expect(body, c).toContain(`height: var(--${c}--h, var(--size-field-md));`)
+        expect(body, c).toContain("padding-block: 0;")
+        expect(body, c).toContain(`font-size: var(--${c}--fs, var(--text-field-md));`)
+      }
+      const tab = decls(css, "height").find(d => d.chain[1] === ".tab")
+      expect(tab.value).toBe("calc(var(--tab--h, var(--size-field-md)) - var(--tab--inset, 0px))")
+      expect(tab.chain[0]).toBe("&:where(:not(.btn))")
+    })
+
+    it("a textarea's block padding is derived from the height, so rows=1 matches", () => {
+      expect(own(css, ".textarea")).toContain("padding-block: calc((var(--textarea--h, var(--size-field-md)) - 1em - 0.375rem) / 2 - 1px);")
+      const one = decls(css, "min-height").find(d => d.chain[0] === '&[rows="1"]' && d.chain[1] === ".textarea")
+      expect(one?.value).toBe("var(--textarea--h, var(--size-field-md))")
+    })
+
+    it("a multi-row select is exempt from the fixed height", () => {
+      const auto = decls(css, "height").find(d => d.value === "auto" && d.chain[1] === ".select")
+      expect(auto?.chain[0]).toMatch(/\[multiple\]/)
+    })
+
+    it("btn-block is flex, not block", () => expect(own(css, ".btn-block")).toContain("--btn--display: flex;"))
+
+    it("btn-square, btn-circle and input-square are the control height wide", () => {
+      for (const sel of [".btn-square", ".btn-circle"]) {
+        expect(own(css, sel)).toContain("--btn--width: var(--btn--h, var(--size-field-md));")
+        expect(own(css, sel)).not.toContain("aspect-ratio")
+      }
+      expect(own(css, ".input-square")).toContain("width: var(--input--h, var(--size-field-md));")
+    })
+
+    it("input-pill rounds the ends", () => expect(own(css, ".input-pill")).toContain("--input--radius: 9999px;"))
+
+    it("icons track the text size", () => {
+      for (const c of [".btn", ".input"]) {
+        const w = decls(css, "width").find(d => d.chain[0] === "& > :where(svg)" && d.chain[1] === c)
+        expect(w?.value, c).toBe("calc(1em + 0.125rem)")
+      }
+    })
+  })
+
+  describe("with prefix fj", () => {
+    it("prefixes the components, their sizes and the density utilities", () => {
+      expect(own(cssFj, ".fj-btn-sm")).toContain("--btn--h: var(--size-field-sm);")
+      expect(own(cssFj, ".fj-input")).toContain("height: var(--input--h, var(--size-field-md));")
+      expect(own(cssFj, ".fj-density-compact")).toContain("--size-field-md: 2rem;")
+      expect(own(cssFj, ".density-compact")).toBe("")
+    })
+    it("leaves the token names alone", () => {
+      expect(decls(cssFj, "--size-field-md").find(x => x.chain[0] === ":root")?.value).toBe("2.25rem")
+      expect(cssFj).not.toMatch(/--fj-(size|text)-field|--(size|text)-field-fj/)
+    })
+  })
+
+  it("follows the root option", () => {
+    const d = decls(cssRoot, "--size-field-md").find(x => x.value === "2.25rem")
+    expect(d.chain[0]).toMatch(/\.app/)
+    expect(d.chain[0]).not.toMatch(/:root/)
+  })
+
+  describe("Tailwind JS plugin", () => {
+    const collect = async (opts) => {
+      const plugin = (await import("frutjam")).default
+      const base = [], utils = []
+      plugin({ logs: false, ...opts }).handler({ addBase: o => base.push(o), addUtilities: o => utils.push(o), matchUtilities: () => {}, theme: () => ({}) })
+      return { base: JSON.stringify(base), utils: Object.assign({}, ...utils) }
+    }
+    it("ships the size tokens in its base styles", async () => {
+      const { base } = await collect({})
+      for (const s of SIZES) expect(base, s).toMatch(new RegExp(`"--size-field-${s}":"[\\d.]+rem"`))
+      expect(base).toContain('"--size-field-md":"2.25rem"')
+      expect(base).toContain('"--text-field-md":"0.875rem"')
+    })
+    it("registers the density utilities", async () => {
+      const { utils } = await collect({})
+      for (const d of DENSITIES) expect(utils[`.${d}`], d).toBeTruthy()
+      expect(utils[".density-touch"]["--size-field-md"]).toBe("2.75rem")
+    })
+    it("prefixes them with the prefix option", async () => {
+      const { utils } = await collect({ prefix: "fj" })
+      expect(utils[".fj-density-compact"]).toBeTruthy()
+      expect(utils[".density-compact"]).toBeUndefined()
+    })
+    it("generates them in a real Tailwind build", async () => {
+      const { css: out } = await postcss([tailwindcss()]).process(
+        `@import "tailwindcss";\n@plugin "frutjam" { logs: false; }\n@source inline("density-compact btn btn-sm");`,
+        { from: new URL("../app.css", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") },
+      )
+      expect(own(out, ".density-compact")).toContain("--size-field-md: 2rem;")
+      expect(own(out, ".btn-sm")).toContain("--btn--h: var(--size-field-sm);")
+    })
+  })
+})

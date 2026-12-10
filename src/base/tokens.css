@@ -31,6 +31,15 @@
  * tint from on-base, so a custom theme gets shadows of its own hue.
  * scripts/elevation.test.mjs checks that every floating and overlay
  * component resolves one.
+ *
+ * Control sizes: one height scale (--size-field-*) for everything that sits
+ * in a row with a button (btn, input, file input, select, a single-line
+ * textarea, tabs), with a text size for each step (--text-field-*). Padding,
+ * icons and line height derive from the text size, so a step looks the same
+ * on every control. They sit on :root only, not on [data-theme]: a density-*
+ * class re-maps them for a subtree (src/utilities/density.css), and a nested
+ * data-theme must not put the defaults back. scripts/sizing.test.mjs renders
+ * every control at every size, in every theme and density.
  */
 @layer theme {
   :root,
@@ -92,6 +101,10 @@
     --color-warning-text:   light-dark(var(--color-warning-800),   var(--color-warning-300));
     --color-error-text:     light-dark(var(--color-error-700),     var(--color-error-300));
 
+    /* ── Control shape ───────────────────────────────────────────────── */
+    /* Follows the theme's --border-radius, so it lives with the theme tokens. */
+    --radius-field: calc(var(--border-radius) * 2);
+
     /* ── Elevation ───────────────────────────────────────────────────── */
     --elevation-raised:
       inset 0 1px 0 light-dark(transparent, oklch(1 0 0 / 5%)),
@@ -108,6 +121,16 @@
       0 0 0 1px light-dark(transparent, oklch(0 0 0 / 55%)),
       0 8px 16px -8px light-dark(color-mix(in oklab, var(--color-on-base) 10%, transparent), oklch(0 0 0 / 60%)),
       0 32px 64px -16px light-dark(color-mix(in oklab, var(--color-on-base) 28%, transparent), oklch(0 0 0 / 80%));
+  }
+
+  /* ── Control sizes ───────────────────────────────────────────────── */
+  :root {
+    --size-field-xs: 1.75rem;   --text-field-xs: 0.75rem;     /* 28px / 12px */
+    --size-field-sm: 2rem;      --text-field-sm: 0.8125rem;   /* 32px / 13px */
+    --size-field-md: 2.25rem;   --text-field-md: 0.875rem;    /* 36px / 14px */
+    --size-field-lg: 2.5rem;    --text-field-lg: 0.9375rem;   /* 40px / 15px */
+    --size-field-xl: 2.75rem;   --text-field-xl: 1rem;        /* 44px / 16px */
+    --size-field-2xl: 3rem;     --text-field-2xl: 1.125rem;   /* 48px / 18px */
   }
 }
 

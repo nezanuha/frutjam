@@ -1,0 +1,42 @@
+/*
+ * Density: re-maps the control size scale (src/base/tokens.css) for an
+ * element and everything inside it. Every control size follows, so a
+ * `btn-sm` stays a step below a plain `btn` at any density.
+ *
+ *  - compact: every size one step down (md is 32px on 13px text), for dense
+ *    tools, tables and toolbars.
+ *  - comfortable: every size one step up (md is 40px on 15px text).
+ *  - touch: 44px at md, the usual minimum for a finger, and text never under
+ *    16px, so iOS does not zoom into a focused field.
+ *
+ * Nothing turns density on automatically. To use touch on small or
+ * coarse-pointer screens only, put it behind a variant: `max-md:density-touch`
+ * or `pointer-coarse:density-touch`.
+ */
+
+@utility density-compact {
+  --size-field-xs: 1.5rem;    --text-field-xs: 0.75rem;     /* 24px / 12px */
+  --size-field-sm: 1.75rem;   --text-field-sm: 0.75rem;     /* 28px / 12px */
+  --size-field-md: 2rem;      --text-field-md: 0.8125rem;   /* 32px / 13px */
+  --size-field-lg: 2.25rem;   --text-field-lg: 0.875rem;    /* 36px / 14px */
+  --size-field-xl: 2.5rem;    --text-field-xl: 0.9375rem;   /* 40px / 15px */
+  --size-field-2xl: 2.75rem;  --text-field-2xl: 1rem;       /* 44px / 16px */
+}
+
+@utility density-comfortable {
+  --size-field-xs: 2rem;      --text-field-xs: 0.8125rem;   /* 32px / 13px */
+  --size-field-sm: 2.25rem;   --text-field-sm: 0.875rem;    /* 36px / 14px */
+  --size-field-md: 2.5rem;    --text-field-md: 0.9375rem;   /* 40px / 15px */
+  --size-field-lg: 2.75rem;   --text-field-lg: 1rem;        /* 44px / 16px */
+  --size-field-xl: 3rem;      --text-field-xl: 1.125rem;    /* 48px / 18px */
+  --size-field-2xl: 3.25rem;  --text-field-2xl: 1.25rem;    /* 52px / 20px */
+}
+
+@utility density-touch {
+  --size-field-xs: 2.25rem;   --text-field-xs: 1rem;        /* 36px / 16px */
+  --size-field-sm: 2.5rem;    --text-field-sm: 1rem;        /* 40px / 16px */
+  --size-field-md: 2.75rem;   --text-field-md: 1rem;        /* 44px / 16px */
+  --size-field-lg: 3rem;      --text-field-lg: 1.0625rem;   /* 48px / 17px */
+  --size-field-xl: 3.25rem;   --text-field-xl: 1.125rem;    /* 52px / 18px */
+  --size-field-2xl: 3.5rem;   --text-field-2xl: 1.25rem;    /* 56px / 20px */
+}
