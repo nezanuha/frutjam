@@ -13,6 +13,14 @@
   &:hover .rate:hover ~ .rate {
     --rate--fill: var(--color-rate-empty);
   }
+
+  /* Keyboard focus. A star is clipped to its shape by a mask, which would
+     hide its own outline, so the ring goes round the whole rating. */
+  &:has(.rate:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: var(--focus-ring-offset);
+    border-radius: var(--radius-field);
+  }
 }
 
 /* ─── Half-rating ───────────────────────────────────────────────────
@@ -57,6 +65,10 @@
   mask-position: var(--rate--mask-position, center);
   transition: background-color 150ms ease-in-out;
 
+  @variant motion-reduce {
+    transition: none;
+  }
+
   /* Fill this item when checked */
   @variant checked-or-aria-checked {
     --rate--fill: var(--color-rate);
@@ -72,11 +84,9 @@
     --rate--fill: var(--color-rate);
   }
 
-  @variant focus-visible {
-    outline-width: 2px;
-    outline-style: solid;
-    outline-color: light-dark(var(--color-base-950), var(--color-base-50));
-    outline-offset: 3px;
-    border-radius: 2px;
+  /* A star outside a .rating: the mask hides an outline, so focus fills it. */
+  &:focus-visible:not(.rating *) {
+    --rate--fill: var(--color-rate);
+    outline: none;
   }
 }

@@ -1,7 +1,9 @@
 @utility collapsible {
   position: relative;
 
-  &:is(.collapsible-open, :has(> .collapsible-toggle:checked), [open]) {
+  /* Open: the class, a checked toggle, [open] on <details>, or a title
+     button with aria-expanded="true". */
+  &:is(.collapsible-open, :has(> .collapsible-toggle:checked), [open], :has(> .collapsible-title[aria-expanded="true"])) {
     & > .collapsible-content {
       grid-template-rows: 1fr;
     }
@@ -22,6 +24,13 @@
   list-style: none;
   &::marker { content: none; }
   &::-webkit-details-marker { display: none; }
+
+  /* Keyboard focus: on the title, or on the hidden toggle its label drives. */
+  &:focus-visible,
+  .collapsible:has(> .collapsible-toggle:focus-visible) > & {
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
 }
 
 /* The expandable body — collapsed by default.
@@ -35,6 +44,10 @@
   border-end-start-radius: inherit;
   border-end-end-radius: inherit;
   transition: grid-template-rows 300ms ease;
+
+  @variant motion-reduce {
+    transition: none;
+  }
 
   & > * {
     min-height: 0;
@@ -64,9 +77,16 @@
     margin-inline-start: auto;
   }
 
+  @variant motion-reduce {
+    &::after {
+      transition: none;
+    }
+  }
+
   .collapsible-open > &::after,
   .collapsible:has(> .collapsible-toggle:checked) &::after,
-  .collapsible[open] > &::after {
+  .collapsible[open] > &::after,
+  &[aria-expanded="true"]::after {
     transform: rotate(225deg);
   }
 }
@@ -75,10 +95,11 @@
 @utility is-collapsible-open {
   display: none;
 
-  :is(.collapsible-open, .collapsible:has(> .collapsible-toggle:checked), .collapsible[open]) &,
+  :is(.collapsible-open, .collapsible:has(> .collapsible-toggle:checked), .collapsible[open], .collapsible:has(> .collapsible-title[aria-expanded="true"])) &,
   .collapsible-group:has(.collapsible-open) &,
   .collapsible-group:has(.collapsible > .collapsible-toggle:checked) &,
-  .collapsible-group:has(.collapsible[open]) & {
+  .collapsible-group:has(.collapsible[open]) &,
+  .collapsible-group:has(.collapsible > .collapsible-title[aria-expanded="true"]) & {
     display: inline;
   }
 }
@@ -87,10 +108,11 @@
 @utility is-collapsible-close {
   display: inline;
 
-  :is(.collapsible-open, .collapsible:has(> .collapsible-toggle:checked), .collapsible[open]) &,
+  :is(.collapsible-open, .collapsible:has(> .collapsible-toggle:checked), .collapsible[open], .collapsible:has(> .collapsible-title[aria-expanded="true"])) &,
   .collapsible-group:has(.collapsible-open) &,
   .collapsible-group:has(.collapsible > .collapsible-toggle:checked) &,
-  .collapsible-group:has(.collapsible[open]) & {
+  .collapsible-group:has(.collapsible[open]) &,
+  .collapsible-group:has(.collapsible > .collapsible-title[aria-expanded="true"]) & {
     display: none;
   }
 }
@@ -105,7 +127,7 @@
     -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
   }
 
-  &:is(.collapsible-open, :has(> .collapsible-toggle:checked)) > .collapsible-content {
+  &:is(.collapsible-open, :has(> .collapsible-toggle:checked), :has(> .collapsible-title[aria-expanded="true"])) > .collapsible-content {
     max-height: var(--peek-max-height, 99rem);
     mask-image: none;
     -webkit-mask-image: none;
@@ -123,7 +145,8 @@
   cursor: pointer;
 
   .collapsible-open > &,
-  .collapsible:has(> .collapsible-toggle:checked) & {
+  .collapsible:has(> .collapsible-toggle:checked) &,
+  .collapsible:has(> .collapsible-title[aria-expanded="true"]) > & {
     display: none;
   }
 }

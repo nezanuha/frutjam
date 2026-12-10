@@ -6,7 +6,8 @@
 
 @utility tab {
   --color-tab: currentColor;
-  --color-tab-active: var(--color-primary);
+  /* The text-safe primary: an active tab label must still be 4.5:1 text. */
+  --color-tab-active: var(--color-primary-text);
   appearance: none;
   border: none;
   text-decoration: none;
@@ -16,7 +17,9 @@
   gap: 0.5rem;
   font-weight: 500;
   cursor: pointer;
-  transition: color 200ms ease-in-out, border-color 200ms ease-in-out;
+  transition-property: color, background-color, border-color, box-shadow;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   white-space: nowrap;
   user-select: none;
   background: transparent;
@@ -43,26 +46,51 @@
 
   &:not(.btn) {
     border-radius: 0;
-    color: --alpha(var(--color-tab) / 60%);
+    /* 72%: the share of on-base in --color-on-base-muted, which is 4.5:1 text
+       on base and base-soft. 60% was not. */
+    color: --alpha(var(--color-tab) / 72%);
 
-    @variant hover {
-      color: var(--color-tab);
+    @variant hover-enabled {
+      &:where(:not(.tab-disabled)) {
+        color: var(--color-tab);
+      }
     }
 
-    &:checked {
+    /* Selected: the class, aria-selected and a checked radio render the same. */
+    &:where(.tab-active, [aria-selected="true"], :checked) {
       color: var(--color-tab-active);
     }
   }
+
+  @variant motion-reduce {
+    transition: none;
+  }
+
+  /* Keyboard focus. Inset, so a scrolling tab row cannot clip it. */
+  @variant focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  @variant aria-disabled-or-disabled {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  &:where([aria-disabled="true"]) {
+    pointer-events: none;
+  }
 }
 
-/* Applied via JS when not using the radio pattern */
+/* Applied via JS when not using the radio pattern; the same as
+   aria-selected="true", which the selector in .tab also matches. */
 @utility tab-active {
   color: var(--color-tab-active);
 }
 
 @utility tab-disabled {
   cursor: not-allowed;
-  opacity: 0.4;
+  opacity: var(--disabled-opacity);
   pointer-events: none;
 }
 
@@ -76,8 +104,9 @@
     display: block;
   }
 
-  /* JS-controlled: tab-active class on the tab */
-  .tab-active + & {
+  /* JS-controlled: tab-active class or aria-selected on the tab */
+  .tab-active + &,
+  .tab[aria-selected="true"] + & {
     display: block;
   }
 }

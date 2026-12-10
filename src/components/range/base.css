@@ -59,24 +59,30 @@
         height: var(--range--height);
     }
 
+    /* The ring goes round the thumb, the part that moves. */
     @variant focus-visible {
         &::-webkit-slider-thumb {
-            outline-width: 2px;
-            outline-style: solid;
-            outline-color: var(--color-on-base);
-            outline-offset: 3px;
+            outline: var(--focus-ring-width) solid var(--color-ring);
+            outline-offset: var(--focus-ring-offset);
         }
         &::-moz-range-thumb {
-            outline-width: 2px;
-            outline-style: solid;
-            outline-color: var(--color-on-base);
-            outline-offset: 3px;
+            outline: var(--focus-ring-width) solid var(--color-ring);
+            outline-offset: var(--focus-ring-offset);
         }
     }
 
-    @variant disabled {
+    @variant motion-reduce {
+        &::-webkit-slider-thumb {
+            transition: none;
+        }
+        &::-moz-range-thumb {
+            transition: none;
+        }
+    }
+
+    @variant aria-disabled-or-disabled {
         cursor: not-allowed;
-        opacity: 0.5;
+        opacity: var(--disabled-opacity);
         pointer-events: none;
     }
 }

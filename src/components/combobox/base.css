@@ -20,6 +20,10 @@
     transform: var(--combobox-list--transform, translateY(-0.25rem));
     transition: opacity 150ms ease-in-out, transform 150ms ease-in-out;
 
+    @variant motion-reduce {
+        transition: none;
+    }
+
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
@@ -39,8 +43,21 @@
     cursor: pointer;
     transition: background-color 100ms ease-in-out, color 100ms ease-in-out;
 
-    @variant hover {
-        background-color: var(--color-base-soft);
+    @variant motion-reduce {
+        transition: none;
+    }
+
+    @variant hover-enabled {
+        background-color: var(--color-tint-hover);
+    }
+
+    @variant active-enabled {
+        background-color: var(--color-tint-pressed);
+    }
+
+    @variant aria-disabled-or-disabled {
+        opacity: var(--disabled-opacity);
+        cursor: not-allowed;
     }
 
     &:is([aria-selected="true"], .combobox-item-active) {

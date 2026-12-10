@@ -198,8 +198,40 @@ function hoistBaseLayer(obj) {
   return inner ? { ...inner, ...rest } : obj
 }
 
+/*
+ * The same goes one level down: a key in an object can only appear once, so
+ * of two identical nested blocks in one rule only one survived. Tailwind
+ * wraps every color-mix() declaration in its own
+ * `@supports (color: color-mix(in lab, red, red))` block after a fallback,
+ * and a rule with two of them kept just the second: .btn lost the real value
+ * of its first one, so the ghost button's hover tint fell back to the solid
+ * role color. Merge into the last occurrence, so every override still comes
+ * after the fallback it overrides.
+ */
+function mergeNestedDuplicates(root) {
+  root.walk(node => {
+    if (node.type !== "rule" && node.type !== "atrule") return
+    if (!node.nodes) return
+    const groups = new Map()
+    for (const child of node.nodes) {
+      if (child.type !== "rule" && child.type !== "atrule") continue
+      const key = child.type === "rule" ? `rule ${child.selector}` : `@${child.name} ${child.params}`
+      groups.set(key, [...(groups.get(key) ?? []), child])
+    }
+    for (const list of groups.values()) {
+      if (list.length < 2) continue
+      const last = list.at(-1)
+      for (const earlier of list.slice(0, -1).reverse()) {
+        last.prepend(...earlier.nodes.map(n => n.clone()))
+        earlier.remove()
+      }
+    }
+  })
+  return root
+}
+
 function cssToJsObject(cssString) {
-  const root = postcss.parse(mergeTopLevelAtRules(cssString))
+  const root = mergeNestedDuplicates(postcss.parse(mergeTopLevelAtRules(cssString)))
   const raw = postcssJs.objectify(root)
   return transformKeys(raw)
 }

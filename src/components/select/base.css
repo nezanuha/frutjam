@@ -41,6 +41,10 @@
     transition: border-color 250ms;
     transition-timing-function: ease-in-out;
 
+    @variant motion-reduce {
+        transition: none;
+    }
+
     /* A list box shows several rows: it grows with them and has no chevron. */
     &:where([multiple], [size]:not([size="1"], [size="0"])) {
         height: auto;
@@ -50,19 +54,17 @@
     }
 
     @variant focus-visible {
-        outline-width: 2px;
-        outline-style: solid;
-        outline-color: light-dark(var(--color-base-950), var(--color-base-50));
-        outline-offset: 3px;
+        outline: var(--focus-ring-width) solid var(--color-ring);
+        outline-offset: var(--focus-ring-offset);
     }
 
     @variant focus-or-within {
         border-color: light-dark(var(--color-base-800), --alpha(var(--color-base-300) / 80%));
     }
 
-    @variant disabled {
+    @variant aria-disabled-or-disabled {
         cursor: not-allowed;
-        opacity: 0.6;
+        opacity: var(--disabled-opacity);
         pointer-events: none;
         background-color: var(--color-base-soft);
         user-select: none;
@@ -95,20 +97,32 @@
             cursor: pointer;
             transition: background-color 150ms ease-in-out;
 
+            @variant motion-reduce {
+                transition: none;
+            }
+
             &::checkmark {
                 color: var(--color-select-active);
             }
 
             &:not(:disabled) {
-                &:hover,
+                &:hover {
+                    background-color: var(--color-tint-hover);
+                }
+
                 &:focus-visible {
-                    background-color: var(--color-base-soft);
-                    outline: none;
+                    background-color: var(--color-tint-hover);
+                    outline: var(--focus-ring-width) solid var(--color-ring);
+                    outline-offset: calc(var(--focus-ring-width) * -1);
                 }
             }
 
+            &:checked {
+                background-color: var(--color-base-selected);
+            }
+
             &:disabled {
-                opacity: 0.4;
+                opacity: var(--disabled-opacity);
                 cursor: not-allowed;
             }
         }

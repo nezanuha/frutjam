@@ -3,3 +3,30 @@
     @slot;
   }
 }
+
+/*
+ * Interaction states shared by every interactive component. Each one wraps
+ * the state in :where(), so a component's hover, pressed and selected rules
+ * all keep the component's own specificity: the order they are written in
+ * decides, and a utility such as bg-* still wins. A disabled control, native
+ * or [aria-disabled="true"], gets neither hover nor pressed.
+ */
+@custom-variant hover-enabled {
+  @media (hover: hover) {
+    &:where(:hover:not(:disabled, [disabled], [aria-disabled="true"])) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant active-enabled {
+  &:where(:active:not(:disabled, [disabled], [aria-disabled="true"])) {
+    @slot;
+  }
+}
+
+@custom-variant aria-disabled-or-disabled {
+  &:where(:disabled, [disabled], [aria-disabled="true"]) {
+    @slot;
+  }
+}

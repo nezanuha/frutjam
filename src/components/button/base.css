@@ -16,20 +16,28 @@
 
     --btn-variant-text: var(--color-on-base);
 
-    background-color: var(--color-btn);
-    color: var(
-        --color-on-btn,
-        color-contrast(
-        var(--color-btn)
-        vs
-        white,
-        black
-        )
+    /*
+     * State model. Every state writes the same two properties from variables,
+     * so a style (ghost, outline, soft...) changes what a state looks like by
+     * setting --btn--bg / --btn--fg / --btn--bg-hover / --btn--bg-press, and
+     * never has to out-rank :hover. Solid: a half step towards -active on
+     * hover, the full -active step when pressed or selected. Ghost, outline
+     * and dashed: a translucent tint of the role color, never a solid fill.
+     */
+    --btn--role-hover: light-dark(
+        color-mix(in oklab, var(--btn--tint) 10%, transparent),
+        color-mix(in oklab, var(--btn--tint) 16%, transparent)
     );
+    --btn--role-press: light-dark(
+        color-mix(in oklab, var(--btn--tint) 18%, transparent),
+        color-mix(in oklab, var(--btn--tint) 26%, transparent)
+    );
+    /* No role color: --btn--tint is unset, so these fall back to the base tints. */
+    --btn--tint-hover: var(--btn--role-hover, var(--color-tint-hover));
+    --btn--tint-press: var(--btn--role-press, var(--color-tint-pressed));
 
-    --btn--opacity: 1;
-    --btn--cursor: pointer;
-    --btn--pointer-events: auto;
+    background-color: var(--btn--bg, var(--color-btn));
+    color: var(--btn--fg, var(--color-on-btn));
 
     /* border tokens */
     --btn--border-width: 0;
@@ -40,25 +48,40 @@
     border-style: var(--btn--border-style);
     border-color: var(--btn--border-color);
 
-
-    &:is(:disabled, [disabled]){
-        --btn--opacity: 0.5;
-        --btn--cursor: not-allowed;
-        --btn--pointer-events: none;
-    }
-
-    opacity: var(--btn--opacity);
-    cursor: var(--btn--cursor);
-    pointer-events: var(--btn--pointer-events);
+    cursor: pointer;
     user-select: none;
     text-decoration: none;
     text-wrap: nowrap;
     vertical-align: middle;
 
-    @variant hover {
-        background-color: var(--color-btn-active);
-        color: var(--color-on-btn);
-        transition-duration: 220ms;
+    /* btn-disabled is a class, which the shared variants cannot know about. */
+    @variant hover-enabled {
+        &:where(:not(.btn-disabled)) {
+            background-color: var(--btn--bg-hover, color-mix(in oklab, var(--color-btn-active) 50%, var(--color-btn)));
+        }
+    }
+
+    /* Selected: the class and every ARIA state render the same, as pressed. */
+    &:where(.btn-active, [aria-pressed="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"]), :checked) {
+        background-color: var(--btn--bg-press, var(--color-btn-active));
+    }
+
+    @variant active-enabled {
+        &:where(:not(.btn-disabled)) {
+            background-color: var(--btn--bg-press, var(--color-btn-active));
+        }
+    }
+
+    /* Disabled, natively or by ARIA: dimmed, no hover or pressed fill. A
+       native disabled button keeps pointer events, so the not-allowed cursor
+       shows; aria-disabled may be a link, so it stops them. */
+    @variant aria-disabled-or-disabled {
+        opacity: var(--disabled-opacity);
+        cursor: not-allowed;
+    }
+
+    &:where([aria-disabled="true"]) {
+        pointer-events: none;
     }
 
     border-radius: var(--btn--radius, var(--radius-btn));
@@ -85,13 +108,15 @@
     vertical-align: middle;
     font-weight: 500;
     text-align: center;
-    cursor: pointer;
     box-sizing: border-box;
-    transition:
-        background-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
-        color 180ms cubic-bezier(0.4, 0, 0.2, 1),
-        border-color 180ms cubic-bezier(0.4, 0, 0.2, 1),
-        opacity 200ms ease;
+    /* Color and shadow only: nothing moves, so nothing to reduce but time. */
+    transition-property: color, background-color, border-color, box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+    @variant motion-reduce {
+        transition: none;
+    }
 
     /* An icon tracks the text size. A size utility on the icon still wins. */
     & > :where(svg) {
@@ -106,21 +131,12 @@
         @variant after {
             content: attr(aria-label);
         }
-
-        @variant checked {
-            isolation: isolate;
-            background-color: var(--color-btn-active);
-        }
     }
 
+    /* Keyboard focus only: :focus-visible never matches a mouse click on a button. */
     @variant focus-visible {
-        outline-width: 2px;
-        outline-style: solid;
-        outline-color: light-dark(
-            var(--color-base-950, currentColor),
-            var(--color-base-50, currentColor)
-        );
-        outline-offset: 3px;
+        outline: var(--focus-ring-width) solid var(--color-ring);
+        outline-offset: var(--focus-ring-offset);
         isolation: isolate;
     }
 }

@@ -13,26 +13,30 @@
     background-position: left bottom;
     background-repeat: no-repeat;
     background-size: 100% 1px;
-    transition: opacity 200ms ease-out;
+    transition: color 150ms ease-out;
 
+    /* Hover thickens the underline: the text keeps its full contrast. */
     @variant hover {
-        opacity: 0.65;
+        background-size: 100% 2px;
+    }
+
+    @variant motion-reduce {
+        transition: none;
+    }
+
+    &:where([aria-disabled="true"]) {
+        opacity: var(--disabled-opacity);
+        cursor: not-allowed;
+        pointer-events: none;
     }
 
     @variant forced-colors {
         text-decoration: underline;
     }
 
-    @variant focus {
-        outline-style: none;
-        @variant forced-colors {
-            outline: 2px solid transparent;
-            outline-offset: 2px;
-        }
-    }
-
     @variant focus-visible {
-        outline: 2px solid currentColor;
-        outline-offset: 2px;
+        outline: var(--focus-ring-width) solid var(--color-ring);
+        outline-offset: var(--focus-ring-offset);
+        border-radius: 2px;
     }
 }

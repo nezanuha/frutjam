@@ -48,15 +48,25 @@
     }
 
     @variant focus-visible {
-        outline-width: 2px;
-        outline-style: solid;
-        outline-color: light-dark(var(--color-base-950), var(--color-base-50));
-        outline-offset: 3px;
+        outline: var(--focus-ring-width) solid var(--color-ring);
+        outline-offset: var(--focus-ring-offset);
     }
 
-    @variant disabled {
+    @variant aria-disabled-or-disabled {
         cursor: not-allowed;
-        opacity: 0.5;
+        opacity: var(--disabled-opacity);
+    }
+
+    &:where([aria-disabled="true"]) {
         pointer-events: none;
+    }
+
+    /* Last, so it outranks the thumb's own transition above. */
+    @variant motion-reduce {
+        transition: none;
+
+        &::before {
+            transition: none;
+        }
     }
 }

@@ -49,6 +49,10 @@
     transition: border-color 250ms;
     transition-timing-function: ease-in-out;
 
+    @variant motion-reduce {
+        transition: none;
+    }
+
     /* As a wrapper (<label class="input"><svg><input></label>): the field
        takes the rest of the row and the full height, icons the text size. */
     & > :where(input) {
@@ -83,6 +87,10 @@
             background-color 300ms,
             display 300ms;
         transition-timing-function: ease-in-out;
+
+        @variant motion-reduce {
+            transition: none;
+        }
         align-items: center;
         border-start-start-radius: calc(var(--radius-input) / 2);
         border-end-start-radius: calc(var(--radius-input) / 2);
@@ -101,7 +109,7 @@
 
     @variant input-disabled {
         --input-disabled--cursor: not-allowed;
-        --input-disabled--opacity: 0.6;
+        --input-disabled--opacity: var(--disabled-opacity);
         --input-disabled--pointer-events: none;
         --input-disabled--user-select: none;
         --input-disabled--bg-color: var(--color-base-soft);
@@ -123,5 +131,16 @@
 
     @variant focus-or-within {
         border-color: light-dark(var(--color-base-800), --alpha(var(--color-base-300) / 80%));
+    }
+
+    /* Keyboard focus, on the field or on the input inside a wrapper. A text
+       field shows it on click too: the browser treats typing as keyboard use. */
+    &:where(:focus-visible, :has(:focus-visible)) {
+        outline: var(--focus-ring-width) solid var(--color-ring);
+        outline-offset: var(--focus-ring-offset);
+    }
+
+    & > :where(input):focus-visible {
+        outline: none;
     }
 }

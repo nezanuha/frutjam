@@ -2,6 +2,9 @@ import { describe, it, expect, beforeAll } from "vitest"
 import postcss from "postcss"
 import tailwindcss from "@tailwindcss/postcss"
 import frutjam from "frutjam/postcss"
+import { readdirSync, readFileSync } from "node:fs"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 
 async function build(options = {}) {
   const result = await postcss([
@@ -495,14 +498,16 @@ describe("control sizes and density", () => {
   }
   /** The six rem values of a scale ("size" or "text") as a rule body declares them. */
   const scaleOf = (body, kind) => SIZES.map(s => parseFloat(body.match(new RegExp(`--${kind}-field-${s}: ([\\d.]+)rem`))?.[1]))
-  const rootValue = prop => decls(css, prop).find(x => x.chain[0] === ":root")?.value
+  /** The size tokens sit on ":root, :host", so a shadow root gets them too. */
+  const onRootHost = sel => sel.replace(/\s+/g, "") === ":root,:host"
+  const rootValue = prop => decls(css, prop).find(x => onRootHost(x.chain[0]))?.value
   const rootBody = kind => SIZES.map(s => `--${kind}-field-${s}: ${rootValue(`--${kind}-field-${s}`)};`).join(" ")
 
   describe("tokens", () => {
-    it("define a height and a text size for every step, on :root in @layer theme", () => {
+    it("define a height and a text size for every step, on :root, :host in @layer theme", () => {
       for (const kind of ["size", "text"]) for (const s of SIZES) {
-        const root = decls(css, `--${kind}-field-${s}`).find(x => x.chain[0] === ":root")
-        expect(root, `--${kind}-field-${s} on :root`).toBeTruthy()
+        const root = decls(css, `--${kind}-field-${s}`).find(x => onRootHost(x.chain[0]))
+        expect(root, `--${kind}-field-${s} on :root, :host`).toBeTruthy()
         expect(root.layers).toContain("theme")
       }
     })
@@ -634,7 +639,7 @@ describe("control sizes and density", () => {
       expect(own(cssFj, ".density-compact")).toBe("")
     })
     it("leaves the token names alone", () => {
-      expect(decls(cssFj, "--size-field-md").find(x => x.chain[0] === ":root")?.value).toBe("2.25rem")
+      expect(decls(cssFj, "--size-field-md").find(x => onRootHost(x.chain[0]))?.value).toBe("2.25rem")
       expect(cssFj).not.toMatch(/--fj-(size|text)-field|--(size|text)-field-fj/)
     })
   })
@@ -675,6 +680,245 @@ describe("control sizes and density", () => {
       )
       expect(own(out, ".density-compact")).toContain("--size-field-md: 2rem;")
       expect(own(out, ".btn-sm")).toContain("--btn--h: var(--size-field-sm);")
+    })
+  })
+})
+
+describe("interaction states", () => {
+  /** Every utility frutjam ships, so the scans below see every component. */
+  const UTILITIES = (() => {
+    const names = new Set()
+    const walk = dir => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const p = join(dir, e.name)
+        if (e.isDirectory()) walk(p)
+        else if (e.name.endsWith(".css")) for (const m of readFileSync(p, "utf8").matchAll(/@utility ([\w-]+)\s*\{/g)) names.add(m[1])
+      }
+    }
+    walk(fileURLToPath(new URL("../../src/components", import.meta.url)))
+    return [...names]
+  })()
+  const html = UTILITIES.join(" ")
+  const OURS = new Set(UTILITIES)
+
+  let css, cssFj, cssRoot
+  beforeAll(async () => {
+    ;[css, cssFj, cssRoot] = await Promise.all([
+      buildWith({}, html),
+      buildWith({ prefix: "fj" }, html.replace(/(\S+)/g, "fj-$1")),
+      buildWith({ root: ".app" }, html),
+    ])
+  }, 60000)
+
+  /** Each declaration of `prop` with its rule selectors (innermost first) and at-rules. */
+  const decls = (src, prop) => {
+    const out = []
+    postcss.parse(src).walkDecls(prop, d => {
+      const chain = [], at = []
+      for (let n = d.parent; n; n = n.parent) {
+        if (n.type === "rule") chain.push(n.selector)
+        if (n.type === "atrule") at.push(`@${n.name} ${n.params}`)
+      }
+      out.push({ value: d.value, chain, at, sel: chain.join(" « ") })
+    })
+    return out
+  }
+  const onRootHost = sel => sel.replace(/\s+/g, "") === ":root,:host"
+  /** The full selector chain of every rule, joined, for "is this selector there" checks. */
+  const selectors = src => {
+    const out = []
+    postcss.parse(src).walkRules(r => {
+      const chain = []
+      for (let n = r; n; n = n.parent) if (n.type === "rule") chain.unshift(n.selector)
+      out.push(chain.join(" » "))
+    })
+    return out
+  }
+
+  describe("tokens", () => {
+    it("define translucent hover and pressed tints beside the opaque fills", () => {
+      for (const t of ["--color-tint-hover", "--color-tint-pressed"]) {
+        // Tailwind writes a fallback for browsers without color-mix() first.
+        const d = decls(css, t).find(x => x.value.includes("color-mix"))
+        expect(d?.value, t).toMatch(/color-mix\(in oklab, var\(--color-on-base\) \d+%, transparent\)/)
+      }
+    })
+    it("put the focus ring and disabled opacity on :root, :host", () => {
+      for (const [t, v] of [["--focus-ring-width", "2px"], ["--focus-ring-offset", "2px"], ["--disabled-opacity", "0.5"]]) {
+        const d = decls(css, t).find(x => onRootHost(x.chain[0]))
+        expect(d?.value, t).toBe(v)
+      }
+    })
+    it("mix the selected fill in oklab, so a white base cannot swing its hue", () => {
+      const d = decls(css, "--color-base-selected").find(x => x.value.includes("color-mix"))
+      expect(d.value).toMatch(/in oklab/)
+      expect(d.value).not.toMatch(/in oklch/)
+    })
+  })
+
+  describe("buttons", () => {
+    it("never give ghost, outline or dashed a fill of their own: hover is the translucent tint", () => {
+      for (const s of ["ghost", "outline", "dashed"]) {
+        const own = decls(css, "--btn--bg-hover").find(d => d.chain[0] === `.btn-${s}`)
+        expect(own?.value, s).toBe("var(--btn--tint-hover)")
+        expect(decls(css, "--btn--bg-press").find(d => d.chain[0] === `.btn-${s}`)?.value, s).toBe("var(--btn--tint-press)")
+        expect(decls(css, "background-color").filter(d => d.chain.at(-1) === `.btn-${s}`), s).toEqual([])
+      }
+    })
+    it("darken soft from its own fill, not to the solid role color", () => {
+      expect(decls(css, "--btn--bg-hover").find(d => d.chain[0] === ".btn-soft" && d.value.includes("color-mix"))?.value).toMatch(/color-mix\(in oklab, .* var\(--btn--bg\)\)/)
+    })
+    it("give each role a tint color", () => {
+      for (const c of ["primary", "secondary", "accent", "neutral", "info", "success", "warning", "error"]) {
+        expect(decls(css, "--btn--tint").find(d => d.chain[0] === `.btn-${c}`)?.value, c).toBe(`var(--color-${c})`)
+      }
+    })
+    it("hover only on a hover-capable pointer, and never when disabled", () => {
+      const hover = decls(css, "background-color").find(d => d.sel.includes(":hover") && d.chain.at(-1) === ".btn")
+      expect(hover.at).toContain("@media (hover: hover)")
+      expect(hover.sel).toMatch(/:not\(:disabled, \[disabled\], \[aria-disabled="?true"?\]\)/)
+      expect(hover.sel).toContain(":not(.btn-disabled)")
+    })
+    it("render btn-active and every ARIA selected state from one selector", () => {
+      const s = selectors(css).find(x => x.startsWith(".btn »") && x.includes(".btn-active"))
+      for (const a of ['[aria-pressed="true"]', '[aria-expanded="true"]', '[aria-current]:not([aria-current="false"])', ":checked"]) {
+        expect(s.replace(/=([a-z]+)\]/g, '="$1"]'), a).toContain(a)
+      }
+    })
+  })
+
+  describe("selected, open and current", () => {
+    it("make menu-active, aria-current and aria-selected one rule, in the selected token", () => {
+      const s = selectors(css).find(x => x.startsWith(".menu-item »") && x.includes(".menu-active"))
+      expect(s).toContain("[aria-current]")
+      expect(s).toMatch(/\[aria-selected="?true"?\]/)
+      expect(decls(css, "--color-menu-active").find(d => d.chain[0] === ".menu")?.value).toBe("var(--color-base-selected)")
+    })
+    it("select a tab by tab-active, aria-selected or a checked radio, and show its panel", () => {
+      expect(selectors(css).some(x => x.startsWith(".tab »") && /\.tab-active, \[aria-selected="?true"?\], :checked/.test(x))).toBe(true)
+      expect(selectors(css).some(x => /\.tab\[aria-selected="?true"?\] \+ &|\.tab\[aria-selected="?true"?\] \+ \.tab-content/.test(x))).toBe(true)
+      for (const s of ["underline", "box", "lifted"]) {
+        expect(selectors(css).some(x => x.startsWith(`.tabs-${s}`) && /\.tab\[aria-selected="?true"?\]/.test(x)), s).toBe(true)
+      }
+    })
+    it("open a collapsible from a title with aria-expanded", () => {
+      expect(selectors(css).some(x => x.startsWith(".collapsible »") && x.includes('.collapsible-title[aria-expanded="true"]'))).toBe(true)
+      expect(selectors(css).some(x => x.includes(".collapsible-arrow") && x.includes('[aria-expanded="true"]'))).toBe(true)
+    })
+  })
+
+  describe("every component", () => {
+    it("draws its :focus-visible outline in --color-ring", () => {
+      const bad = [...decls(css, "outline"), ...decls(css, "outline-color")]
+        .filter(d => d.sel.includes("focus-visible") && !/^(none|0)/.test(d.value) && !d.value.includes("--color-ring"))
+        .filter(d => !d.at.some(a => a.includes("forced-colors")))
+      expect(bad.map(d => `${d.sel}: ${d.value}`)).toEqual([])
+    })
+    it("never removes the outline on :focus alone: the browser keeps it off for a mouse click", () => {
+      const bad = [...decls(css, "outline"), ...decls(css, "outline-style")]
+        .filter(d => /:focus(?![-\w])/.test(d.sel) && d.chain.some(s => s.startsWith(".")))
+      expect(bad.map(d => `${d.sel}: ${d.value}`)).toEqual([])
+    })
+    it("dims a disabled control by --disabled-opacity", () => {
+      const bad = decls(css, "opacity")
+        .filter(d => /disabled/.test(d.sel) && d.chain.some(s => s.startsWith(".")) && !/var\(--disabled-opacity\)|var\(--input-disabled--opacity\)/.test(d.value))
+      expect(bad.map(d => `${d.sel}: ${d.value}`)).toEqual([])
+      expect(decls(css, "--input-disabled--opacity")[0].value).toBe("var(--disabled-opacity)")
+    })
+    it("treats aria-disabled as disabled wherever it handles :disabled", () => {
+      const bad = selectors(css).filter(s => /:disabled/.test(s) && !/aria-disabled/.test(s) && !/option|:not\(:disabled\)/.test(s) && s.startsWith("."))
+      expect(bad).toEqual([])
+    })
+    it("turns every transition off under prefers-reduced-motion", () => {
+      const root = postcss.parse(css)
+      const missing = []
+      root.walkRules(r => {
+        // Top-level component rules only (inside @layer at most).
+        if (!(r.parent.type === "root" || (r.parent.type === "atrule" && r.parent.name === "layer"))) return
+        if (!OURS.has(r.selector.match(/^\.([\w-]+)/)?.[1])) return
+        let moves = false, reduces = false
+        r.walkDecls(/^transition(-property|-duration)?$/, d => {
+          let reduced = false
+          for (let n = d.parent; n && n !== r; n = n.parent) if (n.type === "atrule" && /prefers-reduced-motion/.test(n.params)) reduced = true
+          if (!reduced && !/^(none|0s)$/.test(d.value)) moves = true
+        })
+        r.walkAtRules("media", m => { if (/prefers-reduced-motion: ?reduce|prefers-reduced-motion: ?no-preference/.test(m.params)) reduces = true })
+        if (moves && !reduces) missing.push(r.selector)
+      })
+      expect(missing).toEqual([])
+    })
+  })
+
+  describe("prefix", () => {
+    it("prefixes the classes inside the state selectors", () => {
+      const s = selectors(cssFj)
+      expect(s.some(x => x.startsWith(".fj-btn »") && x.includes(".fj-btn-active") && x.includes("aria-pressed"))).toBe(true)
+      expect(s.some(x => x.startsWith(".fj-btn »") && x.includes(":not(.fj-btn-disabled)"))).toBe(true)
+      expect(s.some(x => x.startsWith(".fj-menu-item »") && x.includes(".fj-menu-active") && x.includes("[aria-current]"))).toBe(true)
+      expect(s.some(x => x.startsWith(".fj-menu-item »") && x.includes(".fj-menu-disabled *"))).toBe(true)
+      expect(s.some(x => x.startsWith(".fj-tab »") && x.includes(".fj-tab-active"))).toBe(true)
+      expect(s.some(x => x.includes('.fj-collapsible-title[aria-expanded="true"]'))).toBe(true)
+      expect(cssFj).not.toMatch(/[\s,(]\.(btn-active|menu-active|tab-active|btn-disabled|menu-disabled)\b/)
+    })
+    it("leaves the tokens alone", () => {
+      for (const t of ["--focus-ring-width", "--disabled-opacity", "--color-tint-hover", "--color-ring"]) expect(cssFj, t).toContain(t)
+      expect(cssFj).not.toMatch(/--fj-(focus-ring|disabled-opacity|color-tint)/)
+    })
+  })
+
+  it("follows the root option, and keeps :host", () => {
+    const d = decls(cssRoot, "--disabled-opacity").find(x => x.value === "0.5")
+    expect(d.chain[0]).toMatch(/\.app/)
+    expect(d.chain[0]).toMatch(/:host/)
+  })
+
+  describe("Tailwind JS plugin", () => {
+    const collect = async (opts) => {
+      const plugin = (await import("frutjam")).default
+      const base = [], utils = []
+      plugin({ logs: false, ...opts }).handler({ addBase: o => base.push(o), addUtilities: o => utils.push(o), matchUtilities: () => {}, theme: () => ({}) })
+      return { base: JSON.stringify(base), utils: Object.assign({}, ...utils) }
+    }
+    it("ships the interaction tokens in its base styles", async () => {
+      const { base } = await collect({})
+      for (const t of ["--color-tint-hover", "--color-tint-pressed", "--focus-ring-width", "--focus-ring-offset", "--disabled-opacity"]) expect(base, t).toContain(`"${t}"`)
+    })
+    it("registers the state rules, hover inside (hover: hover)", async () => {
+      const { utils } = await collect({})
+      const keys = Object.keys(utils[".btn"])
+      expect(keys).toContain("@media (hover: hover)")
+      expect(keys.some(k => k.includes(".btn-active") && k.includes("aria-pressed"))).toBe(true)
+      expect(keys).toContain("&:focus-visible")
+      expect(keys).toContain("@media (prefers-reduced-motion: reduce)")
+      expect(Object.keys(utils[".menu-item"]).some(k => k.includes(".menu-active") && k.includes("aria-current"))).toBe(true)
+    })
+    it("keeps both of two identical nested blocks in one rule", async () => {
+      // Tailwind wraps each color-mix() value in its own @supports block; as
+      // object keys the second used to replace the first.
+      const { utils } = await collect({})
+      const supports = utils[".btn"]["@supports (color: color-mix(in lab, red, red))"]
+      expect(supports["--btn--role-hover"]).toMatch(/color-mix\(in oklab, var\(--btn--tint\) 10%, transparent\)/)
+      expect(supports["--btn--role-press"]).toMatch(/color-mix\(in oklab, var\(--btn--tint\) 18%, transparent\)/)
+      const soft = utils[".btn-soft"]["@supports (color: color-mix(in lab, red, red))"]
+      expect(Object.keys(soft).sort()).toEqual(["--btn--bg-hover", "--btn--bg-press"])
+      // `@apply join-horizontal` adds a second `& .join-item` block to .join.
+      const item = JSON.stringify(utils[".join"])
+      expect(item).toContain("border-start-start-radius")
+      expect(item).toContain("--join-ss")
+    })
+    it("prefixes the classes in them", async () => {
+      const { utils } = await collect({ prefix: "fj" })
+      expect(Object.keys(utils[".fj-btn"]).some(k => k.includes(".fj-btn-active"))).toBe(true)
+      expect(JSON.stringify(utils[".fj-btn"])).toContain(":not(.fj-btn-disabled)")
+      expect(Object.keys(utils[".fj-menu-item"]).some(k => k.includes(".fj-menu-active"))).toBe(true)
+    })
+    it("generates them in a real Tailwind build", async () => {
+      const { css: out } = await postcss([tailwindcss()]).process(
+        `@import "tailwindcss";\n@plugin "frutjam" { logs: false; }\n@source inline("btn btn-ghost menu-item menu-active");`,
+        { from: new URL("../app.css", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") },
+      )
+      expect(out).toMatch(/\.btn-ghost\s*\{[^}]*--btn--bg-hover: var\(--btn--tint-hover\)/)
+      expect(out).toMatch(/\.menu-active, \[aria-current\]:not\(\[aria-current="?false"?\]\)/)
     })
   })
 })

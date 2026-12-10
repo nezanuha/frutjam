@@ -47,8 +47,15 @@ export const page = (theme, body, head = '') => `<!doctype html><html data-theme
 <link rel="stylesheet" href="frutjam.min.css">${head}</head>
 <body><div style="padding:16px">${body}</div></body></html>`;
 
-/** Minimal CDP client: open a tab, point it at a file, evaluate, read back JSON. */
-async function evaluate(dir, file, port, expression) {
+/**
+ * Minimal CDP client: open a tab, point it at a file, evaluate, read back JSON.
+ *
+ * With `states` (name → pseudo-classes), the expression runs once per state,
+ * after CSS.forcePseudoState has forced those pseudo-classes on every element
+ * that matches `force`, with globalThis.__state set to the state's name.
+ * `media` emulates media features, e.g. prefers-reduced-motion.
+ */
+async function evaluate(dir, file, port, expression, { states, force = '[data-probe]', media } = {}) {
   const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
   const tab = targets.find((t) => t.type === 'page');
   const ws = new WebSocket(tab.webSocketDebuggerUrl);
@@ -70,20 +77,39 @@ async function evaluate(dir, file, port, expression) {
     });
   await new Promise((r) => ws.addEventListener('open', r, { once: true }));
   await send('Page.enable');
+  await send('Emulation.setEmulatedMedia', { features: media ?? [] });
   await send('Page.navigate', { url: `file:///${join(dir, file).replace(/\\/g, '/')}` });
   await new Promise((r) => setTimeout(r, 600));
-  const { result, exceptionDetails } = await send('Runtime.evaluate', { expression, returnByValue: true });
-  ws.close();
-  if (exceptionDetails) throw new Error(`${file}: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
-  return JSON.parse(result.value);
+  const run = async (expr) => {
+    const { result, exceptionDetails } = await send('Runtime.evaluate', { expression: expr, returnByValue: true });
+    if (exceptionDetails) throw new Error(`${file}: ${exceptionDetails.exception?.description ?? exceptionDetails.text}`);
+    return JSON.parse(result.value);
+  };
+  try {
+    if (!states) return await run(expression);
+    await send('DOM.enable');
+    await send('CSS.enable');
+    const { root } = await send('DOM.getDocument', { depth: -1 });
+    const { nodeIds } = await send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: force });
+    const out = {};
+    for (const [name, pseudo] of Object.entries(states)) {
+      for (const nodeId of nodeIds) await send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: pseudo });
+      out[name] = await run(`globalThis.__state = ${JSON.stringify(name)};\n${expression}`);
+    }
+    return out;
+  } finally {
+    ws.close();
+  }
 }
 
 /**
  * Render each page (name → HTML) in headless Chrome, evaluate `expression`
  * (which must return a JSON string) in each, and return the parsed results by
- * page name. Skips the test, returning null, when there is nothing to run on.
+ * page name; with `options.states`, by page name and then state name (see
+ * evaluate). `options.stylesheet` replaces dist/frutjam.min.css. Skips the
+ * test, returning null, when there is nothing to run on.
  */
-export async function inChrome(t, pages, expression) {
+export async function inChrome(t, pages, expression, options) {
   if (!existsSync(CSS)) {
     t.skip('dist/frutjam.min.css is missing — run npm run build first');
     return null;
@@ -98,7 +124,9 @@ export async function inChrome(t, pages, expression) {
   const port = await freePort();
   let proc;
   try {
-    writeFileSync(join(dir, 'frutjam.min.css'), readFileSync(CSS));
+    // options.stylesheet: CSS text to serve in place of the CDN bundle, such as
+    // a build through the Tailwind JS plugin.
+    writeFileSync(join(dir, 'frutjam.min.css'), options?.stylesheet ?? readFileSync(CSS));
     for (const [name, html] of Object.entries(pages)) writeFileSync(join(dir, `${name}.html`), html);
 
     proc = spawn(chrome, [
@@ -113,7 +141,7 @@ export async function inChrome(t, pages, expression) {
     }
 
     const results = {};
-    for (const name of Object.keys(pages)) results[name] = await evaluate(dir, `${name}.html`, port, expression);
+    for (const name of Object.keys(pages)) results[name] = await evaluate(dir, `${name}.html`, port, expression, options);
     return results;
   } finally {
     // Best effort, and never fatal. Windows keeps a lock on the browser
@@ -126,3 +154,62 @@ export async function inChrome(t, pages, expression) {
     try { rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch {}
   }
 }
+
+/**
+ * Color math for page-side expressions, as source to splice into one. Computed
+ * colors come back in whatever space the author wrote (oklch, color-mix...),
+ * so a canvas resolves them to the sRGB bytes a person actually sees.
+ *   parse(css) → {r,g,b,a} straight alpha     over(fg, bg) → composite
+ *   ratio(a, b) → WCAG contrast               backdrop(el) → opaque color
+ *   behind el: every background from el up to the page, composited
+ */
+export const COLOR_JS = `
+  const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const conv = document.createElement('i');
+  document.documentElement.append(conv);
+  /*
+   * Relative color syntax first: the browser converts to sRGB in floats. The
+   * canvas is premultiplied 8-bit, so a 5% tint comes back with channels
+   * hundreds out once the alpha is divided off.
+   */
+  const parse = (c) => {
+    if (!c) return null;
+    conv.style.color = '';
+    conv.style.color = 'color(from ' + c + ' srgb r g b / alpha)';
+    // "color(srgb r g b)" or "color(srgb r g b / a)"; split, as this source sits in a template literal.
+    const v = conv.style.color ? getComputedStyle(conv).color : '';
+    if (v.startsWith('color(srgb ') && v.endsWith(')')) {
+      const [r, g, b, , a] = v.slice(11, -1).split(' ');
+      const k = (n) => Math.min(255, Math.max(0, +n * 255));
+      if ([r, g, b].every((n) => Number.isFinite(+n))) return { r: k(r), g: k(g), b: k(b), a: a === undefined ? 1 : +a };
+    }
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = '#000';
+    ctx.fillStyle = c;
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    const alpha = a / 255;
+    return alpha === 0 ? { r: 0, g: 0, b: 0, a: 0 } : { r: r / alpha, g: g / alpha, b: b / alpha, a: alpha };
+  };
+  const over = (fg, bg) => ({
+    r: fg.r * fg.a + bg.r * (1 - fg.a),
+    g: fg.g * fg.a + bg.g * (1 - fg.a),
+    b: fg.b * fg.a + bg.b * (1 - fg.a),
+    a: 1,
+  });
+  const lum = ({ r, g, b }) => {
+    const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+  };
+  const ratio = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const backdrop = (el) => {
+    let acc = { r: 255, g: 255, b: 255, a: 1 };
+    const stack = [];
+    for (let n = el; n; n = n.parentElement) stack.push(parse(getComputedStyle(n).backgroundColor) ?? { r: 0, g: 0, b: 0, a: 0 });
+    for (let i = stack.length - 1; i >= 0; i--) if (stack[i].a > 0) acc = over(stack[i], acc);
+    return acc;
+  };
+`;

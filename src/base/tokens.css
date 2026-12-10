@@ -40,6 +40,12 @@
  * class re-maps them for a subtree (src/utilities/density.css), and a nested
  * data-theme must not put the defaults back. scripts/sizing.test.mjs renders
  * every control at every size, in every theme and density.
+ *
+ * Interaction: hover and pressed fills (--color-base-hover / -pressed, and
+ * their translucent --color-tint-* forms), the selected fill
+ * (--color-base-selected), the focus ring (--color-ring, --focus-ring-width,
+ * --focus-ring-offset) and --disabled-opacity. scripts/states.test.mjs forces
+ * :hover, :active and :focus-visible on every interactive component.
  */
 @layer theme {
   :root,
@@ -67,9 +73,23 @@
       color-mix(in oklch, var(--color-on-base) 9%, var(--color-base)),
       color-mix(in oklch, var(--color-on-base) 14%, var(--color-base))
     );
+    /* oklab, not oklch: a white base written oklch(1 0 0) has hue 0, and an
+       oklch mix swings the primary's hue round to it (blue came out pink). */
     --color-base-selected: light-dark(
-      color-mix(in oklch, var(--color-primary) 8%, var(--color-base)),
-      color-mix(in oklch, var(--color-primary) 16%, var(--color-base))
+      color-mix(in oklab, var(--color-primary) 8%, var(--color-base)),
+      color-mix(in oklab, var(--color-primary) 16%, var(--color-base))
+    );
+    /* The same hover and pressed steps as translucent tints, for controls with
+       no fill of their own (ghost, outline, menu items, input hover): over
+       base they composite to exactly --color-base-hover / -pressed, and over
+       any other surface they still read as that surface, slightly darker. */
+    --color-tint-hover: light-dark(
+      color-mix(in oklab, var(--color-on-base) 5%, transparent),
+      color-mix(in oklab, var(--color-on-base) 8%, transparent)
+    );
+    --color-tint-pressed: light-dark(
+      color-mix(in oklab, var(--color-on-base) 9%, transparent),
+      color-mix(in oklab, var(--color-on-base) 14%, transparent)
     );
 
     /* ── Text tiers ──────────────────────────────────────────────────── */
@@ -123,14 +143,25 @@
       0 32px 64px -16px light-dark(color-mix(in oklab, var(--color-on-base) 28%, transparent), oklch(0 0 0 / 80%));
   }
 
-  /* ── Control sizes ───────────────────────────────────────────────── */
-  :root {
+  /* ── Control sizes and interaction ───────────────────────────────── */
+  /* :host as well, so a component in a shadow root gets them without a
+     stylesheet of its own on the light-DOM :root. */
+  :root,
+  :host {
     --size-field-xs: 1.75rem;   --text-field-xs: 0.75rem;     /* 28px / 12px */
     --size-field-sm: 2rem;      --text-field-sm: 0.8125rem;   /* 32px / 13px */
     --size-field-md: 2.25rem;   --text-field-md: 0.875rem;    /* 36px / 14px */
     --size-field-lg: 2.5rem;    --text-field-lg: 0.9375rem;   /* 40px / 15px */
     --size-field-xl: 2.75rem;   --text-field-xl: 1rem;        /* 44px / 16px */
     --size-field-2xl: 3rem;     --text-field-2xl: 1.125rem;   /* 48px / 18px */
+
+    /* Keyboard focus: a --color-ring outline, never shown on a mouse click. */
+    --focus-ring-width: 2px;
+    --focus-ring-offset: 2px;
+
+    /* Every disabled control, whether :disabled, [aria-disabled="true"] or a
+       *-disabled class. */
+    --disabled-opacity: 0.5;
   }
 }
 
@@ -177,10 +208,11 @@
     --color-neutral-soft:    light-dark(var(--color-neutral-50), color-mix(in srgb, var(--color-neutral) 20%, var(--color-base) 80%));
     --color-on-neutral-soft: light-dark(var(--color-neutral-700), var(--color-neutral-300));
 
-    --color-neutral-active: light-dark(
-      color-mix(in oklch, var(--palette-shade-dark-color)  15%, var(--color-neutral) 85%),
-      color-mix(in oklch, var(--palette-shade-light-color) 15%, var(--color-neutral) 85%)
-    );
+    /* Neutral is the inverse of base, near black in a light theme and near
+       white in a dark one, where a shade toward black or white barely moves
+       it. It steps toward base instead, so a neutral button visibly answers
+       hover and press in both. */
+    --color-neutral-active: color-mix(in oklab, var(--color-base) 18%, var(--color-neutral) 82%);
 
     /* ── Neutral scale ───────────────────────────────────────────────── */
     --color-neutral-50:  color-mix(in oklch, var(--palette-shade-light-color) 80%, var(--color-neutral) 20%);

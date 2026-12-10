@@ -31,7 +31,7 @@
   outline-width: 1px;
   box-shadow: var(--radio--box-shadow);
 
-  transition: background-color 200ms ease, box-shadow 200ms ease, opacity 200ms ease;
+  transition: background-color 200ms ease, box-shadow 200ms ease;
 
   @variant before {
     content: "";
@@ -46,13 +46,16 @@
   }
 
   @variant focus-visible {
-    outline-width: 2px;
-    outline-style: solid;
-    outline-color: light-dark(
-        var(--color-base-950, currentColor),
-        var(--color-base-50, currentColor)
-    );
-    outline-offset: 3px;
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @variant motion-reduce {
+    transition: none;
+
+    &::before {
+      transition: none;
+    }
   }
 
   @variant checked-or-aria-checked {
@@ -67,6 +70,6 @@
 
   @variant radio-disabled {
     cursor: not-allowed;
-    opacity: 0.3;
+    opacity: var(--disabled-opacity);
   }
 }

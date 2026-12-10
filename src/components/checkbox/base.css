@@ -26,6 +26,7 @@
   /* outline-width: 1px;
   outline-style: solid; */
   position: relative;
+  transition-property: background-color, box-shadow;
   transition-duration: 350ms;
   flex-shrink: 0;
   cursor: pointer;
@@ -50,20 +51,21 @@
   }
 
   @variant focus-visible {
-    outline-width: 2px;
-    outline-style: solid;
-    outline-color: light-dark(
-        var(--color-base-950, currentColor),
-        var(--color-base-50, currentColor)
-    );
-    outline-offset: 3px;
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  @variant motion-reduce {
+    transition: none;
+
+    &::before {
+      transition: none;
+    }
   }
 
   @variant checked-or-aria-checked {
     --checkbox--bg-color: light-dark(--alpha(var(--color-base-600) / 20%), --alpha(var(--color-base-400) / 20%));
     background-color: var(--checkbox--bg-color);
-    
-    transition: background-color 100ms, box-shadow 100ms;
 
     @variant before {
       content: "✔︎";
@@ -99,10 +101,7 @@
   }
 
   @variant checkbox-disabled {
-    --checkbox--cursor: not-allowed;
-    --checkbox--opacity: 20%;
-
-    cursor: var(--checkbox--cursor);
-    opacity: var(--checkbox--opacity);
+    cursor: not-allowed;
+    opacity: var(--disabled-opacity);
   }
 }
