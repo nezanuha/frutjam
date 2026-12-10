@@ -2,7 +2,7 @@
 @import "./variants.css";
 
 /* Enables utility classes using color ranges, e.g., text-primary-100 */
-@theme inline {
+@theme inline reference {
     /* --color-base is the theme's own surface, not the 500 step: the base scale
        runs from base (50) to on-base (950), so its 500 is a mid gray. */
     --color-base: var(--color-base);
@@ -185,6 +185,19 @@
     --color-error-900: var(--color-error-900);
     --color-error-950: var(--color-error-950);
     --color-error-text: var(--color-error-text);
+
+    /* text-{role} reads --text-color-* before --color-*, so it is the
+       contrast-safe text color under every variant and opacity modifier
+       (hover:text-primary, dark:text-primary, text-primary/70) too, not only
+       as the bare class the @utility overrides below cover. */
+    --text-color-neutral: var(--color-neutral-text);
+    --text-color-primary: var(--color-primary-text);
+    --text-color-secondary: var(--color-secondary-text);
+    --text-color-accent: var(--color-accent-text);
+    --text-color-info: var(--color-info-text);
+    --text-color-success: var(--color-success-text);
+    --text-color-warning: var(--color-warning-text);
+    --text-color-error: var(--color-error-text);
 }
 
 @utility text-base {

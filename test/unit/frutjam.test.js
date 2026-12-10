@@ -264,7 +264,7 @@ describe("Tailwind JS plugin (dist/plugin.js)", () => {
 
   it("ships the derived token values in its base styles", () => {
     const added = []
-    const api = { addBase: o => added.push(o), addUtilities: () => {}, matchUtilities: () => {}, theme: () => ({}) }
+    const api = { addBase: o => added.push(o), addUtilities: () => {}, matchUtilities: () => {}, addVariant: () => {}, theme: () => ({}) }
     plugin({ logs: false }).handler(api)
     const json = JSON.stringify(added)
     for (const t of TOKENS) expect(json, t).toContain(`"--color-${t}":`)
@@ -329,7 +329,7 @@ describe("frutjam-classic legacy theme", () => {
     const plugin = (await import("frutjam")).default
     const collect = opts => {
       const added = []
-      const api = { addBase: o => added.push(o), addUtilities: () => {}, matchUtilities: () => {}, theme: () => ({}) }
+      const api = { addBase: o => added.push(o), addUtilities: () => {}, matchUtilities: () => {}, addVariant: () => {}, theme: () => ({}) }
       plugin(opts).handler(api)
       return JSON.stringify(added)
     }
@@ -654,7 +654,7 @@ describe("control sizes and density", () => {
     const collect = async (opts) => {
       const plugin = (await import("frutjam")).default
       const base = [], utils = []
-      plugin({ logs: false, ...opts }).handler({ addBase: o => base.push(o), addUtilities: o => utils.push(o), matchUtilities: () => {}, theme: () => ({}) })
+      plugin({ logs: false, ...opts }).handler({ addBase: o => base.push(o), addUtilities: o => utils.push(o), matchUtilities: () => {}, addVariant: () => {}, theme: () => ({}) })
       return { base: JSON.stringify(base), utils: Object.assign({}, ...utils) }
     }
     it("ships the size tokens in its base styles", async () => {
@@ -876,7 +876,7 @@ describe("interaction states", () => {
     const collect = async (opts) => {
       const plugin = (await import("frutjam")).default
       const base = [], utils = []
-      plugin({ logs: false, ...opts }).handler({ addBase: o => base.push(o), addUtilities: o => utils.push(o), matchUtilities: () => {}, theme: () => ({}) })
+      plugin({ logs: false, ...opts }).handler({ addBase: o => base.push(o), addUtilities: o => utils.push(o), matchUtilities: () => {}, addVariant: () => {}, theme: () => ({}) })
       return { base: JSON.stringify(base), utils: Object.assign({}, ...utils) }
     }
     it("ships the interaction tokens in its base styles", async () => {

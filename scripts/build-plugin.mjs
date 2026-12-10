@@ -1,8 +1,7 @@
 import postcss from "postcss"
 import postcssJs from "postcss-js"
 import tailwindcss from "@tailwindcss/postcss"
-import autoprefixer from "autoprefixer"
-import { buildUtilityMap, resolveCopy } from "../index.js"
+import { buildUtilityMap, resolveCopy, applyPrefix } from "../index.js"
 import { writeFileSync, mkdirSync, readFileSync, readdirSync, statSync, existsSync } from "fs"
 import { fileURLToPath } from "url"
 import { dirname, join, basename, extname } from "path"
@@ -59,6 +58,60 @@ function collectAllVariants() {
 
 const ALL_VARIANTS_CSS = collectAllVariants()
 
+/*
+ * The same variants for the consumer's markup. The PostCSS build hands every
+ * @custom-variant to the consumer's Tailwind along with the components, so
+ * `dark:bg-primary` there means frutjam's data-theme dark, and
+ * `checked-or-aria-checked:…` exists at all; a plugin has to register them
+ * with addVariant(), or Tailwind's built-in dark (prefers-color-scheme) is
+ * all the plugin build ever had. Each definition becomes the object form
+ * addVariant() accepts ({ selector: "@slot" }, nested at-rules as keys).
+ * owners: the components whose variants.css defines it (prefixed and dropped
+ * with them, as in the PostCSS build); null for the base and theme ones.
+ */
+function variantToObject(node) {
+  const kids = (node.nodes ?? []).filter(n => n.type !== "comment")
+  if (kids.length === 1 && kids[0].type === "atrule" && kids[0].name === "slot") return "@slot"
+  const obj = {}
+  for (const n of kids) {
+    if (n.type === "atrule" && n.name === "slot") obj["@slot"] = {}
+    else if (n.type === "rule") obj[n.selector.replace(/\s+/g, " ").trim()] = variantToObject(n)
+    else if (n.type === "atrule") obj[`@${n.name} ${n.params}`.trim()] = variantToObject(n)
+    else throw new Error(`variant body: unexpected ${n.type} ${n.toString()}`)
+  }
+  return obj
+}
+
+function collectVariantDefinitions() {
+  const sources = [
+    [null, join(srcDir, "base/variants.css")],
+    [null, join(srcDir, "theme/variants.css")],
+    // a component's variants exist for the consumer only if its base.css
+    // imports them, as in the PostCSS build (divider's are not imported)
+    ...readdirSync(join(srcDir, "components"))
+      .filter(name => existsSync(join(srcDir, "components", name, "variants.css")))
+      .filter(name => /@import\s+["']\.\/variants\.css["']/.test(readFile(join(srcDir, "components", name, "base.css"))))
+      .map(name => [name, join(srcDir, "components", name, "variants.css")]),
+  ]
+  const variants = {}
+  for (const [owner, file] of sources) {
+    postcss.parse(readFile(file)).walkAtRules("custom-variant", node => {
+      const m = /^([\w-]+)\s*(?:\(([\s\S]*)\))?\s*$/.exec(node.params.trim())
+      if (!m) throw new Error(`cannot read @custom-variant ${node.params}`)
+      const [, name, selector] = m
+      const def = selector
+        ? { [`${selector.replace(/\s+/g, " ").trim()}`]: "@slot" }
+        : variantToObject(node)
+      const seen = variants[name]
+      if (seen && JSON.stringify(seen.def) !== JSON.stringify(def)) throw new Error(`@custom-variant ${name} is defined twice, differently`)
+      variants[name] = { def, owners: owner === null ? null : [...(seen?.owners ?? []), owner] }
+    })
+  }
+  return variants
+}
+
+const VARIANTS = collectVariantDefinitions()
+
 const BREAKPOINTS_CSS = `@theme {
   --breakpoint-sm: 40rem;
   --breakpoint-md: 48rem;
@@ -101,35 +154,58 @@ const FULL_CONTEXT_MAP = buildUtilityMap(
 
 // ── Tailwind compilation ─────────────────────────────────────────────────────
 
-// @custom-variant is a compile-time Tailwind directive — strip any that survive compilation
-// @layer properties is Tailwind's own @property block — already emitted by user's Tailwind build
+/*
+ * @custom-variant is a compile-time directive: the variants are registered
+ * with addVariant() instead (see VARIANTS below), so the definitions go.
+ *
+ * Everything else stays. The @property rules (frutjam's own --countdown-value,
+ * and the --tw-* ones Tailwind registers for the utilities a module applies)
+ * and the @layer properties fallback that gives those --tw-* variables their
+ * initial values where @property is unsupported used to be stripped here, on
+ * the assumption that the consumer's Tailwind emits them as well. It does
+ * not: Tailwind registers properties only for utilities it generates itself,
+ * never for CSS a plugin hands it, so the countdown lost its animation and
+ * every `before:`/`after:` rule its registered `content`.
+ *
+ * No autoprefixer either. The consumer's Tailwind prefixes the whole
+ * stylesheet on its own (Lightning CSS, per their browser targets), as it
+ * does for the PostCSS build; prefixing here added rules that build never
+ * had (::-moz-placeholder), rewrote @supports conditions, and turned
+ * -o-object-fit into "oobject-fit" on the way through postcss-js.
+ */
 function stripTailwindInternals(css) {
   const root = postcss.parse(css)
   root.walkAtRules("custom-variant", node => node.remove())
-  root.walkAtRules("layer", node => {
-    if (node.params === "properties") node.remove()
-  })
-  // Tailwind emits bare @property declarations for --tw-* variables — already
-  // present in the user's own Tailwind build, don't duplicate in plugin output
-  root.walkAtRules("property", node => node.remove())
   return root.toString()
 }
 
 async function runTailwind(css, base = rootDir) {
-  const result = await postcss([tailwindcss({ base }), autoprefixer()]).process(css, {
+  const result = await postcss([tailwindcss({ base })]).process(css, {
     from: join(base, "index.css"),
   })
   return stripTailwindInternals(result.css)
 }
 
 async function runPostCSS(css) {
-  const result = await postcss([autoprefixer()]).process(css, { from: undefined })
-  return result.css
+  return postcss.parse(css).toString()
 }
 
-// Build a single module through Tailwind (no full @import "tailwindcss" — just utilities layer)
+/*
+ * Build a single module through Tailwind (no full @import "tailwindcss" — just
+ * utilities layer), under a throwaway prefix. Asking Tailwind for "table" or
+ * "mask-circle" also generates its own utility of that name, and that rule
+ * used to be baked into frutjam's object: under prefix: "fj" the plugin's
+ * fj-table carried Tailwind's display: table and fj-mask-circle its
+ * --tw-mask-radial-shape, which the PostCSS build never has. Unprefixed it
+ * went unnoticed only because the consumer's Tailwind adds the same rule to
+ * .table anyway. The prefix is the one the PostCSS build applies (so @apply
+ * and variant bodies resolve the same way) and comes off again afterwards.
+ */
+const BUILD_SCOPE = "fjbuildscope"
+
 async function buildModule(cssContent) {
-  const utilityNames = extractUtilityNames(cssContent)
+  const scoped = applyPrefix(cssContent, BUILD_SCOPE)
+  const utilityNames = extractUtilityNames(scoped)
   if (utilityNames.length === 0) {
     return runPostCSS(cssContent)
   }
@@ -139,9 +215,11 @@ async function buildModule(cssContent) {
     `@source inline("${safelist}");`,
     BREAKPOINTS_CSS,
     ALL_VARIANTS_CSS,
-    cssContent,
+    scoped,
   ].join("\n")
-  return (await runTailwind(input, srcDir)).trim()
+  const css = (await runTailwind(input, srcDir)).trim()
+  if (css.includes(BUILD_SCOPE + "-") === false) throw new Error("buildModule: expected scoped class names in the output")
+  return css.replaceAll("." + BUILD_SCOPE + "-", ".")
 }
 
 // ── CSS → JS object conversion ───────────────────────────────────────────────
@@ -150,10 +228,12 @@ async function buildModule(cssContent) {
 // We need kebab-case with proper vendor prefix dashes
 function transformKeys(obj) {
   if (typeof obj !== "object" || obj === null) return obj
-  // postcss-js uses arrays for duplicate CSS properties (fallbacks like -moz-fit-content / fit-content).
-  // Tailwind's addBase doesn't support arrays — keep only the last (standard) value.
-  // Vendor prefixes will be added by autoprefixer at the user's build step.
-  if (Array.isArray(obj)) return obj[obj.length - 1]
+  // postcss-js gives a property written twice in one rule as an array of its
+  // values, in order. Tailwind's addBase()/addUtilities() take arrays and
+  // emit one declaration per value, so a fallback (-moz-fit-content, then
+  // fit-content; a color, then the same color through color-mix()) stays
+  // where the PostCSS build has it. This used to keep only the last value.
+  if (Array.isArray(obj)) return obj.map(transformKeys)
   return Object.fromEntries(
     Object.entries(obj).map(([k, v]) => {
       let key = k.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
@@ -379,7 +459,9 @@ writeDist(join(distDir, "functions/addPrefix.js"), [
   `  return Object.fromEntries(`,
   `    Object.entries(obj).map(([key, value]) => {`,
   `      const newKey = key.startsWith("@") ? key : prefixClassesInSelector(key, prefix)`,
-  `      const newValue = (value && typeof value === "object") ? addPrefix(value, prefix) : value`,
+  `      const newValue = Array.isArray(value)`,
+  `        ? value.map(v => (v && typeof v === "object") ? addPrefix(v, prefix) : v)`,
+  `        : (value && typeof value === "object") ? addPrefix(value, prefix) : value`,
   `      return [newKey, newValue]`,
   `    })`,
   `  )`,
@@ -416,6 +498,21 @@ const SHADOW_CONFIG = (() => {
     })
   })
   return shadows
+})()
+
+// 6a'. Text colors — the --text-color-* entries of the same block (text-primary
+//      and friends resolve to the role's contrast-safe -text color, with any
+//      variant or opacity modifier).
+const TEXT_COLOR_CONFIG = (() => {
+  const root = postcss.parse(readFile(join(srcDir, "theme/base.css")))
+  const textColors = {}
+  root.walkAtRules("theme", node => {
+    if (!node.params.includes("inline")) return
+    node.walkDecls(decl => {
+      if (decl.prop.startsWith("--text-color-")) textColors[decl.prop.slice("--text-color-".length)] = decl.value.trim()
+    })
+  })
+  return textColors
 })()
 
 // 6b. Text-color overrides — @utility text-{color} from theme/base.css use light-dark() for
@@ -467,6 +564,11 @@ const COMPONENTS = ${toJSON(COMPONENTS)}
 
 const UTILITIES = ${toJSON(UTILITIES)}
 
+// Custom variants (dark, hover-enabled, checked-or-aria-checked, …), as
+// addVariant() objects. owners null: always registered; otherwise with the
+// first of those components that is included, and prefixed with it.
+const VARIANTS = ${toJSON(VARIANTS)}
+
 // Text-color semantic overrides — registered without prefix so they override Tailwind's
 // theme-generated text-{color} utilities (which use --color-{color}-500 flat value).
 // These use light-dark() for automatic light/dark mode contrast without dark: variants.
@@ -477,6 +579,9 @@ const THEME_CONFIG = ${toJSON(THEME_CONFIG)}
 
 // Shadow name → elevation variable (shadow-raised, shadow-floating, shadow-overlay)
 const SHADOW_CONFIG = ${toJSON(SHADOW_CONFIG)}
+
+// Text color name → contrast-safe text variable (mirrors --text-color-* in frutjam/theme)
+const TEXT_COLOR_CONFIG = ${toJSON(TEXT_COLOR_CONFIG)}
 
 // Prefix all class selectors in a selector string: ".tab" → ".fj-tab", "& > .tab" → "& > .fj-tab"
 function prefixClassesInSelector(sel, prefix) {
@@ -489,7 +594,10 @@ function addPrefix(obj, prefix) {
   return Object.fromEntries(
     Object.entries(obj).map(([key, value]) => {
       const newKey = key.startsWith("@") ? key : prefixClassesInSelector(key, prefix)
-      const newValue = (value && typeof value === "object") ? addPrefix(value, prefix) : value
+      // an array is one property's values, or one selector's repeated rules
+      const newValue = Array.isArray(value)
+        ? value.map(v => (v && typeof v === "object") ? addPrefix(v, prefix) : v)
+        : (value && typeof value === "object") ? addPrefix(value, prefix) : value
       return [newKey, newValue]
     })
   )
@@ -512,12 +620,59 @@ function addPrefix(obj, prefix) {
 // Putting the selector back under its own class fixes both: the class goes
 // through addUtilities, so it is prefixed and dropped when unused, and '&'
 // resolves to exactly what the flattened selector said.
+//
+// The same goes for an at-rule around such a selector. A module that writes
+// '@variant motion-reduce' inside '&::after' compiles to
+// '@media (prefers-reduced-motion: reduce) { .collapsible-arrow::after {…} }',
+// a top-level key that is not a class: in addBase it sat in @layer base, below
+// the .collapsible-arrow::after transition in @layer utilities that it exists
+// to switch off, so reduced motion never took. A selector in there that leads
+// with a class goes back under its own key, the at-rule nested inside it, so
+// it follows the declarations it overrides, as it does in the PostCSS build;
+// a :where(.cls)-led one goes under .cls as above. The rest stays in base.
+const LEAD_WHERE = /^:where\\(\\s*(\\.[a-z][\\w-]*)\\s*\\)/
+
+// The class every branch of a selector list leads with (as :where(.cls)), or null.
+function leadingClass(selector, lead) {
+  const parts = splitTopLevelCommas(selector).map(part => part.trim())
+  const leads = parts.map(part => lead.exec(part))
+  const classes = new Set(leads.map(m => m && m[1]))
+  if (!leads.every(Boolean) || classes.size !== 1) return null
+  return { cls: leads[0][1], nested: parts.map((part, i) => ':where(&)' + part.slice(leads[i][0].length)).join(', ') }
+}
+
+function isPlainObject(v) { return v !== null && typeof v === "object" && !Array.isArray(v) }
+
+function mergeInto(target, key, value) {
+  if (isPlainObject(target[key]) && isPlainObject(value)) {
+    const merged = { ...target[key] }
+    for (const [k, v] of Object.entries(value)) mergeInto(merged, k, v)
+    target[key] = merged
+  } else {
+    target[key] = value
+  }
+}
+
 function splitStyles(styles) {
   const base = {}
   const utils = {}
   for (const [k, v] of Object.entries(styles)) {
     if (/^\\.[a-z]/.test(k)) {
-      utils[k] = v
+      mergeInto(utils, k, v)
+      continue
+    }
+    if (/^@(media|supports|container)\\b/.test(k) && isPlainObject(v)) {
+      const rest = {}
+      for (const [sel, body] of Object.entries(v)) {
+        if (/^\\.[a-z]/.test(sel)) {
+          mergeInto(utils, sel, { [k]: body })
+          continue
+        }
+        const lead = sel.startsWith("@") ? null : leadingClass(sel, LEAD_WHERE)
+        if (lead) mergeInto(utils, lead.cls, { [lead.nested]: { [k]: body } })
+        else rest[sel] = body
+      }
+      if (Object.keys(rest).length) mergeInto(base, k, rest)
       continue
     }
     // Every branch of the selector list has to lead with the same class, or
@@ -525,17 +680,12 @@ function splitStyles(styles) {
     // rewritten gets the parent prepended to the others as well, turning
     // :where(.swap-rotate) :where(.swap-indeterminate) into a rule that wants
     // a swap-rotate inside a swap-rotate.
-    const LEAD = /^:where\\(\\s*(\\.[a-z][\\w-]*)\\s*\\)/
-    const parts = splitTopLevelCommas(k).map(part => part.trim())
-    const leads = parts.map(part => LEAD.exec(part))
-    const classes = new Set(leads.map(lead => lead && lead[1]))
-    if (leads.every(Boolean) && classes.size === 1) {
-      const cls = leads[0][1]
-      const nested = parts.map((part, i) => ':where(&)' + part.slice(leads[i][0].length)).join(', ')
-      utils[cls] = { ...(utils[cls] || {}), [nested]: v }
+    const lead = leadingClass(k, LEAD_WHERE)
+    if (lead) {
+      mergeInto(utils, lead.cls, { [lead.nested]: v })
       continue
     }
-    base[k] = v
+    mergeInto(base, k, v)
   }
   return { base, utils }
 }
@@ -603,14 +753,16 @@ function remapRoot(obj, rootSelector) {
           return scopeThemePart(part, rootSelector)
         }).join(',')
       }
-      const newVal = (v && typeof v === "object") ? remapRoot(v, rootSelector) : v
+      const newVal = Array.isArray(v)
+        ? v.map(x => (x && typeof x === "object") ? remapRoot(x, rootSelector) : x)
+        : (v && typeof v === "object") ? remapRoot(v, rootSelector) : v
       return [newKey, newVal]
     })
   )
 }
 
 export default plugin.withOptions(
-  (options = {}) => ({ addBase, addUtilities, matchUtilities, theme }) => {
+  (options = {}) => ({ addBase, addUtilities, addVariant, matchUtilities, theme }) => {
     const {
       prefix    = "",
       reset     = true,
@@ -637,6 +789,12 @@ export default plugin.withOptions(
       console.log("\\n" + badge + "  " + d + "v${version}" + r + "\\n")
     }
 
+    // Variants, before anything that could use them
+    for (const [name, { def, owners }] of Object.entries(VARIANTS)) {
+      if (owners === null) addVariant(name, def)
+      else if (owners.some(shouldInclude)) addVariant(name, p ? addPrefix(def, p) : def)
+    }
+
     // Base
     addBase(remapRoot(reset ? BASE_REBOOT : BASE_TOKENS, root))
 
@@ -650,26 +808,24 @@ export default plugin.withOptions(
       if (logs) console.warn("frutjam: frutjam-classic is deprecated and will be removed in 4.0. It does not meet WCAG AA; move to snowberry / darkberry (data-theme=\\"light\\" / \\"dark\\").")
     }
 
-    // Components — class selectors via addUtilities (enables lg:/hover:/etc. variants),
-    // non-class rules (e.g. @container, @keyframes) via addBase
-    for (const [name, styles] of Object.entries(COMPONENTS)) {
-      if (shouldInclude(name)) {
-        const s = p ? addPrefix(styles, p) : styles
-        const { base, utils } = splitStyles(s)
-        if (Object.keys(base).length) addBase(base)
-        if (Object.keys(utils).length) addUtilities(sortUtils(utils))
+    // Components, then utilities — class selectors via addUtilities (enables
+    // lg:/hover:/etc. variants), non-class rules (@keyframes, @property, the
+    // @layer properties fallback) via addBase. Modules share the --tw-*
+    // properties Tailwind registered for them: each is emitted once.
+    const registered = new Set()
+    const addModule = (styles) => {
+      const s = p ? addPrefix(styles, p) : styles
+      const { base, utils } = splitStyles(s)
+      for (const key of Object.keys(base)) {
+        if (!key.startsWith("@property ")) continue
+        if (registered.has(key)) delete base[key]
+        else registered.add(key)
       }
+      if (Object.keys(base).length) addBase(base)
+      if (Object.keys(utils).length) addUtilities(sortUtils(utils))
     }
-
-    // Utilities — same split: class selectors via addUtilities, rest via addBase
-    for (const [name, styles] of Object.entries(UTILITIES)) {
-      if (shouldInclude(name)) {
-        const s = p ? addPrefix(styles, p) : styles
-        const { base, utils } = splitStyles(s)
-        if (Object.keys(base).length) addBase(base)
-        if (Object.keys(utils).length) addUtilities(sortUtils(utils))
-      }
-    }
+    for (const [name, styles] of Object.entries(COMPONENTS)) if (shouldInclude(name)) addModule(styles)
+    for (const [name, styles] of Object.entries(UTILITIES)) if (shouldInclude(name)) addModule(styles)
 
     // Text-color semantic overrides — use matchUtilities to override theme-generated text-{color}.
     // addUtilities() cannot override theme utilities; matchUtilities() with explicit values can.
@@ -684,7 +840,8 @@ export default plugin.withOptions(
     theme: {
       extend: {
         colors: THEME_CONFIG,
-        boxShadow: SHADOW_CONFIG
+        boxShadow: SHADOW_CONFIG,
+        textColor: TEXT_COLOR_CONFIG
       }
     }
   })
