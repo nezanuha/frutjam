@@ -11,7 +11,7 @@ related:
 image: "https://cdn.frutjam.com/media/docs/typography.webp"
 imageAlt: "Typography - Frutjam"
 createdAt: "2026-02-20T08:17:06.189826+00:00"
-updatedAt: "2026-07-13T09:55:52.442790+00:00"
+updatedAt: "2026-12-10T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -124,16 +124,34 @@ Use `.heading-{size}` for titles and high-importance text.
 
 </Snippet>
 
-#### Dynamic Precision (Any Number)
+#### Heading Levels
 
-Frutjam allows you to break away from the scale. Use any numeric value to set a specific pixel size
+`heading-1` to `heading-6` give each level of a page its own size: 36, 30, 24, 20, 18 and 16px. Use them when the level matters more than the exact size, and the size scale above when you want a particular size.
 
-`.heading-{number}` (e.g., `.heading-46`)
-
-<Snippet>
+<Snippet class="flex-col items-start">
 
 ```html
-<h2 class="heading-46">Bespoke Heading</h2>
+<h1 class="heading-1">Page title</h1>
+<h2 class="heading-2">Section title</h2>
+<h3 class="heading-3">Subsection title</h3>
+```
+
+</Snippet>
+
+#### Weight, Spacing and Line Height
+
+Every heading is weight 600. Letter spacing and line height tighten as the size grows, from -0.006em and 1.4 at 16px to -0.024em and 1.08 at 48px, so large titles stay compact without looking crowded. Headings in Arabic, Persian, Urdu and other Arabic-script languages, and in any right-to-left text, keep normal letter spacing, because spacing would pull apart letters that are meant to join.
+
+Each value is a CSS variable, so a theme can change it: `--heading-weight`, `--heading-{size}-leading` and `--heading-{size}-tracking` for the size scale, and `--heading-{level}-size`, `-leading` and `-tracking` for the levels.
+
+<Snippet view="code">
+
+```css
+[data-theme="editorial"] {
+  --heading-weight: 700;
+  --heading-1-size: 3rem;
+  --heading-1-tracking: -0.03em;
+}
 ```
 
 </Snippet>
@@ -152,6 +170,19 @@ Use `.para-{size}` for body text, descriptions, and UI labels
 <p class="para-lg">This is a lead paragraph with extra breathing room.</p>
 <p class="para-base">This is your standard UI text size.</p>
 <p class="para-xs">Small footer or caption text.</p>
+```
+
+</Snippet>
+
+#### Helper Text and Captions
+
+`para-helper` is for the hint under a form field (13px, in the muted text color) and `para-caption` for captions, footnotes and timestamps (12px, in the subtle text color). Both stay at 4.5:1 contrast on every surface. Their sizes are the `--helper-size` and `--caption-size` variables, and a paragraph's default is `--body-size`.
+
+<Snippet class="flex-col items-start">
+
+```html
+<p class="para-helper">Use at least 12 characters.</p>
+<p class="para-caption">Updated 3 minutes ago</p>
 ```
 
 </Snippet>

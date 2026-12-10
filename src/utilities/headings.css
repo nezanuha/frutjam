@@ -1,73 +1,166 @@
+/*
+ * Headings: weight 600 (--heading-weight), and a line height and letter
+ * spacing that tighten as the size grows (--heading-{step}-leading,
+ * --heading-{step}-tracking, src/base/tokens.css).
+ *
+ *   heading-xs … heading-9xl   by size: 12 to 128px; 5xl and up are display
+ *   heading-1 … heading-6      by level: 36, 30, 24, 20, 18 and 16px, each
+ *                              with tokens of its own (--heading-{n}-size,
+ *                              -leading, -tracking) for a theme to restyle
+ *
+ * The size, line height and spacing go through --heading-size,
+ * --heading-leading and --heading-tracking, so a responsive variant
+ * (md:heading-5xl) changes all three together.
+ */
 @utility heading {
   --heading-size: 1rem /* 16px */;
+  --heading-leading: var(--heading-md-leading);
+  --heading-tracking: var(--heading-md-tracking);
   color: var(--color-on-base);
-  font-weight: bold;
+  font-weight: var(--heading-weight);
   text-wrap-style: balance;
   font-size: var(--heading-size);
-  line-height: 1.15;
+  line-height: var(--heading-leading);
+  letter-spacing: var(--heading-tracking);
+
+  /* Arabic script joins its letters, and letter spacing pulls them apart
+     (Persian, Urdu, Pashto, Kurdish, Sindhi and Uyghur write in it too), so
+     these keep normal spacing at every size, as does right-to-left text,
+     where the script is not known from the language. */
+  &:where(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(sd), :lang(ug), :dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+    letter-spacing: normal;
+  }
 }
 
 @utility heading-xs {
   @copy heading;
   --heading-size: 0.75rem /* 12px */;
+  --heading-leading: var(--heading-xs-leading);
+  --heading-tracking: var(--heading-xs-tracking);
 }
 
 @utility heading-sm {
   @copy heading;
   --heading-size: 0.875rem /* 14px */;
+  --heading-leading: var(--heading-sm-leading);
+  --heading-tracking: var(--heading-sm-tracking);
 }
 
 @utility heading-md {
   @copy heading;
   --heading-size: 1rem /* 16px */;
+  --heading-leading: var(--heading-md-leading);
+  --heading-tracking: var(--heading-md-tracking);
 }
 
 @utility heading-lg {
   @copy heading;
   --heading-size: 1.125rem /* 18px */;
+  --heading-leading: var(--heading-lg-leading);
+  --heading-tracking: var(--heading-lg-tracking);
 }
 
 @utility heading-xl {
   @copy heading;
   --heading-size: 1.25rem /* 20px */;
+  --heading-leading: var(--heading-xl-leading);
+  --heading-tracking: var(--heading-xl-tracking);
 }
 
 @utility heading-2xl {
   @copy heading;
   --heading-size: 1.5rem /* 24px */;
+  --heading-leading: var(--heading-2xl-leading);
+  --heading-tracking: var(--heading-2xl-tracking);
 }
 
 @utility heading-3xl {
   @copy heading;
   --heading-size: 1.875rem /* 30px */;
+  --heading-leading: var(--heading-3xl-leading);
+  --heading-tracking: var(--heading-3xl-tracking);
 }
 
 @utility heading-4xl {
   @copy heading;
   --heading-size: 2.25rem /* 36px */;
+  --heading-leading: var(--heading-4xl-leading);
+  --heading-tracking: var(--heading-4xl-tracking);
 }
 
 @utility heading-5xl {
   @copy heading;
   --heading-size: 3rem /* 48px */;
+  --heading-leading: var(--heading-5xl-leading);
+  --heading-tracking: var(--heading-5xl-tracking);
 }
 
 @utility heading-6xl {
   @copy heading;
   --heading-size: 3.75rem /* 60px */;
+  --heading-leading: var(--heading-6xl-leading);
+  --heading-tracking: var(--heading-6xl-tracking);
 }
 
 @utility heading-7xl {
   @copy heading;
   --heading-size: 4.5rem /* 72px */;
+  --heading-leading: var(--heading-7xl-leading);
+  --heading-tracking: var(--heading-7xl-tracking);
 }
 
 @utility heading-8xl {
   @copy heading;
   --heading-size: 6rem /* 96px */;
+  --heading-leading: var(--heading-8xl-leading);
+  --heading-tracking: var(--heading-8xl-tracking);
 }
 
 @utility heading-9xl {
   @copy heading;
   --heading-size: 8rem /* 128px */;
+  --heading-leading: var(--heading-9xl-leading);
+  --heading-tracking: var(--heading-9xl-tracking);
+}
+
+@utility heading-1 {
+  @copy heading;
+  --heading-size: var(--heading-1-size);
+  --heading-leading: var(--heading-1-leading);
+  --heading-tracking: var(--heading-1-tracking);
+}
+
+@utility heading-2 {
+  @copy heading;
+  --heading-size: var(--heading-2-size);
+  --heading-leading: var(--heading-2-leading);
+  --heading-tracking: var(--heading-2-tracking);
+}
+
+@utility heading-3 {
+  @copy heading;
+  --heading-size: var(--heading-3-size);
+  --heading-leading: var(--heading-3-leading);
+  --heading-tracking: var(--heading-3-tracking);
+}
+
+@utility heading-4 {
+  @copy heading;
+  --heading-size: var(--heading-4-size);
+  --heading-leading: var(--heading-4-leading);
+  --heading-tracking: var(--heading-4-tracking);
+}
+
+@utility heading-5 {
+  @copy heading;
+  --heading-size: var(--heading-5-size);
+  --heading-leading: var(--heading-5-leading);
+  --heading-tracking: var(--heading-5-tracking);
+}
+
+@utility heading-6 {
+  @copy heading;
+  --heading-size: var(--heading-6-size);
+  --heading-leading: var(--heading-6-leading);
+  --heading-tracking: var(--heading-6-tracking);
 }

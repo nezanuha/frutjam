@@ -922,3 +922,124 @@ describe("interaction states", () => {
     })
   })
 })
+
+describe("type scale", () => {
+  const STEPS = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl", "8xl", "9xl"]
+  const LEVELS = [1, 2, 3, 4, 5, 6]
+  const CLASSES = ["heading", ...STEPS.map(s => `heading-${s}`), ...LEVELS.map(n => `heading-${n}`), "para", "para-helper", "para-caption"]
+  let css, cssFj
+  beforeAll(async () => {
+    ;[css, cssFj] = await Promise.all([
+      buildWith({}, CLASSES.join(" ")),
+      buildWith({ prefix: "fj" }, CLASSES.map(c => `fj-${c}`).join(" ")),
+    ])
+  }, 30000)
+
+  /** A rule's own declarations as "prop: value;", nested rules left out. */
+  const own = (src, selector) => {
+    let out = ""
+    postcss.parse(src).walkRules(r => {
+      if (out || r.selector !== selector) return
+      out = r.nodes.filter(n => n.type === "decl").map(d => `${d.prop}: ${d.value};`).join(" ")
+    })
+    return out
+  }
+  /** A rule's selector with every & resolved against the rules it is nested in. */
+  const full = r => {
+    const own = r.selector.replace(/\s+/g, " ")
+    return r.parent?.type === "rule" ? own.replaceAll("&", full(r.parent)) : own
+  }
+  const selectors = src => { const s = []; postcss.parse(src).walkRules(r => s.push(full(r))); return s }
+  const token = prop => definitions(css, prop)[0]
+
+  it("ships the tokens: weight 600, a leading and tracking per size, a size, leading and tracking per level", () => {
+    expect(token("--heading-weight")).toBe("600")
+    for (const s of STEPS) {
+      expect(token(`--heading-${s}-leading`), s).toMatch(/^[\d.]+$/)
+      expect(token(`--heading-${s}-tracking`), s).toMatch(/^-?[\d.]+em$/)
+    }
+    for (const n of LEVELS) for (const k of ["size", "leading", "tracking"]) expect(token(`--heading-${n}-${k}`), `${n} ${k}`).toBeTruthy()
+    for (const k of ["body", "helper", "caption"]) {
+      expect(token(`--${k}-size`), k).toMatch(/rem$/)
+      expect(token(`--${k}-leading`), k).toMatch(/^[\d.]+$/)
+    }
+  })
+
+  it("tightens tracking and leading as the size grows, never past -0.025em", () => {
+    const t = STEPS.map(s => parseFloat(token(`--heading-${s}-tracking`)))
+    const l = STEPS.map(s => parseFloat(token(`--heading-${s}-leading`)))
+    for (let i = 1; i < STEPS.length; i++) {
+      expect(t[i], STEPS[i]).toBeLessThanOrEqual(t[i - 1])
+      expect(l[i], STEPS[i]).toBeLessThanOrEqual(l[i - 1])
+    }
+    expect(Math.min(...t)).toBeGreaterThanOrEqual(-0.025)
+    expect(t[STEPS.indexOf("md")]).toBe(-0.006)
+    expect(t[STEPS.indexOf("5xl")]).toBe(-0.024)
+  })
+
+  it("generates heading-1 … heading-6 from their own tokens", () => {
+    for (const n of LEVELS) {
+      const body = own(css, `.heading-${n}`)
+      expect(body, n).toContain(`--heading-size: var(--heading-${n}-size);`)
+      expect(body, n).toContain(`--heading-tracking: var(--heading-${n}-tracking);`)
+      expect(body, n).toContain("font-weight: var(--heading-weight);")
+      expect(body, n).toContain("letter-spacing: var(--heading-tracking);")
+    }
+  })
+
+  it("turns letter spacing off for Arabic script and right-to-left text", () => {
+    const rtl = selectors(css).filter(s => s.startsWith(".heading-1:where("))
+    expect(rtl.length).toBe(1)
+    for (const part of [":lang(ar)", ":lang(fa)", ":lang(ur)", ":dir(rtl)", "[dir=\"rtl\"]", "[dir=\"rtl\"] *"]) expect(rtl[0]).toContain(part)
+    let value
+    postcss.parse(css).walkRules(r => { if (full(r).startsWith(".heading-1:where(")) value = r.nodes.find(n => n.prop === "letter-spacing")?.value })
+    expect(value).toBe("normal")
+  })
+
+  it("prefixes every class, the RTL rule included, and leaves the tokens alone", () => {
+    for (const c of CLASSES) {
+      expect(own(cssFj, `.fj-${c}`), c).not.toBe("")
+      expect(own(cssFj, `.${c}`), c).toBe("")
+    }
+    expect(selectors(cssFj).some(s => s.startsWith(".fj-heading-1:where(:lang(ar)"))).toBe(true)
+    expect(definitions(cssFj, "--heading-weight")[0]).toBe("600")
+    expect(cssFj).not.toMatch(/--fj-heading|--heading-fj/)
+  })
+
+  it("puts the small body roles in their text tiers", () => {
+    expect(own(css, ".para-helper")).toContain("color: var(--color-on-base-muted);")
+    expect(own(css, ".para-caption")).toContain("color: var(--color-on-base-subtle);")
+    expect(own(css, ".para")).toContain("font-size: var(--body-size);")
+  })
+
+  describe("Tailwind JS plugin", () => {
+    const collect = async (opts) => {
+      const plugin = (await import("frutjam")).default
+      const base = [], utils = []
+      plugin({ logs: false, ...opts }).handler({ addBase: o => base.push(o), addUtilities: o => utils.push(o), matchUtilities: () => {}, addVariant: () => {}, theme: () => ({}) })
+      return { base: JSON.stringify(base), utils: Object.assign({}, ...utils) }
+    }
+    it("ships the type tokens in its base styles", async () => {
+      const { base } = await collect({})
+      expect(base).toContain('"--heading-weight":"600"')
+      expect(base).toContain('"--heading-1-size":"2.25rem"')
+      expect(base).toContain('"--caption-size":"0.75rem"')
+    })
+    it("registers heading-1 … heading-6 and the body roles, prefixed with the prefix option", async () => {
+      const { utils } = await collect({})
+      for (const n of LEVELS) expect(utils[`.heading-${n}`], n).toBeTruthy()
+      expect(utils[".para-caption"]).toBeTruthy()
+      const fj = (await collect({ prefix: "fj" })).utils
+      expect(fj[".fj-heading-1"]).toBeTruthy()
+      expect(fj[".heading-1"]).toBeUndefined()
+    })
+    it("keeps the RTL rule with the utility in a real Tailwind build", async () => {
+      const { css: out } = await postcss([tailwindcss()]).process(
+        `@import "tailwindcss";\n@plugin "frutjam" { logs: false; prefix: "fj"; }\n@source inline("fj-heading-1");`,
+        { from: new URL("../app.css", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") },
+      )
+      expect(own(out, ".fj-heading-1")).toContain("--heading-size: var(--heading-1-size);")
+      expect(selectors(out).some(s => s.startsWith(".fj-heading-1:where(:lang(ar)"))).toBe(true)
+    })
+  })
+})
