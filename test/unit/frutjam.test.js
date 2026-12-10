@@ -288,3 +288,50 @@ describe("Tailwind JS plugin (dist/plugin.js)", () => {
     expect(css.indexOf("0 solid var(--color-line)")).toBeGreaterThan(css.indexOf("border: 0 solid;"))
   })
 })
+
+// ── Legacy theme: frutjam-classic (deprecated, opt-in) ───────────────────────
+
+describe("frutjam-classic legacy theme", () => {
+  const CLASSIC_PRIMARY = "oklch(51.1% 0.262 276.966)"
+  const hasClassic = css => css.includes('[data-theme="frutjam-classic"]') && css.includes(CLASSIC_PRIMARY)
+
+  it("is not included by default (PostCSS)", () => {
+    expect(hasClassic(cssTokens)).toBe(false)
+    expect(cssTokens).not.toContain('[data-theme="frutjam-classic"]')
+  })
+
+  it("is included with classicTheme: true, light and dark, with the 2.x values", async () => {
+    const warn = console.warn
+    const warned = []
+    console.warn = (...a) => warned.push(a.join(" "))
+    let css
+    try { css = await buildWith({ classicTheme: true, logs: true }, "btn") } finally { console.warn = warn }
+    expect(hasClassic(css)).toBe(true)
+    expect(rule(css, '[data-theme="frutjam-classic-dark"]')).toContain("--color-base: oklch(10.889% 0.00301 17.398)")
+    expect(warned.join("\n")).toMatch(/deprecated.*4\.0/)
+  })
+
+  it("is accepted from a CSS @plugin block", async () => {
+    const { css } = await postcss([frutjam(), tailwindcss()]).process(
+      `@import "tailwindcss";\n@plugin "frutjam" { classicTheme: true; logs: false; }`, { from: undefined })
+    expect(hasClassic(css)).toBe(true)
+  })
+
+  it("follows the root option", async () => {
+    const css = await buildWith({ classicTheme: true, root: ".app" }, "btn")
+    expect(css).toContain('.app[data-theme="frutjam-classic"]')
+  })
+
+  it("is opt-in in the Tailwind JS plugin too", async () => {
+    const plugin = (await import("frutjam")).default
+    const collect = opts => {
+      const added = []
+      const api = { addBase: o => added.push(o), addUtilities: () => {}, matchUtilities: () => {}, theme: () => ({}) }
+      plugin(opts).handler(api)
+      return JSON.stringify(added)
+    }
+    expect(collect({ logs: false })).not.toContain("frutjam-classic")
+    const warn = console.warn; console.warn = () => {}
+    try { expect(collect({ logs: false, classicTheme: true })).toContain('[data-theme=\\"frutjam-classic\\"]') } finally { console.warn = warn }
+  })
+})

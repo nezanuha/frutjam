@@ -131,6 +131,12 @@ const BASE_CORE = [
   "theme/base.css",
 ]
 
+// Deprecated 2.x palette, opt-in through `classicTheme: true`; removed in 4.0.
+const CLASSIC_THEME = "theme/legacy/frutjam-classic.css"
+const CLASSIC_DEPRECATION =
+  "frutjam-classic is deprecated and will be removed in 4.0. It does not meet WCAG AA; " +
+  "move to snowberry / darkberry (data-theme=\"light\" / \"dark\")."
+
 // ── Build ────────────────────────────────────────────────────────────────────
 
 // Scope one selector part (already split from a comma list) to rootSelector.
@@ -168,7 +174,7 @@ function scopeThemeSelector(sel, rootSelector) {
   return [sel]
 }
 
-function buildCSS(prefix, themes, reset, rootSelector, include, exclude) {
+function buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic = false) {
   // Resolve which components+utilities to include
   let keys = Object.keys(REGISTRY)
   if (include.length > 0) {
@@ -182,7 +188,7 @@ function buildCSS(prefix, themes, reset, rootSelector, include, exclude) {
 
   // Base layer (full with reboot, or core without)
   const baseFiles = reset ? BASE_FULL : BASE_CORE
-  const baseCss = baseFiles
+  const baseCss = [...baseFiles, ...(classic ? [CLASSIC_THEME] : [])]
     .map(f => resolveImports(readFile(join(srcDir, f)), join(srcDir, dirname(f))))
     .join("\n")
 
@@ -299,8 +305,9 @@ export default function frutjam(options = {}) {
       const logs         = merged.logs !== false
       const include      = parseList(merged.include)
       const exclude      = parseList(merged.exclude)
+      const classic      = merged.classicTheme === true || merged.classicTheme === "true"
 
-      const { css, utilMap, textColorOverrides } = buildCSS(prefix, themes, reset, rootSelector, include, exclude)
+      const { css, utilMap, textColorOverrides } = buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic)
       root.append(postcss.parse(css).nodes)
       _lateCss = buildLateCSS(prefix, include, exclude, utilMap)
       if (textColorOverrides) _lateCss += '\n' + textColorOverrides
@@ -309,6 +316,7 @@ export default function frutjam(options = {}) {
         const badge = "\x1b[46m\x1b[30m frutjam \x1b[0m"
         console.log("\n" + badge + "  " + d + "v" + VERSION + r + "\n")
       }
+      if (classic && logs) console.warn("frutjam: " + CLASSIC_DEPRECATION)
     },
     OnceExit(root) {
       if (!_lateCss) return

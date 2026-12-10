@@ -275,6 +275,21 @@ for (const theme of ["darkberry", "snowberry"]) {
   ].join("\n"))
 }
 
+// Deprecated 2.x palette. Kept out of THEMES so the `themes` default never
+// includes it; the plugin adds it only for `classicTheme: true`. Its own
+// module (frutjam/themes/frutjam-classic) is opt-in by being imported.
+const CLASSIC_THEME = cssToJsObject(await runPostCSS(readFile(join(srcDir, "theme/legacy/frutjam-classic.css"))))
+writeDist(join(distDir, "themes/frutjam-classic/object.js"), `export default ${toJSON(CLASSIC_THEME)};\n`)
+writeDist(join(distDir, "themes/frutjam-classic/index.js"), [
+  `// Deprecated: the 2.x palette, removed in 4.0. Does not meet WCAG AA.`,
+  `import theme from './object.js';`,
+  ``,
+  `export default ({ addBase }) => {`,
+  `  addBase({ ...theme });`,
+  `};`,
+  ``,
+].join("\n"))
+
 // 3. Components
 console.log("\n[components]")
 const COMPONENTS = {}
@@ -398,6 +413,9 @@ const BASE_TOKENS = ${toJSON(BASE_TOKENS)}
 const BASE_REBOOT = ${toJSON(BASE_REBOOT)}
 
 const THEMES = ${toJSON(THEMES)}
+
+// Deprecated 2.x palette: added only for classicTheme: true, removed in 4.0.
+const CLASSIC_THEME = ${toJSON(CLASSIC_THEME)}
 
 const COMPONENTS = ${toJSON(COMPONENTS)}
 
@@ -552,6 +570,7 @@ export default plugin.withOptions(
       themes    = Object.keys(THEMES),
       include   = [],
       exclude   = [],
+      classicTheme = false,
     } = typeof options === "string" ? {} : (options || {})
 
     const p = prefix ? prefix + "-" : ""
@@ -576,6 +595,10 @@ export default plugin.withOptions(
     const activeThemes = Array.isArray(themes) ? themes : [themes]
     for (const [name, styles] of Object.entries(THEMES)) {
       if (activeThemes.includes(name)) addBase(remapRoot(styles, root))
+    }
+    if (classicTheme === true || classicTheme === "true") {
+      addBase(remapRoot(CLASSIC_THEME, root))
+      if (logs) console.warn("frutjam: frutjam-classic is deprecated and will be removed in 4.0. It does not meet WCAG AA; move to snowberry / darkberry (data-theme=\\"light\\" / \\"dark\\").")
     }
 
     // Components — class selectors via addUtilities (enables lg:/hover:/etc. variants),

@@ -34,7 +34,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, writeFileSync, rmSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -45,6 +45,20 @@ const CSS = join(ROOT, 'dist', 'frutjam.min.css');
 
 /** The themes a consumer can set, light and dark of each family. */
 const THEMES = ['light', 'dark', 'snowberry', 'darkberry'];
+
+/**
+ * Themes this suite deliberately does not measure, each with the reason.
+ * Every theme defined under src/theme has to be in THEMES or here; the last
+ * test in this file fails on one that is in neither, so a theme cannot dodge
+ * the contrast checks by omission.
+ */
+const EXCLUDED_THEMES = {
+  // The 2.x palette, opt-in through `classicTheme: true`, deprecated and
+  // removed in 4.0. It fails WCAG AA by design: it reproduces the colors 3.0
+  // replaced for that reason. Not in any default bundle.
+  'frutjam-classic': 'deprecated 2.x palette, does not meet WCAG AA',
+  'frutjam-classic-dark': 'deprecated 2.x palette, does not meet WCAG AA',
+};
 
 /** The semantic palette, plus the colourless default every component has. */
 const COLORS = ['', 'primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error'];
@@ -442,4 +456,26 @@ test('text tokens reach 4.5:1 and control boundaries 3:1 on every surface', { ti
       failures.join('\n  ') +
       '\n\n  Text uses on-base-muted/-subtle or {role}-text; a control edge uses line-strong (src/base/tokens.css).\n',
   );
+});
+
+test('every theme in src/theme is measured or explicitly excluded', () => {
+  const files = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (p.endsWith('.css')) files.push(p);
+    }
+  };
+  walk(join(ROOT, 'src', 'theme'));
+  const defined = new Set();
+  for (const f of files) {
+    // Theme definitions only: the dark variant names themes too, without quotes.
+    for (const m of readFileSync(f, 'utf8').matchAll(/\[data-theme="([^"]+)"\]/g)) defined.add(m[1]);
+  }
+  assert.ok(defined.size >= THEMES.length, `found only ${[...defined]}`);
+  const unaccounted = [...defined].filter((t) => !THEMES.includes(t) && !(t in EXCLUDED_THEMES)).sort();
+  assert.deepEqual(unaccounted, [], `theme(s) neither measured nor in EXCLUDED_THEMES: ${unaccounted.join(', ')}`);
+  const stale = Object.keys(EXCLUDED_THEMES).filter((t) => !defined.has(t)).sort();
+  assert.deepEqual(stale, [], `EXCLUDED_THEMES lists theme(s) that no longer exist: ${stale.join(', ')}`);
 });

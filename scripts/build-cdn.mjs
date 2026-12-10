@@ -240,6 +240,13 @@ for (const theme of ["darkberry", "snowberry"]) {
   writeDist(join(distDir, `themes/${theme}.css`), await minify(compiled))
 }
 
+// Deprecated 2.x palette: a standalone file someone links on purpose
+// (frutjam/css/themes/frutjam-classic). It stays out of every bundle below.
+writeDist(
+  join(distDir, "themes/frutjam-classic.css"),
+  await minify(await runPostCSS(readFile(join(srcDir, "theme/legacy/frutjam-classic.css")))),
+)
+
 // ── 4. Components ─────────────────────────────────────────────────────────────
 
 console.log("\n[components]")
