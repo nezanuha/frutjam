@@ -66,6 +66,16 @@
   & :where(p, li, strong, b, em, code, h1, h2, h3, h4, h5, h6) {
     color: inherit;
   }
+
+  /* Inline code takes the bubble's text color above, so its chip has to
+     follow it too: the base-soft chip from reboot.css under a white label
+     is 1.1:1 on a solid bubble. No fill, only an outline in the text color: any tint
+     behind the letters pulls them toward the fill, and on colors that only
+     just pass AA that is enough to fail. Measured in contrast.test.mjs. */
+  & :where(:not(pre) > code) {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 35%, transparent);
+  }
 }
 
 @utility chat-header {
