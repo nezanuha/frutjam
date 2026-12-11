@@ -86,10 +86,17 @@ function fullSelector(node) {
   return sel
 }
 
+function layerOf(node) {
+  for (let p = node.parent; p && p.type !== "root"; p = p.parent) {
+    if (p.type === "atrule" && p.name === "layer") return p.params
+  }
+  return null
+}
+
 describe("backported fixes", () => {
   let css
   beforeAll(async () => {
-    css = await buildWith(["input", "input-disabled", "textarea"])
+    css = await buildWith(["input", "input-disabled", "textarea", "hover:text-primary", "text-primary/70", "dark:text-error", "bg-primary-100"])
   }, 30000)
 
   it("an enabled input's placeholder is not painted with the disabled color", () => {
@@ -111,5 +118,36 @@ describe("backported fixes", () => {
     expect(placeholders.filter(p => p.includes(".input")).length).toBeGreaterThan(0)
     expect(placeholders.filter(p => p.includes(".textarea")).length).toBeGreaterThan(0)
     for (const p of placeholders) expect(p).toMatch(/ 65%/)
+  })
+
+  it("inline code and hr are in @layer base, so utilities on them win", () => {
+    const found = []
+    postcss.parse(css).walkRules(rule => {
+      if (/\bcode\b/.test(rule.selector) && rule.some(n => n.prop === "background-color")) found.push(layerOf(rule))
+      if (/^hr$/.test(rule.selector) && rule.some(n => n.prop === "border-top-width")) found.push(layerOf(rule))
+    })
+    expect(found.length).toBeGreaterThanOrEqual(3)
+    for (const layer of found) expect(layer).toBe("base")
+  })
+
+  it("text-{role} keeps its readable shade under variants and opacity modifiers", () => {
+    const colors = (cls) => {
+      const out = []
+      postcss.parse(css).walkDecls("color", d => { if (fullSelector(d).includes(cls)) out.push(d.value) })
+      return out
+    }
+    for (const [cls, role] of [["hover\\:text-primary", "primary"], ["text-primary\\/70", "primary"], ["dark\\:text-error", "error"]]) {
+      const values = colors("." + cls)
+      expect(values.length, cls).toBeGreaterThan(0)
+      for (const v of values) {
+        expect(v, cls).toContain(`light-dark(var(--color-${role}-700), var(--color-${role}-300))`)
+        expect(v, cls).not.toContain(`--color-${role}-500`)
+      }
+    }
+  })
+
+  it("theme color utilities still work, without self-referencing variables on :root", () => {
+    expect(css).toContain(".bg-primary-100 {")
+    expect(css).not.toMatch(/--color-on-base: var\(--color-on-base\)/)
   })
 })

@@ -47,6 +47,7 @@
   hr {
     height: 0;
     color: inherit;
+    border-top-width: 1px;
   }
 
   /* ── Table ───────────────────────────────────────────────────────── */
@@ -121,23 +122,22 @@
     :where(strong) { color: var(--color-on-base); }
   }
 
-}
+  /* Inline code. In @layer base like the rest, after Tailwind's preflight
+     (frutjam's base always follows it), so a utility on the element still
+     wins: these used to be unlayered, and beat bg-* and p-* on <code> (and
+     the hr rule beat border-t-* on <hr>). */
+  :where(:root, [data-theme]) code {
+    background-color: var(--color-base-soft);
+    color: var(--color-on-base-soft);
+    padding: 0.2em 0.4em;
+    border-radius: calc(var(--border-radius) * 1.5);
+  }
 
-/* Outside @layer — unlayered styles beat any layered reset (including Tailwind preflight) */
-hr {
-  border-top-width: 1px;
-}
+  :where(:root, [data-theme]) pre code {
+    background-color: transparent;
+    padding: 0;
+    font-size: inherit;
+    border-radius: 0;
+  }
 
-:where(:root, [data-theme]) code {
-  background-color: var(--color-base-soft);
-  color: var(--color-on-base-soft);
-  padding: 0.2em 0.4em;
-  border-radius: calc(var(--border-radius) * 1.5);
-}
-
-:where(:root, [data-theme]) pre code {
-  background-color: transparent;
-  padding: 0;
-  font-size: inherit;
-  border-radius: 0;
 }
