@@ -8,7 +8,7 @@
 
 # Frutjam: CSS-Only Tailwind CSS UI Component Library
 
-**Frutjam** is a free, open-source Tailwind CSS v4 component library, and it works with UnoCSS or no build step at all. 65+ production-ready UI components with **zero JavaScript**, guaranteed **WCAG AA accessibility**, and a free **MCP server for AI editors** (Cherry). Works with any framework: React, Vue, HTMX, Django, Laravel, plain HTML.
+**Frutjam** is a free, open-source Tailwind CSS v4 component library, and it works with UnoCSS or no build step at all. 65+ production-ready UI components with **no JavaScript runtime**, **WCAG AA text contrast** in the built-in themes, and a free **MCP server for AI editors** (Cherry). Works with any framework: React, Vue, HTMX, Django, Laravel, plain HTML.
 
 🌐 **[frutjam.com](https://frutjam.com)** · 📦 **[npm](https://www.npmjs.com/package/frutjam)** · 🍒 **[Cherry MCP](https://frutjam.com/products/cherry)**
 
@@ -70,24 +70,24 @@ export default defineConfig({ presets: [presetWind4(), presetFrutjam()] });
 
 | | Frutjam | DaisyUI | Shadcn UI | Flowbite |
 |---|---|---|---|---|
-| Zero JavaScript | ✅ | ✅ | ❌ React required | ⚠️ Some JS |
+| No JavaScript runtime | ✅ | ✅ | ❌ React required | ⚠️ Some JS |
 | Tailwind v4 native | ✅ | ⚠️ v3 + v4 | ⚠️ | ❌ |
-| WCAG AA guaranteed | ✅ Every component | ⚠️ | ⚠️ | ⚠️ |
+| WCAG AA text contrast in built-in themes | ✅ Every color pair | ⚠️ | ⚠️ | ⚠️ |
 | OKLCH color system | ✅ | ❌ | ❌ | ❌ |
 | MCP server for AI editors | ✅ Cherry (free tier) | ✅ Blueprint (paid only) | ❌ | ❌ |
 | Framework-agnostic | ✅ | ✅ | ❌ React only | ⚠️ |
 | Copy-paste friendly | ✅ | ✅ | ✅ | ✅ |
 | MIT license | ✅ | ✅ | ✅ | ✅ |
 
-**The short version:** Frutjam is the only Tailwind v4-native component library with guaranteed WCAG AA accessibility, an OKLCH color system, and a free MCP server for AI-assisted development.
+**The short version:** Frutjam is a Tailwind v4-native component library with WCAG AA text contrast in its built-in themes, an OKLCH color system, and a free MCP server for AI-assisted development.
 
 ---
 
 ## Key Features
 
-- **Zero JavaScript**: every component works with pure CSS and semantic HTML. Native `<dialog>` for modals, `<details>` for accordions, CSS `:has()` for interactive states. No `addEventListener`, no hydration, no runtime.
+- **No JavaScript runtime**: components are styled with CSS and built on semantic HTML: `<details>` for accordions, radio inputs for tabs, CSS `:has()` for interactive states. Modals and drawers use the native `<dialog>`, opened with one call such as `showModal()`, and the optional `frutjam/js` and `frutjam/react` helpers cover programmatic control. No hydration, no runtime.
 - **65+ components**: buttons, modals, tabs, drawers, tooltips, carousels, cards, alerts, toasts, tables, forms, and more. All production-ready.
-- **WCAG AA by default**: every color pair (`--color-primary` / `--color-on-primary`) is hand-tuned in OKLCH to meet WCAG AA contrast requirements. Semantic HTML throughout.
+- **WCAG AA text contrast**: every color pair in the built-in themes (`--color-primary` / `--color-on-primary`) is hand-tuned in OKLCH to meet WCAG AA text contrast. Semantic HTML throughout.
 - **Tailwind v4 native**: built as a Tailwind v4 plugin using `@plugin`. No legacy `tailwind.config.js`. OKLCH design tokens via CSS custom properties.
 - **Framework-agnostic**: works with React, Next.js, Vue, Nuxt, Svelte, HTMX, Django, Laravel Blade, Astro, Rails, plain HTML, anything that outputs HTML.
 - **Themeable**: swap themes with `data-theme="dark"`. Build custom themes in CSS with OKLCH tokens. Supports light, dark, and system preference automatically.
@@ -202,13 +202,13 @@ Without Cherry, AI assistants (Claude Code, Cursor, GitHub Copilot) hallucinate 
   <span class="badge badge-primary">3</span>
 </button>
 
-<!-- CSS-only modal, no JavaScript -->
-<button popovertarget="my-modal" class="btn btn-primary">Open Modal</button>
-<dialog id="my-modal" popover class="modal">
+<!-- Modal: a native <dialog>, opened with one call -->
+<button class="btn btn-primary" onclick="myModal.showModal()">Open Modal</button>
+<dialog id="myModal" class="modal">
   <div class="modal-content">
-    <h3 class="heading-lg">Pure CSS modal</h3>
-    <p class="para">Zero JavaScript. Native browser popover API.</p>
-    <button popovertarget="my-modal" class="btn mt-4">Close</button>
+    <h3 class="heading-lg">Native dialog modal</h3>
+    <p class="para">The browser handles focus and the Escape key.</p>
+    <form method="dialog"><button class="btn mt-4">Close</button></form>
   </div>
 </dialog>
 
@@ -241,13 +241,14 @@ Without Cherry, AI assistants (Claude Code, Cursor, GitHub Copilot) hallucinate 
 
 ## Accessibility
 
-Frutjam is designed for WCAG AA compliance from the ground up:
+Frutjam is built with accessibility in mind:
 
-- **Color contrast**: every color token pair is hand-tuned in OKLCH to exceed WCAG AA 4.5:1 contrast ratio for text
+- **Color contrast**: every color pair in the built-in themes is hand-tuned in OKLCH to meet the WCAG AA 4.5:1 contrast ratio for text
 - **Semantic HTML**: native `<dialog>` for modals, `<details>` for accordions, `<nav>` for navigation, correct heading hierarchy
 - **Keyboard navigation**: all interactive components are fully keyboard accessible
 - **Screen reader support**: ARIA attributes included where native semantics are insufficient
-- **Focus management**: visible focus rings on all interactive elements, respects `prefers-reduced-motion`
+- **Focus and motion**: visible focus rings on buttons and form controls; the carousel, marquee, progress, toast and tooltip animations respect `prefers-reduced-motion`
+- **Known gaps in 2.x**: in the default themes, form-control borders and the menu item focus state are lighter than the 3:1 non-text contrast WCAG AA asks for, and the loading and skeleton animations ignore `prefers-reduced-motion`. Check these against your design.
 
 ---
 

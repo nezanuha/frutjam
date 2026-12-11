@@ -1,8 +1,8 @@
 ---
 title: "The Best DaisyUI Alternative: CSS-Only Tailwind Components Without JavaScript"
-description: "Why developers are switching from DaisyUI to Frutjam, a CSS-only Tailwind CSS component library that passes WCAG AA by default and requires zero JavaScript."
+description: "Why developers are switching from DaisyUI to Frutjam, a CSS-only Tailwind CSS component library whose built-in themes meet WCAG AA text contrast and whose components need little or no JavaScript."
 metaTitle: "Best DaisyUI Alternative: Zero JavaScript, Tailwind v4 | Frutjam"
-metaDescription: "CSS-only DaisyUI alternative built for Tailwind CSS v4. Zero JavaScript, WCAG AA contrast on every theme. Works with Django, HTMX, and Laravel. Free."
+metaDescription: "CSS-only DaisyUI alternative built for Tailwind CSS v4. Little or no JavaScript, WCAG AA text contrast in its themes. Works with Django, HTMX, and Laravel. Free."
 image: "https://cdn.frutjam.com/media/blog/posts/daisyui-css-only-alternative-tailwind-components.jpg"
 imageAlt: "Clay-style still life of a jar of fruit jam with raspberries beside a plain daisy flower"
 createdAt: "2026-07-05T06:54:27.455443+00:00"
@@ -11,7 +11,7 @@ updatedAt: "2026-10-07T10:00:00+00:00"
 
 Most developers who discover DaisyUI love the idea: semantic component classes on top of Tailwind CSS, a broad component library, and an active ecosystem. It remains the most-installed Tailwind component library on npm for good reason. But when you dig into real projects: WCAG audits, multilingual apps, or fine-grained UI control: specific gaps become hard to ignore.
 
-**Frutjam** is a Tailwind CSS component library built around accessibility, performance, and developer precision. 65+ CSS-only components, WCAG AA/AAA contrast on every theme, PageSpeed 100/100, zero layout shift, and a modal and popover system that goes deeper than any comparable library. Optimized for Tailwind v4.
+**Frutjam** is a Tailwind CSS component library built around accessibility, performance, and developer precision. 65+ CSS-only components, WCAG AA text contrast in both built-in themes, PageSpeed 100/100, zero layout shift, and a modal and popover system that goes deeper than any comparable library. Optimized for Tailwind v4.
 
 ---
 
@@ -32,18 +32,14 @@ What DaisyUI v5 still does not address: WCAG contrast guarantees across its 25+ 
 
 ## Where Frutjam Is a Better Fit
 
-### 1. WCAG AA/AAA Contrast on Every Theme
+### 1. WCAG AA Text Contrast in Both Themes
 
-Frutjam ships a Berry theming system: six named themes built on OKLCH color values, each hand-tuned to pass WCAG AA and AAA contrast requirements:
+Frutjam ships a Berry theming system: two named themes built on OKLCH color values, with every color paired with a text color hand-tuned to pass WCAG AA text contrast (4.5:1):
 
 | Theme | Mode |
 | :--- | :--- |
 | Snowberry | Light (default) |
 | Darkberry | Dark |
-| Blueberry | Light (blue accent) |
-| Strawberry | Light (red accent) |
-| Grapeberry | Light (purple accent) |
-| Peachberry | Light (warm accent) |
 
 Apply a theme with one HTML attribute:
 
@@ -235,7 +231,7 @@ DaisyUI is a Tailwind plugin and stays one. If you ever leave Tailwind, Frutjam 
 | :--- | :--- | :--- |
 | **Total components** | 65+ | 80 |
 | **Built-in themes** | 2 (snowberry, darkberry) plus your own | 25+ |
-| **WCAG AA/AAA guaranteed** | Yes, all themes | Not guaranteed |
+| **WCAG AA text contrast in built-in themes** | Yes, both themes | Not guaranteed |
 | Button, Badge, Alert | CSS-only | CSS-only |
 | Accordion | CSS-only (`<details>` / `<summary>`) | CSS-only (radio / `<details>`) |
 | Modal | `<dialog>` + `showModal()`: 9 positions, 4 animations, LTR/RTL | `<dialog>` + `showModal()` or Popover API: 3 positions |

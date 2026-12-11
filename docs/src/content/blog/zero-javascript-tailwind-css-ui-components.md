@@ -54,7 +54,7 @@ Google uses Core Web Vitals as a ranking signal. Pages with lower TBT and CLS ra
 
 Native HTML elements carry built-in accessibility semantics. A `<dialog>` traps focus automatically. A `<details>` announces its open/closed state to screen readers without any `aria-*` attributes. A radio-based tab interface is keyboard-navigable out of the box.
 
-Frutjam adds WCAG AA color contrast on top, every component's color tokens pass contrast requirements. You get accessible UI without writing `aria-expanded`, `aria-controls`, or `role` attributes for the core components.
+Frutjam adds WCAG AA text contrast on top: every color in the built-in themes is paired with a text color that passes it. You get accessible UI without writing `aria-expanded`, `aria-controls`, or `role` attributes for the core components.
 
 ### Works Everywhere, Re-Initializes Nowhere
 
