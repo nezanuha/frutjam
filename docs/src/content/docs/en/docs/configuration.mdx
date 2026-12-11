@@ -12,7 +12,7 @@ related:
 image: "https://cdn.frutjam.com/media/docs/configuration.webp"
 imageAlt: "Configuration - Frutjam"
 createdAt: "2025-09-05T16:12:35.826367+00:00"
-updatedAt: "2026-07-13T09:55:39.240950+00:00"
+updatedAt: "2026-12-11T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -259,6 +259,27 @@ Load all components except the ones listed. Use when you only need to drop a few
 ```
 
 </Snippet>
+
+## Override a component
+
+To change a Frutjam class across your project, write a plain rule for it inside `@layer utilities`, after `@plugin "frutjam"`. Tailwind puts the utilities it generates, Frutjam's among them, where `@import "tailwindcss"` is, so your block comes after them and your declarations win. Most components read their spacing, sizes and colors from custom properties (such as `--btn--padding-inline`), so setting one of those is usually enough.
+
+<Snippet view="code">
+
+```css
+@import "tailwindcss";
+@plugin "frutjam";
+
+@layer utilities {
+  .btn-sm {
+    --btn--padding-inline: 0.75rem;
+  }
+}
+```
+
+</Snippet>
+
+A second `@utility btn-sm { … }` does not do the same: Tailwind orders the two rules by the properties they set, not by where they are written, so whether yours comes after Frutjam's depends on what each one sets. Use `@utility` for new classes of your own.
 
 ## Create a custom theme
 
