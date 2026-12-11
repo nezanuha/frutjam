@@ -27,7 +27,7 @@ Today, every one of those has a native solution:
 | Accordion component | `<details>` / `<summary>` |
 | Toggle / swap | Checkbox + CSS `:checked` |
 | Floating popover | Native Popover API |
-| Drawer / side panel | Checkbox + CSS `:has()` |
+| Drawer / side panel | `<dialog>` element + `show()` (one line of native JS) |
 | Animated transitions | CSS `@starting-style` + `transition` |
 | Tab switching | Radio inputs + CSS `:checked` |
 | Tooltip | CSS `:hover` + `popover` |
@@ -112,15 +112,15 @@ The Frutjam modal uses the native `<dialog>` element. Opening requires one line 
 ### Animated Accordion
 
 ```html
-<details class="accordion">
-  <summary class="accordion-header">
-    What is CSS-only UI?
-  </summary>
-  <div class="accordion-body">
-    <p>UI components that require no JavaScript to function. State is managed
-    by the browser via native HTML elements and CSS selectors.</p>
-  </div>
-</details>
+<div class="accordion">
+  <details name="faq">
+    <summary>What is CSS-only UI?</summary>
+    <div class="accordion-content">
+      <p>UI components that require no JavaScript to function. State is managed
+      by the browser via native HTML elements and CSS selectors.</p>
+    </div>
+  </details>
+</div>
 ```
 
 The `@starting-style` CSS rule in Frutjam animates the expand/collapse. No JavaScript event listeners, no animation libraries.
@@ -128,7 +128,7 @@ The `@starting-style` CSS rule in Frutjam animates the expand/collapse. No JavaS
 ### CSS-Only Tab Panels
 
 ```html
-<div class="tabs tabs-boxed">
+<div class="tabs tabs-box">
   <input type="radio" name="code-tabs" class="tab" aria-label="HTML" checked>
   <div class="tab-content">HTML version here</div>
 
@@ -145,20 +145,19 @@ The CSS `:checked` selector drives which panel is visible. Keyboard navigation b
 ### Drawer
 
 ```html
-<input type="checkbox" id="drawer-toggle" class="drawer-toggle">
-<div class="drawer-content">
-  <label for="drawer-toggle" class="btn">Open Sidebar</label>
-</div>
-<div class="drawer-side">
-  <label for="drawer-toggle" aria-label="Close" class="drawer-overlay"></label>
-  <nav class="menu bg-base-100 min-h-full w-64 p-4">
-    <li><a href="/">Home</a></li>
-    <li><a href="/components">Components</a></li>
-  </nav>
-</div>
+<button type="button" class="btn" onclick="sidebarDrawer.show()">Open Sidebar</button>
+<dialog class="drawer drawer-start" id="sidebarDrawer">
+  <div class="drawer-content w-64 p-4">
+    <ul class="menu">
+      <li><a class="menu-item" href="/">Home</a></li>
+      <li><a class="menu-item" href="/components">Components</a></li>
+    </ul>
+  </div>
+  <button type="button" class="drawer-backdrop" onclick="sidebarDrawer.close()">Close</button>
+</dialog>
 ```
 
-Open/close state lives in the checkbox. CSS `:has(:checked)` drives the layout. No JavaScript involved.
+Like the modal, the drawer is a native `<dialog>`: the browser holds the open/close state and handles the Escape key, and the only script is the one-line `show()` and `close()` call, a browser method rather than a library. The slide-in is pure CSS.
 
 ### Toast Notifications
 
@@ -252,7 +251,7 @@ Yes. The `<dialog>` element has been supported in Safari on iOS since version 15
 Frutjam uses CSS `@starting-style` combined with `transition` to animate components in and out. This is a native CSS feature supported in all modern browsers since 2023–2024. The animation is defined in the library, you get smooth transitions on `<dialog>`, `<details>`, and popover elements without any JavaScript or animation library.
 
 **Can I use Frutjam alongside a JavaScript framework like Alpine.js?**
-Yes. Frutjam doesn't own any DOM state, so it coexists cleanly with Alpine.js, Stimulus, or any small JS library. Accordions and drawers are entirely CSS, Alpine never touches them. For modals, you can use either Frutjam's native `showModal()` or wire it to an Alpine variable, both work.
+Yes. Frutjam doesn't own any DOM state, so it coexists cleanly with Alpine.js, Stimulus, or any small JS library. Accordions and tabs are entirely CSS, Alpine never touches them. For modals and drawers, you can use either the native dialog methods (`showModal()`, `show()`) or wire them to an Alpine variable, both work.
 
 ---
 

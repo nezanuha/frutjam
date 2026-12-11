@@ -14,7 +14,7 @@ imageAlt: "Configuration - Frutjam"
 createdAt: "2025-09-05T16:12:35.826367+00:00"
 updatedAt: "2026-07-13T09:55:39.240950+00:00"
 sourceHash: "e9988e0afc7f"
-translationHash: "5702f6c1853c"
+translationHash: "49dde5efb312"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -268,25 +268,18 @@ Pour créer votre propre thème, attribuez simplement vos valeurs de couleur aux
 
 ### 1\. The "Automatic" Approach (Minimal)
 
-Dans cette version, nous omettons les variables `--color-on-*`. Frutjam détecte les variables manquantes et calcule la couleur optimale du texte (généralement en alternant entre une valeur `OKLCH` très claire ou très sombre) pour garantir que le composant reste accessible et lisible.
+Dans cette version, nous omettons les variables `--color-on-*`. Frutjam détecte les variables manquantes et calcule la couleur optimale du texte (généralement en alternant entre une valeur `--color-on-primary` très claire ou très sombre) pour garantir que le composant reste accessible et lisible.
 
 <Snippet view="code">
 
 ```css
-@layer theme {
-    :is([data-theme="your-theme-name"]) {
-        --scheme-color: light;
-        --border-radius: 0.25rem;
-        --color-base: oklch(1 0 0);
-        --color-neutral: oklch(0.15 0 0);
-        --color-primary: oklch(51.1% 0.262 276.966);
-        --color-secondary: oklch(0.591 0.293 322.896);
-        --color-accent: oklch(0.541 0.281 293.009);
-        --color-info: oklch(0.685 0.169 237.323);
-        --color-success: oklch(0.792 0.209 151.711);
-        --color-warning: oklch(0.852 0.199 91.936);
-        --color-error: oklch(0.577 0.245 27.325);
-    }
+@import "tailwindcss";
+@plugin "frutjam";
+
+@layer utilities {
+  .btn-sm {
+    --btn--padding-inline: 0.75rem;
+  }
 }
 ```
 
@@ -299,7 +292,7 @@ Dans cette version, nous définissons explicitement les variables `--color-on-*`
 <Snippet view="code">
 
 ```css
-@layer theme {
+@layer base {
     :is([data-theme="your-theme-name"]) {
         --scheme-color: light;
         --border-radius: 0.25rem;

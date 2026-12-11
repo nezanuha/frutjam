@@ -14,7 +14,7 @@ imageAlt: "配置 - Frutjam"
 createdAt: "2025-09-05T16:12:35.826367+00:00"
 updatedAt: "2026-07-13T09:55:39.240950+00:00"
 sourceHash: "e9988e0afc7f"
-translationHash: "7d1db007c7e9"
+translationHash: "994dfbb430aa"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -268,25 +268,18 @@ CSS 选择器，Frutjam 在其中注册其设计标记变量（`--color-primary`
 
 ### 1\. The "Automatic" Approach (Minimal)
 
-在此版本中，我们省略了 `--color-on-*` 变量。 Frutjam 检测缺失的变量并计算最佳文本颜色（通常在非常亮或非常暗的 `OKLCH` 值之间翻转），以确保组件保持可访问性和可读性。
+在此版本中，我们省略了 `--color-on-*` 变量。 Frutjam 检测缺失的变量并计算最佳文本颜色（通常在非常亮或非常暗的 `--color-on-primary` 值之间翻转），以确保组件保持可访问性和可读性。
 
 <Snippet view="code">
 
 ```css
-@layer theme {
-    :is([data-theme="your-theme-name"]) {
-        --scheme-color: light;
-        --border-radius: 0.25rem;
-        --color-base: oklch(1 0 0);
-        --color-neutral: oklch(0.15 0 0);
-        --color-primary: oklch(51.1% 0.262 276.966);
-        --color-secondary: oklch(0.591 0.293 322.896);
-        --color-accent: oklch(0.541 0.281 293.009);
-        --color-info: oklch(0.685 0.169 237.323);
-        --color-success: oklch(0.792 0.209 151.711);
-        --color-warning: oklch(0.852 0.199 91.936);
-        --color-error: oklch(0.577 0.245 27.325);
-    }
+@import "tailwindcss";
+@plugin "frutjam";
+
+@layer utilities {
+  .btn-sm {
+    --btn--padding-inline: 0.75rem;
+  }
 }
 ```
 
@@ -299,7 +292,7 @@ CSS 选择器，Frutjam 在其中注册其设计标记变量（`--color-primary`
 <Snippet view="code">
 
 ```css
-@layer theme {
+@layer base {
     :is([data-theme="your-theme-name"]) {
         --scheme-color: light;
         --border-radius: 0.25rem;

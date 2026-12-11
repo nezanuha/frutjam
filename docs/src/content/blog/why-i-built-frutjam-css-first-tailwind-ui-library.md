@@ -33,7 +33,7 @@ Take a standard accordion. Instead of writing complex state-management logic in 
 <div class="accordion">
     <details name="default-accordion">
         <summary>Is this accessible?</summary>
-        <div class="accordion-body">
+        <div class="accordion-content">
             <p>Yes, because the browser handles the state natively.</p>
         </div>
     </details>
