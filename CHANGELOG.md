@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.0] - 2026-12-11
+
+A fix release. It is a minor version rather than a patch because some of the fixes change how correct markup looks: check the placeholders, any `dark:` utilities if you use `@plugin "frutjam"`, and `hover:text-*` / `dark:text-*` colors after upgrading.
+
+### Fixed
+
+- **Placeholders looked like typed text**: a rule meant for disabled inputs ran on every `input`, so the placeholder was painted in the full text color. It is gone, and input and textarea placeholders are 65% of the text color now, at least 4.5:1 in both themes (the 30% the stray rule was hiding was 1.9:1). Disabled inputs look as before.
+- **`@plugin "frutjam"` and `frutjam/postcss` now emit the same CSS**: on 2.4.3 the two builds differed in 500-odd rules. In the Tailwind plugin, `dark:` followed the system setting instead of `data-theme`, and Frutjam's other custom variants (`hover-enabled:`, `checked-or-aria-checked:` and the rest) did not exist. Frutjam's base rules sat in a sub-layer and lost to Tailwind's preflight. `@property` rules were dropped, so `countdown` did not animate. Autoprefixer ran at build time and left `::-moz-placeholder` rules and an invalid `oobject-fit`. With `prefix`, Tailwind's own `table` and `mask-circle` were baked into Frutjam's classes. A test now compiles the whole library both ways with six option sets and compares the results rule by rule.
+- **`hover:text-primary`, `dark:text-primary` and `text-primary/70` used the fill color**: under a variant or an opacity, the `text-{color}` utilities fell back to the 500 fill shade instead of the readable 700 (light) / 300 (dark) shade that `text-primary` uses. Same for every color role.
+- **Inline `code` and `hr` beat your utilities**: their reboot rules were unlayered, so `text-*` or `border-*` on a `<code>` or `<hr>` had no effect. They are in `@layer base` now, which also lets code inside `alert` and `chat` take the component's color.
+- **Inline `code` was unreadable in solid alerts and chat bubbles**: it took the component's text color but kept the light-grey code background, so a white `<code>` sat on a light-grey chip (1.2:1) in `alert-error`, `chat-bubble-primary` and every other solid color. This already happened with `@plugin "frutjam"`; layering the reboot rule would have brought it to the CDN and PostCSS builds too. Inside `alert` and `chat-bubble` the chip is now an outline in the text color with no fill, so code reads exactly like the label around it. The contrast test now measures inline code in every alert style and chat bubble color, in all four themes, and no longer misreads semi-transparent colors.
+- **Vitest failed on Windows depending on the shell**: started from a lowercase drive letter (as VS Code's terminal does), it loaded itself twice and found no tests. `npm test` now runs the Vitest suite too, and the release workflow installs its dependencies.
+
+### Documentation
+
+- **Overriding a component**: the Configuration page shows the way that works in both builds, a plain rule in `@layer utilities` after `@plugin "frutjam"`. A second `@utility btn-sm` of your own is ordered by the properties it sets, not by where you wrote it, so it could lose to Frutjam's. A test holds the documented pattern in both builds.
+- **Theme overrides go in `@layer base`**: the docs put custom themes in `@layer theme`, where changing Snowberry or Darkberry silently lost in both builds. The Themes page now shows how to adjust a built-in theme. The Configuration page no longer promises that Frutjam calculates missing `--color-on-*` text colors, which it never did.
+- **Classes that do not exist**: the docs used `heading-base`, `para-base`, `heading-{number}`, `para-{number}`, `tag-pill` and friends, `select-outline`, `modal-slide-top`/`-bottom` and others. They now use real classes, and a test fails the build when a docs page uses a Frutjam class the build does not define. `modal-slide-start` and `-end` are documented as they behave: from the right and from the left, not mirrored in RTL.
+- **Accurate claims**: "WCAG AA guaranteed" is gone. The built-in themes' text color pairs meet WCAG AA contrast, but some control borders and focus states do not reach the 3:1 non-text contrast, and the README lists those gaps. Component pages say "WCAG AA" only for tag, badge, button and alert, whose label contrast a test measures in every theme; the others say "Built with accessibility in mind — full WCAG 2.2 AA conformance coming in v3", in every language. Modal, drawer, header and sidebar no longer say "no JavaScript required": they open with one native dialog call. The README's modal example, which used `popovertarget` and never appeared, uses `showModal()`.
+
 ## [2.4.3] - 2026-11-26
 
 ### Fixed
@@ -685,7 +705,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/nezanuha/frutjam/compare/v2.4.3...HEAD
+[Unreleased]: https://github.com/nezanuha/frutjam/compare/v2.5.0...HEAD
+[2.5.0]: https://github.com/nezanuha/frutjam/compare/v2.4.3...v2.5.0
 [2.4.3]: https://github.com/nezanuha/frutjam/compare/v2.4.2...v2.4.3
 [2.4.2]: https://github.com/nezanuha/frutjam/compare/v2.4.1...v2.4.2
 [2.4.1]: https://github.com/nezanuha/frutjam/compare/v2.4.0...v2.4.1
