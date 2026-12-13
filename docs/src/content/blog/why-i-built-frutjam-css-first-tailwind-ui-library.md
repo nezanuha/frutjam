@@ -33,7 +33,7 @@ Take a standard accordion. Instead of writing complex state-management logic in 
 <div class="accordion">
     <details name="default-accordion">
         <summary>Is this accessible?</summary>
-        <div class="accordion-body">
+        <div class="accordion-content">
             <p>Yes, because the browser handles the state natively.</p>
         </div>
     </details>
@@ -70,7 +70,7 @@ Whether your client needs a dark, neon cyberpunk aesthetic or a clean, corporate
 
 I was shocked to find that even "industry standard" libraries were failing basic WCAG contrast checks in their default themes. If you look at libraries like **DaisyUI**, their color contrast often fails across various themes. In modern web development, poor contrast isn't just bad UX, it tanks your SEO.
 
-I built Frutjam so that color logic is handled automatically. Every theme you create within the library is designed to pass accessibility and color contrast checks out of the box. You get a production-ready, SEO-friendly UI without needing to be an accessibility expert. That kind of guarantee matters even more when you're building for global audiences, including right-to-left ones.
+I built Frutjam so that color logic is handled for you. The built-in themes pair every color with a text color that passes WCAG AA contrast, and when you write your own theme you set those pairs explicitly, so there is nothing hidden to check. You get a production-ready, SEO-friendly UI with readable text from the start. That matters even more when you're building for global audiences, including right-to-left ones.
 
 ---
 
@@ -82,7 +82,7 @@ When I was architecting Frutjam, I looked at what was slowing me down with other
 | :--- | :--- | :--- | :--- |
 | **Logic** | **Native-First** (CSS/HTML) | JS-Dependent | Framework-Specific (React/Svelte) |
 | **PageSpeed** | Ultra Fast (Zero JS CLS) | Can cause render-blocking | Depends on your JS bundle |
-| **A11y / Contrast** | **Guaranteed Pass** | Manual Effort | Manual Setup |
+| **A11y / Contrast** | **AA text pairs built in** | Manual Effort | Manual Setup |
 | **Setup** | Plug & Play | Requires JS Plugins | High Boilerplate |
 | **RTL Support** | Native Built-in | Requires Overrides | Manual Configuration |
 

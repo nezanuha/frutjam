@@ -25,6 +25,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # npm test also runs the Vitest suite in test/, which has its own
+      # dependencies (Tailwind and frutjam itself, linked from ..).
+      - name: Install test dependencies
+        run: npm ci
+        working-directory: test
+
       - name: Build and test
         run: npm run build && npm test
 

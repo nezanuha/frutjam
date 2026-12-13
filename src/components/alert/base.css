@@ -57,6 +57,16 @@
       color: inherit;
     }
 
+    /* Inline code takes the alert's text color above, so its chip has to
+       follow it too: the base-soft chip from reboot.css under a white label
+       is 1.2:1 on a solid alert. No fill, only an outline in the text color: any tint
+       behind the letters pulls them toward the fill, and on colors that only
+       just pass AA that is enough to fail. Measured in contrast.test.mjs. */
+    & :where(:not(pre) > code) {
+      background-color: transparent;
+      box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 35%, transparent);
+    }
+
     /* A button inside an alert belongs to the alert, so it is painted from
        the alert's colors rather than the base palette. Without this, an
        action in a warning alert comes out as a grey rectangle on an amber

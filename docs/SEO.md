@@ -25,7 +25,7 @@ CSS-only Tailwind CSS {name} component. No JavaScript, WCAG AA accessible, works
 
 ```
 CSS-only Tailwind CSS Button component. No JavaScript, WCAG AA accessible, works with Django, HTMX, Laravel, and any stack.
-CSS-only Tailwind CSS Modal component. No JavaScript, WCAG AA compliant, framework-agnostic. Works with React, Django, and HTMX.
+Tailwind CSS Modal component on the native dialog element. Opens with one showModal() call, framework-agnostic. Works with React, Django, and HTMX.
 ```
 
 ## description (max 300 chars) — visible page content
@@ -107,10 +107,10 @@ Tier 3 (long-term, high competition):
 ## Homepage comparison table
 
 Keep these accurate:
-- WCAG AA contrast guaranteed on every component (hand-tuned pairs, NOT computed at runtime)
+- WCAG AA text contrast in every built-in color pair (hand-tuned pairs, NOT computed at runtime). Never "guaranteed", never "AAA": control borders and some focus states are below 3:1
 - AI editor integration (Cherry MCP) — free, vs DaisyUI Blueprint (paid)
 - Theme via plain CSS variables, no config file
-- CSS-only (no JavaScript required)
+- CSS-only (no JavaScript required), except modals and drawers (and the header and sidebar menus built on them), which open with one native dialog call
 
 ## After publishing
 

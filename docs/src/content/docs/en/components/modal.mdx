@@ -1,7 +1,7 @@
 ---
 name: "Modal"
 heading: "Modal Component"
-description: "CSS-only Tailwind CSS modal using the native `<dialog>` element. Responsive sizing, backdrop, and focus trap. No JavaScript for basic usage. WCAG AA accessible, works with Django, HTMX, Laravel, React, and any stack."
+description: "CSS-only Tailwind CSS modal using the native `<dialog>` element. Responsive sizing, backdrop, and focus trap. Opens with one native `showModal()` call. Works with Django, HTMX, Laravel, React, and any stack."
 metaTitle: "CSS-Only Modal Tailwind CSS | Native dialog | Frutjam"
 metaDescription: "CSS-only Tailwind modal using native HTML dialog. Nine positions, four slide animations, and LTR/RTL support. No JavaScript plugin required."
 order: 0
@@ -12,18 +12,18 @@ related:
 image: "https://cdn.frutjam.com/media/components/modal.webp"
 imageAlt: "Modal components by Frutjam UI"
 createdAt: "2025-09-09T07:16:50.473923+00:00"
-updatedAt: "2026-07-13T09:47:25.637221+00:00"
+updatedAt: "2026-12-11T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
 import RawHtml from '@/components/RawHtml.astro';
 import DocTable from '@/components/DocTable.astro';
 
-CSS-only Tailwind CSS modal using the native `<dialog>` element. Responsive sizing, backdrop, and focus trap. No JavaScript for basic usage. WCAG AA accessible, works with Django, HTMX, Laravel, React, and any stack.
+CSS-only Tailwind CSS modal using the native `<dialog>` element. Responsive sizing, backdrop, and focus trap. Opens with one native `showModal()` call. Works with Django, HTMX, Laravel, React, and any stack.
 
 Modal components display important information or request user action in a focused, overlay window. Built on semantic HTML dialog elements, modals support animations, customizable positioning, and backdrop overlays. The Frutjam modal system is fully accessible with keyboard navigation and trap focus, making it ideal for confirmations, forms, and alert dialogs.
 
-CSS-only, no JavaScript required. WCAG AA accessible and framework-agnostic: works with Django, HTMX, Laravel, React, and any stack.
+Styling and animation are CSS-only. It opens and closes with the native `<dialog>` methods (`showModal()` and `close()`), called from a one-line `onclick`, and the browser handles the focus trap and the Escape key; the optional `frutjam/js` and `frutjam/react` helpers wrap these calls. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Built with accessibility in mind — full WCAG 2.2 AA conformance coming in v3.
 
 <DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
 
@@ -40,8 +40,8 @@ CSS-only, no JavaScript required. WCAG AA accessible and framework-agnostic: wor
 | modal-middle | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Vertically centered |
 | modal-slide-up | <span class="badge badge-xs badge-success badge-soft">Style</span> | Slide-up entrance animation |
 | modal-slide-down | <span class="badge badge-xs badge-success badge-soft">Style</span> | Slide-down entrance animation |
-| modal-slide-start | <span class="badge badge-xs badge-success badge-soft">Style</span> | Slide-in from the left animation |
-| modal-slide-end | <span class="badge badge-xs badge-success badge-soft">Style</span> | Slide-in from the right animation |
+| modal-slide-start | <span class="badge badge-xs badge-success badge-soft">Style</span> | Slide-in from the right animation (not mirrored in RTL) |
+| modal-slide-end | <span class="badge badge-xs badge-success badge-soft">Style</span> | Slide-in from the left animation (not mirrored in RTL) |
 
 </DocTable>
 
@@ -210,11 +210,11 @@ The `.modal-backdrop` provides a clickable background that closes the modal when
 
 ## Modal Slide Animations
 
-Smoothly slide in and out from the top, bottom, start (left in LTR, right in RTL), or end (right in LTR, left in RTL) with the following directional utility classes: `modal-slide-top`, `modal-slide-bottom`, `modal-slide-start`, and `modal-slide-end` in the modal component. These animations improve the user experience through the use of dynamic transitions based on modal position.
+Smoothly slide in and out from the top, bottom, right or left with the following directional utility classes: `modal-slide-down`, `modal-slide-up`, `modal-slide-start`, and `modal-slide-end` in the modal component. The horizontal directions are physical: they are the same in left-to-right and right-to-left layouts. These animations improve the user experience through the use of dynamic transitions based on modal position.
 
 ### Modal slide from start (Horizontal)
 
-Add the `modal-slide-start` utility to slide the modal horizontally from the start side; in left-to-right (LTR) layouts, it appears from the left, and in right-to-left (RTL) layouts, from the right.
+Add the `modal-slide-start` utility to slide the modal in horizontally from the right. The direction is the same in left-to-right (LTR) and right-to-left (RTL) layouts.
 
 <Snippet>
 
@@ -241,7 +241,7 @@ Add the `modal-slide-start` utility to slide the modal horizontally from the sta
 
 ### Modal slide from end (Horizontal)
 
-Add the `modal-slide-end` utility in modal component to slide the modal horizontally from the end side; in left-to-right (LTR) layouts, it appears from the right, and in right-to-left (RTL) layouts, from the left.
+Add the `modal-slide-end` utility in modal component to slide the modal in horizontally from the left. The direction is the same in left-to-right (LTR) and right-to-left (RTL) layouts.
 
 <Snippet>
 

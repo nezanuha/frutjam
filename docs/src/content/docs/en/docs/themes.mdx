@@ -11,7 +11,7 @@ related:
 image: "https://cdn.frutjam.com/media/docs/themes_OBYF1RZ.webp"
 imageAlt: "Themes - Frutjam"
 createdAt: "2026-04-19T15:57:44.894935+00:00"
-updatedAt: "2026-12-10T00:00:00+00:00"
+updatedAt: "2026-12-11T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -151,19 +151,46 @@ Use Tailwind's `dark:` prefix, it activates on both `data-theme="dark"` and `dat
 
 ## Custom Themes
 
-Create your own theme by defining CSS variables inside a `[data-theme]` selector. See the [Configuration](/docs/configuration) page for the full variable reference.
+Create your own theme by defining CSS variables inside a `[data-theme]` selector, in `@layer base`. Give every color its `--color-on-*` text color as well: Frutjam does not calculate a missing one. See the [Configuration](/docs/configuration) page for the full variable reference.
 
 <Snippet view="code">
 
 ```css
-@layer theme {
+@layer base {
   :is([data-theme="myberry"]) {
     --scheme-color: light;
     --border-radius: 0.5rem;
     --color-base: oklch(1 0 0);
-    --color-primary: oklch(55% 0.22 142);
-    --color-secondary: oklch(60% 0.18 280);
+    --color-on-base: oklch(0.22 0 0);
+    --color-primary: oklch(50% 0.2 142);
+    --color-on-primary: oklch(1 0 0);
+    --color-secondary: oklch(52% 0.2 280);
+    --color-on-secondary: oklch(1 0 0);
     --color-accent: oklch(70% 0.20 60);
+    --color-on-accent: oklch(0.15 0 0);
+  }
+}
+```
+
+</Snippet>
+
+## Adjust a Built-in Theme
+
+To change some values of Snowberry or Darkberry, write the same selectors in `@layer base` and set only the variables you want to change. Use `@layer base`, not `@layer theme`: Frutjam's built-in themes come later in the cascade than a `@layer theme` of your own, so a rule there loses wherever it sets the same variable. Snowberry also applies when no `data-theme` is set, which is what `:root:not([data-theme])` covers.
+
+<Snippet view="code">
+
+```css
+@layer base {
+  :root:not([data-theme]),
+  [data-theme="snowberry"],
+  [data-theme="light"] {
+    --color-primary: oklch(50% 0.2 142);
+  }
+
+  [data-theme="darkberry"],
+  [data-theme="dark"] {
+    --color-primary: oklch(72% 0.17 142);
   }
 }
 ```

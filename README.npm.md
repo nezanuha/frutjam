@@ -1,6 +1,6 @@
 # Frutjam
 
-CSS-only Tailwind CSS v4 component library, also usable with UnoCSS or no build step at all. 65+ accessible, copy-paste UI components — zero JavaScript, WCAG AA guaranteed, framework-agnostic.
+CSS-only Tailwind CSS v4 component library, also usable with UnoCSS or no build step at all. 65+ accessible, copy-paste UI components — no JavaScript runtime, WCAG AA text contrast in the built-in themes, framework-agnostic.
 
 **[frutjam.com](https://frutjam.com)** · [Components](https://frutjam.com/components) · [Docs](https://frutjam.com/docs) · [Cherry MCP](https://frutjam.com/products/cherry)
 
@@ -68,12 +68,12 @@ export default defineConfig({ presets: [presetWind4(), presetFrutjam()] });
 <!-- Input -->
 <input type="text" class="input" placeholder="Enter text...">
 
-<!-- CSS-only modal — no JavaScript -->
-<button popovertarget="modal" class="btn btn-primary">Open</button>
-<dialog id="modal" popover class="modal">
+<!-- Modal: a native <dialog>, opened with one call -->
+<button class="btn btn-primary" onclick="myModal.showModal()">Open</button>
+<dialog id="myModal" class="modal">
   <div class="modal-content">
     <h3 class="heading-lg">Modal title</h3>
-    <button popovertarget="modal" class="btn mt-4">Close</button>
+    <form method="dialog"><button class="btn mt-4">Close</button></form>
   </div>
 </dialog>
 ```
