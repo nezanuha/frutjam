@@ -16,8 +16,16 @@
   --radius-drawer: calc(var(--border-radius) * 2);  
 
   border-radius: 0;
-  translate: -100% 0;
+  /* Closed, it sits off its edge: the placement sets --drawer--from-x/-y
+     (from the inline start by default), and in RTL the inline sides swap. */
+  --drawer--dir: 1;
+  translate: calc(var(--drawer--from-x, -100%) * var(--drawer--dir)) var(--drawer--from-y, 0%);
   scale: 1;
+
+  @variant rtl {
+    --drawer--dir: -1;
+  }
+
   grid-column-start: 1;
   grid-row-start: 1;
   height: 100vh;

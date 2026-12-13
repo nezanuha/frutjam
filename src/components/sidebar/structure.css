@@ -1,0 +1,178 @@
+/*
+ * Items, 2px apart. A sidebar-sub nested in it puts its guide line under the
+ * icons (1.25rem in). The indent is a custom property its items hand down,
+ * so the sub sets its own margin and no two rules compete for it.
+ */
+@utility sidebar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  & > * {
+    --_sidebar-sub-indent: 1.25rem;
+  }
+}
+
+/*
+ * A nested list with an indentation guide: a 1px line down its inline-start
+ * side, 0.75rem in (under the parent item's text). The current item inside
+ * draws a 2px brand rail over that line. --sidebar-rail-offset is the distance
+ * from an item's edge back to the line's centre; inset-inline-start mirrors it
+ * in RTL.
+ */
+@utility sidebar-sub {
+  --sidebar-rail-offset: calc(0.5rem + 1.5px);
+
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  margin-block-start: 2px;
+  margin-inline-start: var(--_sidebar-sub-indent, 0.75rem);
+  padding: 0;
+  padding-inline-start: 0.5rem;
+  border-inline-start: 1px solid var(--color-line);
+  list-style: none;
+
+  & > * {
+    --_sidebar-sub-indent: 0.75rem;
+  }
+
+  & :where(.sidebar-item):where([aria-current]:not([aria-current="false"]), .sidebar-item-active)::before {
+    content: "";
+    position: absolute;
+    inset-block: 0.375rem;
+    inset-inline-start: calc(-1 * var(--sidebar-rail-offset));
+    inline-size: 2px;
+    border-radius: 2px;
+    background-color: var(--color-primary);
+  }
+}
+
+/*
+ * One row: an <a>, a <button>, or the <summary> of a nested <details>. 36px on
+ * 14px text in on-base-muted. A leading svg is a 16px icon; a trailing badge,
+ * kbd or sidebar-item-end is pushed to the end.
+ */
+@utility sidebar-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  inline-size: 100%;
+  min-block-size: var(--size-field-md);
+  margin: 0;
+  padding-block: 0.25rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: none;
+  font: inherit;
+  font-size: var(--text-field-md);
+  line-height: 1.43;
+  text-align: start;
+  text-decoration: none;
+  color: var(--color-on-base-muted);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  transition-property: color, background-color;
+  transition-duration: 150ms;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+
+  & > :where(svg:first-child) {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  & > :where(.badge, .kbd, .sidebar-item-end):last-child {
+    margin-inline-start: auto;
+  }
+
+  &::-webkit-details-marker {
+    display: none;
+  }
+
+  @variant hover-enabled {
+    background-color: var(--color-tint-hover);
+    color: var(--color-on-base);
+  }
+
+  @variant active-enabled {
+    background-color: var(--color-tint-pressed);
+  }
+
+  /* The current page: the class and aria-current (any value but "false")
+     render identically, in the selected tint, as menu-active does. */
+  &:where([aria-current]:not([aria-current="false"]), .sidebar-item-active) {
+    background-color: var(--color-base-selected);
+    color: var(--color-on-base);
+    font-weight: 500;
+  }
+
+  /* Inset, so the scrolling panel cannot clip it. */
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+
+  &:where(:disabled, [disabled], [aria-disabled="true"]) {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  &:where([aria-disabled="true"]) {
+    pointer-events: none;
+  }
+
+  /* On the <summary> of a nested group: a chevron at the end, pointing down
+     when closed and up when open. Physical borders on purpose: up and down
+     need no mirroring. */
+  &:where(summary)::after {
+    content: "";
+    flex: none;
+    margin-inline-start: auto;
+    margin-block-start: -0.1875rem;
+    inline-size: 0.375rem;
+    block-size: 0.375rem;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    rotate: 45deg;
+    transition: rotate 200ms ease, margin 200ms ease;
+  }
+
+  &:where(details[open] > summary)::after {
+    rotate: 225deg;
+    margin-block-start: 0.1875rem;
+  }
+
+  /* The path to the current page: the group that holds it reads in on-base. */
+  &:where(details:has(.sidebar-item:where([aria-current]:not([aria-current="false"]), .sidebar-item-active)) > summary) {
+    color: var(--color-on-base);
+  }
+
+  @variant motion-reduce {
+    transition: none;
+
+    &::after {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    &:where([aria-current]:not([aria-current="false"]), .sidebar-item-active) {
+      outline: 2px solid CanvasText;
+      outline-offset: -2px;
+    }
+  }
+}
+
+/* Pushes itself, and what follows it, to the inline end of an item: a count,
+   a shortcut, a status dot. A trailing badge or kbd needs no class. */
+@utility sidebar-item-end {
+  margin-inline-start: auto;
+}

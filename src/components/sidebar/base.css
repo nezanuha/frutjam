@@ -1,14 +1,190 @@
+@import "./structure.css";
+@import "./states.css";
+
+/*
+ * The sidebar panel and its nav tree. 3.0: it no longer places itself (no
+ * sticky, no viewport height, no second border); app-shell-sidebar does that,
+ * or your own layout. Everything inside is spaced by its parts.
+ *
+ *   sidebar-header / sidebar-nav / sidebar-footer   top, scrolling middle, bottom
+ *   sidebar-section + sidebar-title                 a labelled group
+ *   sidebar-group (on <details>)                    a collapsible group
+ *   sidebar-list, sidebar-sub                       items; nested with a guide line
+ *   sidebar-item                                    a row: icon, label, badge
+ *
+ * The current page is aria-current="page" (or sidebar-item-active): the
+ * selected tint, and inside sidebar-sub a 2px brand rail on the guide line.
+ */
 @utility sidebar {
+  /* Inline padding of the parts; the shell's gutter when it is in one. */
+  --sidebar-px: var(--_app-shell-gutter, 1rem);
+
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  overflow-y: auto;
+  min-block-size: 0;
   overflow-x: hidden;
-  position: sticky;
-  max-height: calc(100dvh - (var(--spacing, 0.25rem) * 14.25));
-  /* padding: 1rem; */
-  border-inline-style: solid;
-  border-inline-width: 1px;
-  border-color: var(--color-base-soft);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  border-inline-end: 1px solid var(--color-line);
   background-color: var(--color-base);
+  color: var(--color-on-base);
+  font-size: var(--text-field-md);
+
+  /* Groups open and close by animating their height where the browser can
+     (::details-content); elsewhere they open at once. */
+  interpolate-size: allow-keywords;
+
+  & :where(details)::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 200ms ease,
+      content-visibility 200ms allow-discrete;
+  }
+
+  & :where(details[open])::details-content {
+    block-size: auto;
+  }
+
+  @variant motion-reduce {
+    & :where(details)::details-content {
+      transition: none;
+    }
+  }
+}
+
+@utility sidebar-header {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  flex: none;
+  padding: var(--sidebar-px, 1rem);
+
+  /* A search field or a button that fills the panel, without w-full. */
+  & > :where(.input, .select, .btn-block) {
+    inline-size: 100%;
+  }
+}
+
+/* The scrolling middle: header and footer stay put while it scrolls. */
+@utility sidebar-nav {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-block-end: 0.75rem;
+}
+
+@utility sidebar-footer {
+  flex: none;
+  margin-block-start: auto;
+  padding-block: 0.75rem;
+  padding-inline: var(--sidebar-px, 1rem);
+  border-block-start: 1px solid var(--color-line);
+}
+
+/* A labelled, non-collapsible group. Items keep 0.75rem of their own inline
+   padding, so their text lines up with the header's. */
+@utility sidebar-section {
+  padding-block: 0.5rem;
+  padding-inline: max(0.5rem, calc(var(--sidebar-px, 1rem) - 0.75rem));
+}
+
+@utility sidebar-title {
+  margin: 0;
+  padding-block: 0.5rem 0.25rem;
+  padding-inline: 0.75rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.33;
+  letter-spacing: 0.01em;
+  color: var(--color-on-base-muted);
+}
+
+/*
+ * A collapsible group on <details>, its <summary> the heading. Groups are
+ * divided by a line; `name` on the <details> makes them exclusive. The server
+ * opens the one holding the current page: CSS cannot open a <details>.
+ */
+@utility sidebar-group {
+  /* The content sits under the heading's text. Padding on the group, not
+     margins on its children, so a list inside keeps its own margins. */
+  padding-inline: var(--sidebar-px, 1rem);
+  border-block-start: 1px solid var(--color-line);
+  transition: padding-block-end 200ms ease;
+
+  &[open] {
+    padding-block-end: 0.75rem;
+  }
+
+  & > summary {
+    margin-inline: calc(var(--sidebar-px, 1rem) * -1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-block-size: var(--size-field-xl);
+    padding-block: 0.75rem;
+    padding-inline: var(--sidebar-px, 1rem);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.33;
+    color: var(--color-on-base);
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 150ms;
+
+    /* A chevron drawn from two borders. It points down, then up, so nothing
+       mirrors in RTL: the borders are physical on purpose. */
+    &::after {
+      content: "";
+      flex: none;
+      inline-size: 0.4375rem;
+      block-size: 0.4375rem;
+      margin-block-start: -0.25rem;
+      border-right: 1.5px solid var(--color-on-base-muted);
+      border-bottom: 1.5px solid var(--color-on-base-muted);
+      rotate: 45deg;
+      transition: rotate 200ms ease, margin 200ms ease;
+    }
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    @variant hover-enabled {
+      background-color: var(--color-tint-hover);
+    }
+
+    /* Inset, so the scrolling panel cannot clip it. */
+    &:focus-visible {
+      outline: var(--focus-ring-width) solid var(--color-ring);
+      outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+
+    @variant motion-reduce {
+      transition: none;
+
+      &::after {
+        transition: none;
+      }
+    }
+  }
+
+  &[open] > summary::after {
+    rotate: 225deg;
+    margin-block-start: 0.25rem;
+  }
+
+  @variant motion-reduce {
+    transition: none;
+  }
+
+  /* The last group closes the list with a line of its own. */
+  &:last-child {
+    border-block-end: 1px solid var(--color-line);
+  }
 }

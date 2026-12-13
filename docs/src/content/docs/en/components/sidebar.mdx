@@ -1,129 +1,341 @@
 ---
 name: "Sidebar"
 heading: "Sidebar Component"
-description: "CSS-only Tailwind CSS sidebar for side navigation panels. Collapsible, with nav item states and section headings. Works with Django, HTMX, Laravel, React, and any stack."
+description: "CSS-only Tailwind CSS sidebar navigation: sections, collapsible groups, icons, badges and the current page marked with a rail. Works with Django, HTMX, Laravel, React, and any stack."
 metaTitle: "Sidebar - CSS-Only Tailwind CSS Component | Frutjam"
-metaDescription: "Tailwind CSS Sidebar with collapsible panels, icons, and nested menus. Responsive dashboard navigation for admin layouts and multi-section applications."
+metaDescription: "Tailwind CSS sidebar navigation with collapsible groups, icons, badges and an active rail from aria-current. CSS-only, RTL-ready, works in any stack."
 order: 0
+status: "updated"
 related:
-  - "components/navbar"
+  - "components/app-shell"
+  - "components/toc"
   - "components/menu"
-  - "components/tabs"
 image: "https://cdn.frutjam.com/media/components/sidebar_jTGiPHo.webp"
 imageAlt: "Sidebar by Frutjam"
 createdAt: "2026-04-19T15:57:04.010698+00:00"
-updatedAt: "2026-12-11T00:00:00+00:00"
+updatedAt: "2026-12-13T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
 import RawHtml from '@/components/RawHtml.astro';
 import DocTable from '@/components/DocTable.astro';
 
-CSS-only Tailwind CSS sidebar for side navigation panels. Collapsible, with nav item states and section headings. Works with Django, HTMX, Laravel, React, and any stack.
+CSS-only Tailwind CSS sidebar navigation: sections, collapsible groups, icons, badges and the current page marked with a rail. Works with Django, HTMX, Laravel, React, and any stack.
 
-Sidebar components organize primary navigation and auxiliary content in a fixed or collapsible side panel. Built with semantic HTML, sidebars improve navigation without consuming main content space. The Frutjam sidebar system supports multiple layouts, widths, and behaviors, ideal for admin dashboards, documentation sites, and complex applications.
+The sidebar is the navigation panel of a docs site or an application: a header with a title or a search field, a scrolling list of links, and a footer for the account menu. Links sit in labelled sections or in collapsible groups built on the native `<details>` element, nested lists draw an indentation guide, and the current page gets a tint and a brand-colored rail from `aria-current="page"`. The sidebar does not place itself on the page: put it in an app shell, which docks it beside the content and turns it into a drawer on small screens, or in your own layout.
 
-The layout is CSS-only. On small screens the sidebar can go in a drawer, a native `<dialog>` opened and closed with `show()` and `close()` from a one-line `onclick`. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Built with accessibility in mind — full WCAG 2.2 AA conformance coming in v3.
+CSS-only, no JavaScript required: groups open and close with `<details>`. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Built with accessibility in mind — full WCAG 2.2 AA conformance coming in v3.
 
 <DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
 
 | Class | Type | Description |
 | --- | --- | --- |
-| sidebar | <span class="badge badge-xs">Base</span> | Fixed side panel for navigation and auxiliary content |
+| sidebar | <span class="badge badge-xs">Base</span> | The panel: a column on the base surface with a line on its inline-end side |
+| sidebar-header | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Top block for a title, a logo or a search field; fields and block buttons fill its width |
+| sidebar-nav | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The scrolling middle between header and footer |
+| sidebar-footer | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Bottom block with a line above it, for an account menu or a version |
+| sidebar-section | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A group of links that does not collapse |
+| sidebar-title | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Small heading of a section |
+| sidebar-group | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Collapsible group on a details element; its summary is the heading, with a chevron |
+| sidebar-list | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A list of items |
+| sidebar-sub | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A nested list with an indentation guide; the current item's rail sits on the guide |
+| sidebar-item | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | One link, button or summary: a 36px row with an optional icon and badge |
+| sidebar-item-end | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Pushes itself to the inline end of an item, for a count or a shortcut |
+| sidebar-item-active | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Marks the current page when the markup cannot carry aria-current |
 
 </DocTable>
 
 ## Basic Usage
 
-Use the `sidebar` class on an `aside` element. Place it alongside your main content in a flex container.
+A section is a `sidebar-section` with a `sidebar-list` of `sidebar-item` links. Mark the page the reader is on with `aria-current="page"`: it gets the selected tint, and screen readers announce it as the current page. Give the list a heading with `sidebar-title`, tied to it with `aria-labelledby`.
 
 <Snippet>
 
 ```html
-<div class="flex min-h-90">
-  <aside class="sidebar w-64">
-    <ul class="menu p-4">
-      <li class="menu-title"><span>Menu</span></li>
-      <li><a class="menu-item">Sidebar Item 1</a></li>
-      <li><a class="menu-item">Sidebar Item 2</a></li>
-      <li><a class="menu-item">Sidebar Item 3</a></li>
-    </ul>
+<div class="flex h-80 overflow-hidden rounded-xl border border-line">
+  <aside class="sidebar w-64" aria-label="Main">
+    <nav class="sidebar-nav" aria-label="Main">
+      <div class="sidebar-section">
+        <h2 class="sidebar-title" id="nav-workspace">Workspace</h2>
+        <ul class="sidebar-list" aria-labelledby="nav-workspace">
+          <li><a class="sidebar-item" href="#" aria-current="page">Overview</a></li>
+          <li><a class="sidebar-item" href="#">Projects</a></li>
+          <li><a class="sidebar-item" href="#">Reports</a></li>
+        </ul>
+      </div>
+      <div class="sidebar-section">
+        <h2 class="sidebar-title" id="nav-settings">Settings</h2>
+        <ul class="sidebar-list" aria-labelledby="nav-settings">
+          <li><a class="sidebar-item" href="#">General</a></li>
+          <li><a class="sidebar-item" href="#">Members</a></li>
+        </ul>
+      </div>
+    </nav>
   </aside>
-  <main class="flex-1 p-6">
-    <p class="para-md">Main content area</p>
-  </main>
+  <main class="flex-1 p-6"><p class="para">Page content</p></main>
 </div>
 ```
 
 ```jsx
-<div className="flex min-h-90">
-  <aside className="sidebar w-64">
-    <ul className="menu p-4">
-      <li className="menu-title"><span>Menu</span></li>
-      <li><a className="menu-item">Sidebar Item 1</a></li>
-      <li><a className="menu-item">Sidebar Item 2</a></li>
-      <li><a className="menu-item">Sidebar Item 3</a></li>
-    </ul>
+<div className="flex h-80 overflow-hidden rounded-xl border border-line">
+  <aside className="sidebar w-64" aria-label="Main">
+    <nav className="sidebar-nav" aria-label="Main">
+      <div className="sidebar-section">
+        <h2 className="sidebar-title" id="nav-workspace">Workspace</h2>
+        <ul className="sidebar-list" aria-labelledby="nav-workspace">
+          <li><a className="sidebar-item" href="#" aria-current="page">Overview</a></li>
+          <li><a className="sidebar-item" href="#">Projects</a></li>
+          <li><a className="sidebar-item" href="#">Reports</a></li>
+        </ul>
+      </div>
+      <div className="sidebar-section">
+        <h2 className="sidebar-title" id="nav-settings">Settings</h2>
+        <ul className="sidebar-list" aria-labelledby="nav-settings">
+          <li><a className="sidebar-item" href="#">General</a></li>
+          <li><a className="sidebar-item" href="#">Members</a></li>
+        </ul>
+      </div>
+    </nav>
   </aside>
-  <main className="flex-1 p-6">
-    <p className="para-md">Main content area</p>
-  </main>
+  <main className="flex-1 p-6"><p className="para">Page content</p></main>
 </div>
 ```
 
 </Snippet>
 
-## Sidebar Navigation
+## Collapsible Groups
 
-A full navigation sidebar with grouped sections and active state styling.
+For a docs site, put each chapter in a `sidebar-group` on a `<details>` element; the `<summary>` is the heading and gets a chevron that points down when closed and up when open. Groups are divided by a line. Giving every group the same `name` makes them exclusive: opening one closes the others. Render the group that holds the current page with `open`, because CSS cannot open a `<details>`. Inside, a `sidebar-sub` draws the indentation guide, and the current page's rail sits on it.
 
 <Snippet>
 
 ```html
-<div class="flex min-h-105">
-  <aside class="sidebar w-64">
-    <ul class="menu p-4">
-      <li class="menu-title"><span>Dashboard</span></li>
-      <li><a class="menu-item menu-item menu-active">Overview</a></li>
-      <li><a class="menu-item">Analytics</a></li>
-      <li class="menu-title mt-4"><span>Management</span></li>
-      <li><a class="menu-item">Users</a></li>
-      <li><a class="menu-item">Inventory</a></li>
-      <li><a class="menu-item">Settings</a></li>
-    </ul>
+<div class="flex h-96 overflow-hidden rounded-xl border border-line">
+  <aside class="sidebar w-72" aria-label="Documentation">
+    <nav class="sidebar-nav" aria-label="Documentation">
+      <details class="sidebar-group" name="docs-nav" open>
+        <summary>Introduction</summary>
+        <ul class="sidebar-sub">
+          <li><a class="sidebar-item" href="#">Overview</a></li>
+          <li><a class="sidebar-item" href="#" aria-current="page">Resources</a></li>
+          <li><a class="sidebar-item" href="#">Feedback</a></li>
+        </ul>
+      </details>
+      <details class="sidebar-group" name="docs-nav">
+        <summary>Get Started</summary>
+        <ul class="sidebar-sub">
+          <li><a class="sidebar-item" href="#">Installation</a></li>
+          <li><a class="sidebar-item" href="#">Configuration</a></li>
+        </ul>
+      </details>
+      <details class="sidebar-group" name="docs-nav">
+        <summary>Collections</summary>
+        <ul class="sidebar-sub">
+          <li><a class="sidebar-item" href="#">Create a collection</a></li>
+        </ul>
+      </details>
+    </nav>
   </aside>
-  <main class="flex-1 p-6">
-    <h2 class="heading-2xl">Overview</h2>
-    <p class="para-md mt-2">Page content goes here.</p>
-  </main>
+</div>
+```
+
+```jsx
+<div className="flex h-96 overflow-hidden rounded-xl border border-line">
+  <aside className="sidebar w-72" aria-label="Documentation">
+    <nav className="sidebar-nav" aria-label="Documentation">
+      <details className="sidebar-group" name="docs-nav" open>
+        <summary>Introduction</summary>
+        <ul className="sidebar-sub">
+          <li><a className="sidebar-item" href="#">Overview</a></li>
+          <li><a className="sidebar-item" href="#" aria-current="page">Resources</a></li>
+          <li><a className="sidebar-item" href="#">Feedback</a></li>
+        </ul>
+      </details>
+      <details className="sidebar-group" name="docs-nav">
+        <summary>Get Started</summary>
+        <ul className="sidebar-sub">
+          <li><a className="sidebar-item" href="#">Installation</a></li>
+          <li><a className="sidebar-item" href="#">Configuration</a></li>
+        </ul>
+      </details>
+      <details className="sidebar-group" name="docs-nav">
+        <summary>Collections</summary>
+        <ul className="sidebar-sub">
+          <li><a className="sidebar-item" href="#">Create a collection</a></li>
+        </ul>
+      </details>
+    </nav>
+  </aside>
 </div>
 ```
 
 </Snippet>
 
-## Collapsible Sidebar
+Where the browser supports it, a group opens and closes by animating its height; elsewhere, and with reduced motion, it opens at once.
 
-For mobile or overlay sidebars, combine the `sidebar` class with the `drawer drawer-start` dialog component.
+## Icons, Badges and Nested Items
+
+A leading `svg` in an item becomes a 16px icon. A trailing `badge` or `kbd` moves to the end of the row by itself; anything else goes there with `sidebar-item-end`. To nest items under one that opens and closes, put a `<details>` in the list item with `sidebar-item` on its `<summary>`: the summary gets the same chevron, and its nested `sidebar-sub` lines its guide up under the icons. The summary of a group that holds the current page reads in the stronger text color, so the path to the page stays visible.
 
 <Snippet>
 
 ```html
-<button type="button" class="btn btn-primary btn-sm" onclick="sidebarDrawer.show()">Open Sidebar</button>
+<div class="flex h-96 overflow-hidden rounded-xl border border-line">
+  <aside class="sidebar w-64" aria-label="Main">
+    <nav class="sidebar-nav" aria-label="Main">
+      <div class="sidebar-section">
+        <ul class="sidebar-list">
+          <li><a class="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6a2 2 0 0 1 .7 1.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Overview</a></li>
+          <li><a class="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Inbox<span class="badge badge-sm badge-primary badge-soft">12</span></a></li>
+          <li>
+            <details open>
+              <summary class="sidebar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Projects</summary>
+              <ul class="sidebar-sub">
+                <li><a class="sidebar-item" href="#">Alpha</a></li>
+                <li><a class="sidebar-item" href="#" aria-current="page">Beta</a></li>
+              </ul>
+            </details>
+          </li>
+          <li><a class="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search<kbd class="kbd kbd-sm">/</kbd></a></li>
+        </ul>
+      </div>
+    </nav>
+  </aside>
+</div>
+```
 
-<dialog class="drawer drawer-start" id="sidebarDrawer">
-  <div class="drawer-content">
-    <aside class="sidebar h-full w-64">
-      <ul class="menu p-4">
-        <li class="menu-title"><span>Dashboard</span></li>
-        <li><a class="menu-item">Home</a></li>
-        <li><a class="menu-item">Profile</a></li>
-        <li><a class="menu-item">Settings</a></li>
-        <li><a class="menu-item">Logout</a></li>
-      </ul>
-    </aside>
-  </div>
-  <button type="button" class="drawer-backdrop" onclick="sidebarDrawer.close()">Close Sidebar via Backdrop</button>
-</dialog>
+```jsx
+<div className="flex h-96 overflow-hidden rounded-xl border border-line">
+  <aside className="sidebar w-64" aria-label="Main">
+    <nav className="sidebar-nav" aria-label="Main">
+      <div className="sidebar-section">
+        <ul className="sidebar-list">
+          <li><a className="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6a2 2 0 0 1 .7 1.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Overview</a></li>
+          <li><a className="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Inbox<span className="badge badge-sm badge-primary badge-soft">12</span></a></li>
+          <li>
+            <details open>
+              <summary className="sidebar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Projects</summary>
+              <ul className="sidebar-sub">
+                <li><a className="sidebar-item" href="#">Alpha</a></li>
+                <li><a className="sidebar-item" href="#" aria-current="page">Beta</a></li>
+              </ul>
+            </details>
+          </li>
+          <li><a className="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>Search<kbd className="kbd kbd-sm">/</kbd></a></li>
+        </ul>
+      </div>
+    </nav>
+  </aside>
+</div>
 ```
 
 </Snippet>
+
+## Header and Footer
+
+`sidebar-header` and `sidebar-footer` stay in place while `sidebar-nav` scrolls between them. A search field or a block button in the header fills its width without extra classes. Without `sidebar-nav`, the whole sidebar scrolls instead.
+
+<Snippet>
+
+```html
+<div class="flex h-96 overflow-hidden rounded-xl border border-line">
+  <aside class="sidebar w-64" aria-label="Documentation">
+    <div class="sidebar-header">
+      <h2 class="heading-lg">Intro to the API</h2>
+      <input type="search" class="input input-pill" placeholder="Search…" aria-label="Search the docs">
+    </div>
+    <nav class="sidebar-nav" aria-label="Documentation">
+      <div class="sidebar-section">
+        <ul class="sidebar-list">
+          <li><a class="sidebar-item" href="#" aria-current="page">Overview</a></li>
+          <li><a class="sidebar-item" href="#">Authentication</a></li>
+          <li><a class="sidebar-item" href="#">Rate limits</a></li>
+          <li><a class="sidebar-item" href="#">Errors</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="sidebar-footer"><p class="para-sm">Version 3.0</p></div>
+  </aside>
+</div>
+```
+
+```jsx
+<div className="flex h-96 overflow-hidden rounded-xl border border-line">
+  <aside className="sidebar w-64" aria-label="Documentation">
+    <div className="sidebar-header">
+      <h2 className="heading-lg">Intro to the API</h2>
+      <input type="search" className="input input-pill" placeholder="Search…" aria-label="Search the docs" />
+    </div>
+    <nav className="sidebar-nav" aria-label="Documentation">
+      <div className="sidebar-section">
+        <ul className="sidebar-list">
+          <li><a className="sidebar-item" href="#" aria-current="page">Overview</a></li>
+          <li><a className="sidebar-item" href="#">Authentication</a></li>
+          <li><a className="sidebar-item" href="#">Rate limits</a></li>
+          <li><a className="sidebar-item" href="#">Errors</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div className="sidebar-footer"><p className="para-sm">Version 3.0</p></div>
+  </aside>
+</div>
+```
+
+</Snippet>
+
+## Current Page and Disabled Items
+
+`aria-current` with any value but `"false"` marks the current item; `"page"` is the right value for a link to the page being shown. Where the markup cannot carry the attribute, `sidebar-item-active` looks the same, but screen readers are not told. An item with `aria-disabled="true"` is dimmed and cannot be clicked.
+
+<Snippet>
+
+```html
+<ul class="sidebar-list w-64">
+  <li><a class="sidebar-item" href="#" aria-current="page">With aria-current</a></li>
+  <li><a class="sidebar-item sidebar-item-active" href="#">With sidebar-item-active</a></li>
+  <li><a class="sidebar-item" href="#">Resting</a></li>
+  <li><a class="sidebar-item" aria-disabled="true">Disabled</a></li>
+</ul>
+```
+
+```jsx
+<ul className="sidebar-list w-64">
+  <li><a className="sidebar-item" href="#" aria-current="page">With aria-current</a></li>
+  <li><a className="sidebar-item sidebar-item-active" href="#">With sidebar-item-active</a></li>
+  <li><a className="sidebar-item" href="#">Resting</a></li>
+  <li><a className="sidebar-item" aria-disabled="true">Disabled</a></li>
+</ul>
+```
+
+</Snippet>
+
+## In a Page Layout
+
+Add `app-shell-sidebar` and put the sidebar in an `app-shell`: from 64rem it is a column beside the content that sticks under the header and scrolls on its own, and with the `popover` attribute it is a drawer on smaller screens. See the app shell component for the whole page.
+
+<Snippet view="code">
+
+```html
+<aside id="docs-nav" class="app-shell-sidebar sidebar" popover aria-label="Documentation">
+  <div class="sidebar-header">…</div>
+  <nav class="sidebar-nav" aria-label="Documentation">…</nav>
+</aside>
+```
+
+```jsx
+<aside id="docs-nav" className="app-shell-sidebar sidebar" popover="auto" aria-label="Documentation">
+  <div className="sidebar-header">…</div>
+  <nav className="sidebar-nav" aria-label="Documentation">…</nav>
+</aside>
+```
+
+</Snippet>
+
+## Migrating from 2.x
+
+In 3.0 the sidebar no longer positions itself. In 2.x, `sidebar` was sticky, limited its height to the window minus a fixed 2.x header and scrolled inside, put a border on both sides and a 1.25rem gap between its children. In 3.0 it is a plain column with one line on its inline-end side, and its parts space themselves. A 2.x sidebar still renders as a panel with its menu, but its left border and the gap are gone, and a sidebar taller than the window makes the page longer instead of scrolling inside.
+
+1. **A sidebar in your own flex or grid layout:** add back what you relied on, for example `border-s border-line` for the start border, `gap-5` for the gap, and `sticky top-0 h-dvh` (or your header's height as the offset) for a sidebar that stays in place and scrolls inside.
+2. **A page layout with a sidebar:** replace the hand-made grid and its offsets with `app-shell`, `app-shell-header`, `app-shell-sidebar` beside `sidebar`, `app-shell-main` and `app-shell-aside`, and set the widths with the `--app-shell-*` variables.
+3. **A mobile drawer:** replace the `<dialog class="drawer drawer-start">` around the sidebar and its `onclick` handlers with the `popover` attribute and an `id` on the sidebar and a button with `popovertarget`. No script is left.
+4. **For the rail and the 36px rows:** move `menu`, `menu-item` and `menu-title` inside the sidebar to `sidebar-list`, `sidebar-item` and `sidebar-title`, and nested lists to `sidebar-sub`. Keep `aria-current="page"` and drop `menu-active`. This step is optional: a menu inside a sidebar keeps working.

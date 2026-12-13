@@ -137,7 +137,9 @@ Without Cherry, AI assistants (Claude Code, Cursor, GitHub Copilot) hallucinate 
 
 ### Layout & Navigation
 - [Navbar](https://frutjam.com/components/navbar)
+- [App Shell](https://frutjam.com/components/app-shell)
 - [Sidebar](https://frutjam.com/components/sidebar)
+- [Table of Contents](https://frutjam.com/components/toc)
 - [Drawer](https://frutjam.com/components/drawer)
 - [Menu](https://frutjam.com/components/menu)
 - [Breadcrumb](https://frutjam.com/components/breadcrumb)
@@ -152,6 +154,8 @@ Without Cherry, AI assistants (Claude Code, Cursor, GitHub Copilot) hallucinate 
 - [Modal](https://frutjam.com/components/modal)
 - [Toast](https://frutjam.com/components/toast)
 - [Alert](https://frutjam.com/components/alert)
+- [Banner](https://frutjam.com/components/banner)
+- [Empty State](https://frutjam.com/components/empty-state)
 - [Tooltip](https://frutjam.com/components/tooltip)
 - [Popover](https://frutjam.com/components/popover)
 - [Loading](https://frutjam.com/components/loading)

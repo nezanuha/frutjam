@@ -1,0 +1,278 @@
+/*
+ * App shell: the page frame for docs sites and dashboards. A grid with a
+ * banner, a sticky header, a sidebar, the main column, an aside (a table of
+ * contents or a detail panel) and a footer. The document scrolls, not the
+ * shell, so find-in-page, anchors and scroll restoration keep working; the
+ * sidebar and aside are sticky and scroll on their own.
+ *
+ *   below 64rem   one column. A sidebar with `popover` is an off-canvas
+ *                 drawer opened by an app-shell-toggle button; one without
+ *                 stacks above main. The aside is hidden.
+ *   from 64rem    sidebar | main
+ *   from 80rem    sidebar | main | aside
+ *
+ * A slot that is not there takes no width: its column is 0. Widths and the
+ * header height are the --app-shell-* tokens (src/base/tokens.css).
+ * scripts/shell.test.mjs lays it out at five widths, in every theme, both
+ * directions and three browser engines.
+ */
+@utility app-shell {
+  /* Columns of the slots that are present; :has() below fills them in. */
+  --_app-shell-sidebar-col: 0px;
+  --_app-shell-aside-col: 0px;
+  /* The gutter, down to 1rem on a phone. */
+  --_app-shell-gutter: clamp(1rem, 3vw, var(--app-shell-gutter));
+  /* Where the off-canvas drawer starts: off the inline-start edge. */
+  --_app-shell-drawer-from: -100%;
+
+  display: grid;
+  min-block-size: 100dvh;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto var(--app-shell-header) auto 1fr auto;
+  grid-template-areas: "banner" "header" "sidebar" "main" "footer";
+
+  @variant rtl {
+    --_app-shell-drawer-from: 100%;
+  }
+
+  &:has(> .app-shell-sidebar) {
+    --_app-shell-sidebar-col: var(--app-shell-sidebar);
+  }
+
+  @variant lg {
+    grid-template-columns: var(--_app-shell-sidebar-col) minmax(0, 1fr) var(--_app-shell-aside-col);
+    grid-template-rows: auto var(--app-shell-header) 1fr auto;
+    grid-template-areas:
+      "banner  banner banner"
+      "header  header header"
+      "sidebar main   aside"
+      "sidebar footer footer";
+  }
+
+  @variant xl {
+    &:has(> .app-shell-aside) {
+      --_app-shell-aside-col: var(--app-shell-aside);
+    }
+  }
+
+  /* While the drawer is open the rest of the shell is inert, as behind a
+     modal drawer: Tab stays in the drawer, Esc and the backdrop still close
+     it. Where `interactivity` is unknown the drawer is simply non-modal. */
+  &:has(> .app-shell-sidebar:popover-open) > :not(.app-shell-sidebar) {
+    interactivity: inert;
+  }
+}
+
+/* The sidebar runs the full height and the header sits beside it. On the
+   app-shell element; &.app-shell outranks app-shell's own areas in either
+   build, whatever order the two utilities come out in. */
+@utility app-shell-sidebar-full {
+  @variant lg {
+    &.app-shell {
+      grid-template-areas:
+        "banner  banner banner"
+        "sidebar header header"
+        "sidebar main   aside"
+        "sidebar footer footer";
+    }
+
+    & > .app-shell-sidebar {
+      inset-block-start: 0;
+      block-size: 100dvh;
+    }
+  }
+}
+
+@utility app-shell-banner {
+  grid-area: banner;
+  min-inline-size: 0;
+}
+
+@utility app-shell-header {
+  grid-area: header;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  min-inline-size: 0;
+  padding-inline: var(--_app-shell-gutter, var(--app-shell-gutter));
+  border-block-end: 1px solid var(--color-line);
+  background-color: var(--color-base);
+  color: var(--color-on-base);
+
+  /* Translucent, so content scrolling under it shows as a blur. Solid for
+     anyone who asked for less transparency. */
+  @supports (backdrop-filter: blur(1px)) {
+    background-color: color-mix(in oklab, var(--color-base) 85%, transparent);
+    backdrop-filter: blur(12px);
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-base);
+    backdrop-filter: none;
+  }
+}
+
+/*
+ * The sidebar slot. Pair it with `sidebar` for the panel and its nav tree.
+ *
+ * With `popover` (and an id, opened by a button with popovertarget), it is an
+ * off-canvas drawer below 64rem: in the top layer, over a backdrop, closed by
+ * Esc, a click outside or a close button, with focus returned to the button.
+ * From 64rem the same element sits in the grid as an ordinary element: a
+ * closed popover is display:none only by the browser's own stylesheet, which
+ * this overrides, so there it is not in the top layer and not light-
+ * dismissible, and the toggles that could open it are not displayed.
+ */
+@utility app-shell-sidebar {
+  grid-area: sidebar;
+  min-inline-size: 0;
+
+  /* Below 64rem without a drawer: stacked above main, divided from it. */
+  @variant max-lg {
+    &:not([popover]) {
+      border-inline-end: 0;
+      border-block-end: 1px solid var(--color-line);
+    }
+
+    &[popover] {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inset-inline-end: auto;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      inline-size: min(var(--app-shell-sidebar), calc(100vw - 3rem));
+      max-inline-size: none;
+      block-size: 100dvh;
+      max-block-size: none;
+      background-color: var(--color-base-raised);
+      color: var(--color-on-base);
+      box-shadow: var(--elevation-overlay);
+      translate: var(--_app-shell-drawer-from, -100%) 0;
+      transition:
+        translate 200ms ease-out,
+        display 200ms allow-discrete,
+        overlay 200ms allow-discrete;
+
+      &:not(:popover-open) {
+        display: none;
+      }
+
+      &:popover-open {
+        translate: 0 0;
+
+        @starting-style {
+          translate: var(--_app-shell-drawer-from, -100%) 0;
+        }
+      }
+
+      &::backdrop {
+        background-color: oklch(0 0 0 / 45%);
+      }
+
+      @variant motion-reduce {
+        transition: none;
+      }
+    }
+  }
+
+  @variant lg {
+    position: sticky;
+    inset-block-start: var(--app-shell-header);
+    align-self: start;
+    block-size: calc(100dvh - var(--app-shell-header));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+
+    /* Undo the browser's popover box (display:none while closed, fixed,
+       centered, a medium border, padding): here it is a grid column. */
+    &[popover] {
+      display: flex;
+      flex-direction: column;
+      inset-inline: auto;
+      border: 0;
+      border-inline-end: 1px solid var(--color-line);
+      inset-block-end: auto;
+      margin: 0;
+      padding: 0;
+      inline-size: auto;
+      max-inline-size: none;
+      max-block-size: none;
+      translate: none;
+      box-shadow: none;
+      overflow-y: auto;
+    }
+
+    /* Left open while the window grew past 64rem: it is still a popover in
+       the top layer until dismissed, so draw it docked where the column is. */
+    &:popover-open {
+      position: fixed;
+      inset-inline-start: 0;
+      inline-size: var(--app-shell-sidebar);
+
+      &::backdrop {
+        display: none;
+      }
+    }
+  }
+}
+
+@utility app-shell-main {
+  grid-area: main;
+  min-inline-size: 0;
+  padding-block: 1.5rem 3rem;
+  padding-inline: var(--_app-shell-gutter, var(--app-shell-gutter));
+
+  /* An anchor jump lands below the sticky header, not under it. */
+  & :where([id]) {
+    scroll-margin-block-start: calc(var(--app-shell-header) + 1rem);
+  }
+}
+
+/* Its blocks (a table of contents, a panel under it) are divided by a line. */
+@utility app-shell-aside {
+  grid-area: aside;
+  display: none;
+  min-inline-size: 0;
+
+  @variant xl {
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    inset-block-start: var(--app-shell-header);
+    align-self: start;
+    block-size: calc(100dvh - var(--app-shell-header));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border-inline-start: 1px solid var(--color-line);
+
+    & > * + * {
+      border-block-start: 1px solid var(--color-line);
+    }
+  }
+}
+
+@utility app-shell-footer {
+  grid-area: footer;
+  min-inline-size: 0;
+  padding-block: 1.5rem;
+  padding-inline: var(--_app-shell-gutter, var(--app-shell-gutter));
+  border-block-start: 1px solid var(--color-line);
+}
+
+/* The drawer's open and close buttons: there is no drawer from 64rem.
+   &[class] outranks the display of a btn on the same element. */
+@utility app-shell-toggle {
+  @variant lg {
+    &[class] {
+      display: none;
+    }
+  }
+}

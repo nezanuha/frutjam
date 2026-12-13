@@ -1,4 +1,6 @@
 @utility drawer-top {
+  --drawer--from-x: 0%;
+  --drawer--from-y: -100%;
   place-items: start;
 
   :where(.drawer-content) {
@@ -6,11 +8,12 @@
     width: 100%;
     max-height: 80vh;
     margin-block-end: calc(var(--spacing, 0.25rem)*24);
-    translate: 0 -100%;
   }
 }
 
 @utility drawer-bottom {
+  --drawer--from-x: 0%;
+  --drawer--from-y: 100%;
   place-items: end;
 
   :where(.drawer-content) {
@@ -18,31 +21,34 @@
     width: 100%;
     max-height: 80vh;
     margin-block-start: calc(var(--spacing, 0.25rem)*24);
-    translate: 0 100%;
 
     border-start-end-radius: var(--radius-drawer);
     border-start-start-radius: var(--radius-drawer);
   }
 }
 
+/* Start and end are inline sides: place-items mirrors in RTL, and so does the
+   slide, through --drawer--dir on drawer-content. */
 @utility drawer-start {
+  --drawer--from-x: -100%;
+  --drawer--from-y: 0%;
   place-items: start;
 
   :where(.drawer-content) {
     height: 100vh;
     width: auto;
     max-height: none;
-    translate: -100% 0;
   }
 }
 
 @utility drawer-end {
+  --drawer--from-x: 100%;
+  --drawer--from-y: 0%;
   place-items: end;
 
   :where(.drawer-content) {
     height: 100vh;
     max-height: none;
     width: auto;
-    translate: 100% 0;
   }
 }

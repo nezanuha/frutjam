@@ -1,0 +1,193 @@
+---
+name: "Table of Contents"
+heading: "Table of Contents Component"
+description: "CSS-only Tailwind CSS table of contents for the headings of a page: nested sections, a guide rail and the current section marked. Works with Django, HTMX, Laravel, React, and any stack."
+metaTitle: "Table of Contents - CSS-Only Tailwind CSS Component | Frutjam"
+metaDescription: "Tailwind CSS table of contents for the On this page column, with a guide rail, nested headings and an optional CSS-only scroll-spy. RTL-ready."
+order: 0
+status: "new"
+related:
+  - "components/app-shell"
+  - "components/sidebar"
+  - "components/breadcrumb"
+image: "https://cdn.frutjam.com/media/components/toc.webp"
+imageAlt: "Table of contents by Frutjam"
+createdAt: "2026-12-13T00:00:00+00:00"
+updatedAt: "2026-12-13T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+CSS-only Tailwind CSS table of contents for the headings of a page: nested sections, a guide rail and the current section marked. Works with Django, HTMX, Laravel, React, and any stack.
+
+A table of contents lists the headings of the page being read, so the reader can see how long it is and jump to a section. It is a `<nav>` with a title and a list of links to the headings' ids; subsections go in nested lists and are indented. The section the page opens on is marked with `aria-current`, and with `toc-rail` a thin guide runs down the side of the list with a brand-colored segment beside the current link. In browsers that support it, `toc-spy` moves that mark as the page scrolls, with no script.
+
+CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Built with accessibility in mind — full WCAG 2.2 AA conformance coming in v3.
+
+<DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
+
+| Class | Type | Description |
+| --- | --- | --- |
+| toc | <span class="badge badge-xs">Base</span> | The block, on a nav element: a column with the title above the list |
+| toc-title | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The "On this page" heading |
+| toc-list | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A list of links; a nested list indents its links |
+| toc-link | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A link to a heading; with aria-current it is the current section |
+| toc-link-active | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Marks the current section when the markup cannot carry aria-current |
+| toc-rail | <span class="badge badge-xs badge-success badge-soft">Style</span> | A guide line down the inline-start side, with a primary segment beside the current link |
+| toc-spy | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Moves the current mark to the section in view as the page scrolls, where the browser supports it |
+
+</DocTable>
+
+## Basic Usage
+
+Put `toc` on a `<nav>` labelled by its `toc-title`, and give each `toc-link` the id of a heading on the page. Mark the section the page opens on with `aria-current="location"`: it reads in the primary color, and screen readers announce it as the current location.
+
+<Snippet>
+
+```html
+<nav class="toc w-64" aria-labelledby="toc-basic-title">
+  <h2 class="toc-title" id="toc-basic-title">On this page</h2>
+  <ul class="toc-list">
+    <li><a class="toc-link" href="#toc-basic-access" aria-current="location">Access your account</a></li>
+    <li><a class="toc-link" href="#toc-basic-manage">Manage your account</a></li>
+    <li><a class="toc-link" href="#toc-basic-billing">Billing</a></li>
+    <li><a class="toc-link" href="#toc-basic-help">Troubleshooting</a></li>
+  </ul>
+</nav>
+```
+
+```jsx
+<nav className="toc w-64" aria-labelledby="toc-basic-title">
+  <h2 className="toc-title" id="toc-basic-title">On this page</h2>
+  <ul className="toc-list">
+    <li><a className="toc-link" href="#toc-basic-access" aria-current="location">Access your account</a></li>
+    <li><a className="toc-link" href="#toc-basic-manage">Manage your account</a></li>
+    <li><a className="toc-link" href="#toc-basic-billing">Billing</a></li>
+    <li><a className="toc-link" href="#toc-basic-help">Troubleshooting</a></li>
+  </ul>
+</nav>
+```
+
+</Snippet>
+
+## Rail and Nested Headings
+
+`toc-rail` draws a 1px guide down the inline-start side of every link and widens it to a 2px primary segment beside the current one. Put the links to subsections in a nested `toc-list` inside the parent's list item: they are indented by one step, and a third level by two. Set `--toc-indent` on the toc to change the step from its default of 0.75rem.
+
+<Snippet>
+
+```html
+<nav class="toc toc-rail w-64" aria-labelledby="toc-rail-title">
+  <h2 class="toc-title" id="toc-rail-title">On this page</h2>
+  <ul class="toc-list">
+    <li><a class="toc-link" href="#toc-rail-access">Access your account</a></li>
+    <li>
+      <a class="toc-link" href="#toc-rail-manage" aria-current="location">Manage your account</a>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#toc-rail-profile">Profile</a></li>
+        <li><a class="toc-link" href="#toc-rail-security">Security</a></li>
+      </ul>
+    </li>
+    <li><a class="toc-link" href="#toc-rail-billing">Billing</a></li>
+    <li><a class="toc-link" href="#toc-rail-help">Troubleshooting</a></li>
+  </ul>
+</nav>
+```
+
+```jsx
+<nav className="toc toc-rail w-64" aria-labelledby="toc-rail-title">
+  <h2 className="toc-title" id="toc-rail-title">On this page</h2>
+  <ul className="toc-list">
+    <li><a className="toc-link" href="#toc-rail-access">Access your account</a></li>
+    <li>
+      <a className="toc-link" href="#toc-rail-manage" aria-current="location">Manage your account</a>
+      <ul className="toc-list">
+        <li><a className="toc-link" href="#toc-rail-profile">Profile</a></li>
+        <li><a className="toc-link" href="#toc-rail-security">Security</a></li>
+      </ul>
+    </li>
+    <li><a className="toc-link" href="#toc-rail-billing">Billing</a></li>
+    <li><a className="toc-link" href="#toc-rail-help">Troubleshooting</a></li>
+  </ul>
+</nav>
+```
+
+</Snippet>
+
+## Scroll-Spy Without JavaScript
+
+Add `toc-spy` and the mark follows the reader: as the page scrolls, the link of the section in view lights up, and the link marked by the server stops being lit so the two never disagree. It uses CSS scroll-target groups, which Chrome and Edge support. Firefox and Safari keep showing the link with `aria-current`, so always set it: it is the fallback, and it is what screen readers announce, because the scroll-spy only changes how the links look. Every link must point to an id that exists on the page, and the toc must scroll with the page or sit in a sticky column, like the aside of the app shell.
+
+<Snippet view="code">
+
+```html
+<nav class="toc toc-rail toc-spy" aria-labelledby="toc-title">
+  <h2 class="toc-title" id="toc-title">On this page</h2>
+  <ul class="toc-list">
+    <li><a class="toc-link" href="#access" aria-current="location">Access your account</a></li>
+    <li><a class="toc-link" href="#manage">Manage your account</a></li>
+    <li><a class="toc-link" href="#billing">Billing</a></li>
+  </ul>
+</nav>
+```
+
+```jsx
+<nav className="toc toc-rail toc-spy" aria-labelledby="toc-title">
+  <h2 className="toc-title" id="toc-title">On this page</h2>
+  <ul className="toc-list">
+    <li><a className="toc-link" href="#access" aria-current="location">Access your account</a></li>
+    <li><a className="toc-link" href="#manage">Manage your account</a></li>
+    <li><a className="toc-link" href="#billing">Billing</a></li>
+  </ul>
+</nav>
+```
+
+</Snippet>
+
+## In the App Shell
+
+In an `app-shell`, put the toc in `app-shell-aside`: from 80rem it is a sticky column at the inline end that scrolls on its own, and the headings in `app-shell-main` stop below the sticky header when a link is followed. Below 80rem the aside is hidden. To keep the contents on smaller screens, repeat the toc at the top of the main column in an accordion that is hidden from 80rem with `xl:hidden`; only one of the two is shown at a time, so both can have the same label.
+
+<Snippet view="code">
+
+```html
+<main class="app-shell-main">
+  <div class="accordion xl:hidden">
+    <details>
+      <summary>On this page</summary>
+      <div class="accordion-content">
+        <nav class="toc toc-rail" aria-label="On this page">…</nav>
+      </div>
+    </details>
+  </div>
+  …
+</main>
+<aside class="app-shell-aside">
+  <nav class="toc toc-rail toc-spy" aria-label="On this page">…</nav>
+</aside>
+```
+
+```jsx
+<main className="app-shell-main">
+  <div className="accordion xl:hidden">
+    <details>
+      <summary>On this page</summary>
+      <div className="accordion-content">
+        <nav className="toc toc-rail" aria-label="On this page">…</nav>
+      </div>
+    </details>
+  </div>
+  …
+</main>
+<aside className="app-shell-aside">
+  <nav className="toc toc-rail toc-spy" aria-label="On this page">…</nav>
+</aside>
+```
+
+</Snippet>
+
+## Right-to-Left
+
+The rail, the indentation and the focus ring use logical properties: on a page with `dir="rtl"` the guide runs down the right side and nested links are indented from the right, with no extra classes.

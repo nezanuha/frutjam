@@ -451,7 +451,7 @@ for (const [name, filePath] of Object.entries(REGISTRY.utilities)) {
 console.log("\n[functions]")
 writeDist(join(distDir, "functions/addPrefix.js"), [
   `function prefixClassesInSelector(sel, prefix) {`,
-  `  return sel.replace(/\\.([\\.\\w-]+)/g, (_, name) => "." + prefix + name)`,
+  `  return sel.replace(/\\.((?:\\\\.|[\\w-])+)/g, (_, name) => "." + prefix + name)`,
   `}`,
   ``,
   `export function addPrefix(obj, prefix) {`,
@@ -583,9 +583,11 @@ const SHADOW_CONFIG = ${toJSON(SHADOW_CONFIG)}
 // Text color name → contrast-safe text variable (mirrors --text-color-* in frutjam/theme)
 const TEXT_COLOR_CONFIG = ${toJSON(TEXT_COLOR_CONFIG)}
 
-// Prefix all class selectors in a selector string: ".tab" → ".fj-tab", "& > .tab" → "& > .fj-tab"
+// Prefix all class selectors in a selector string: ".tab" → ".fj-tab", "& > .tab" → "& > .fj-tab".
+// A class name runs to the next character that is not a word character or a
+// hyphen, so ".a.b" is two classes; an escape such as "\\." stays inside it.
 function prefixClassesInSelector(sel, prefix) {
-  return sel.replace(/\\.([\\.\\w-]+)/g, (_, name) => "." + prefix + name)
+  return sel.replace(/\\.((?:\\\\.|[\\w-])+)/g, (_, name) => "." + prefix + name)
 }
 
 // Prefix class selectors in all keys (top-level and nested), and recurse into values

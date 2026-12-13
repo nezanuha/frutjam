@@ -1,0 +1,200 @@
+---
+name: "Empty State"
+heading: "Empty State Component"
+description: "CSS-only Tailwind CSS empty state for lists, tables and panels with nothing in them yet: an icon, a title, a short description and the actions that fill it. Works with Django, HTMX, Laravel, React, and any stack."
+metaTitle: "Empty State - CSS-Only Tailwind CSS Component | Frutjam"
+metaDescription: "Tailwind CSS empty state with an icon, title, description and actions, plus a dashed variant for empty panels and drop zones. CSS-only, works in any stack."
+order: 0
+status: "new"
+related:
+  - "components/card"
+  - "components/table"
+  - "components/app-shell"
+image: "https://cdn.frutjam.com/media/components/empty-state.webp"
+imageAlt: "Empty state by Frutjam"
+createdAt: "2026-12-13T00:00:00+00:00"
+updatedAt: "2026-12-13T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+CSS-only Tailwind CSS empty state for lists, tables and panels with nothing in them yet: an icon, a title, a short description and the actions that fill it. Works with Django, HTMX, Laravel, React, and any stack.
+
+An empty state is what a page or a panel shows when there is nothing to list: no projects yet, no search results, an empty inbox. Rather than a blank area, it says what would be here, why it is empty and what to do next, with the action that fills it one click away. It is a centered column of an optional icon, a title, a description and actions; `empty-state-dashed` draws a dashed outline around it for an empty panel or a drop zone.
+
+CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Built with accessibility in mind — full WCAG 2.2 AA conformance coming in v3.
+
+<DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
+
+| Class | Type | Description |
+| --- | --- | --- |
+| empty-state | <span class="badge badge-xs">Base</span> | A centered column with generous padding |
+| empty-state-icon | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A 48px circle on the soft surface holding a 24px icon |
+| empty-state-title | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The heading, in the heading weight |
+| empty-state-description | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A short explanation in muted text, at most 40 characters wide |
+| empty-state-actions | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A centered row of buttons that wraps on narrow screens |
+| empty-state-dashed | <span class="badge badge-xs badge-success badge-soft">Style</span> | A dashed outline with rounded corners |
+
+</DocTable>
+
+## Basic Usage
+
+Use a real heading for the title, at the level that fits the page outline, and mark the icon `aria-hidden="true"`: the title already says what it shows.
+
+<Snippet>
+
+```html
+<div class="empty-state">
+  <div class="empty-state-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+  </div>
+  <h2 class="empty-state-title">No projects yet</h2>
+  <p class="empty-state-description">Projects group your pages, members and settings. Create one to get started.</p>
+  <div class="empty-state-actions">
+    <a href="#" class="btn btn-primary btn-sm">New project</a>
+  </div>
+</div>
+```
+
+```jsx
+<div className="empty-state">
+  <div className="empty-state-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+  </div>
+  <h2 className="empty-state-title">No projects yet</h2>
+  <p className="empty-state-description">Projects group your pages, members and settings. Create one to get started.</p>
+  <div className="empty-state-actions">
+    <a href="#" className="btn btn-primary btn-sm">New project</a>
+  </div>
+</div>
+```
+
+</Snippet>
+
+## Dashed Outline
+
+`empty-state-dashed` outlines the empty area, so it reads as a space waiting to be filled. Two actions sit side by side and wrap when there is no room.
+
+<Snippet>
+
+```html
+<div class="empty-state empty-state-dashed">
+  <div class="empty-state-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>
+  </div>
+  <h2 class="empty-state-title">No API keys yet</h2>
+  <p class="empty-state-description">Create a key to call the API from your own code. You can revoke it at any time.</p>
+  <div class="empty-state-actions">
+    <a href="#" class="btn btn-primary btn-sm">Create key</a>
+    <a href="#" class="btn btn-ghost btn-sm">Read the guide</a>
+  </div>
+</div>
+```
+
+```jsx
+<div className="empty-state empty-state-dashed">
+  <div className="empty-state-icon">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>
+  </div>
+  <h2 className="empty-state-title">No API keys yet</h2>
+  <p className="empty-state-description">Create a key to call the API from your own code. You can revoke it at any time.</p>
+  <div className="empty-state-actions">
+    <a href="#" className="btn btn-primary btn-sm">Create key</a>
+    <a href="#" className="btn btn-ghost btn-sm">Read the guide</a>
+  </div>
+</div>
+```
+
+</Snippet>
+
+## No Results
+
+For a search or a filter that matched nothing, say what was searched and offer a way back. A description alone, without an icon or a title, also works in a small panel.
+
+<Snippet>
+
+```html
+<div class="grid gap-4 sm:grid-cols-2">
+  <div class="empty-state">
+    <div class="empty-state-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </div>
+    <h2 class="empty-state-title">No results for “invoice 2024”</h2>
+    <p class="empty-state-description">Check the spelling or try fewer words.</p>
+    <div class="empty-state-actions">
+      <a href="#" class="btn btn-outline btn-sm">Clear search</a>
+    </div>
+  </div>
+  <div class="empty-state empty-state-dashed">
+    <p class="empty-state-description">No saved snippets yet.</p>
+  </div>
+</div>
+```
+
+```jsx
+<div className="grid gap-4 sm:grid-cols-2">
+  <div className="empty-state">
+    <div className="empty-state-icon">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+    </div>
+    <h2 className="empty-state-title">No results for “invoice 2024”</h2>
+    <p className="empty-state-description">Check the spelling or try fewer words.</p>
+    <div className="empty-state-actions">
+      <a href="#" className="btn btn-outline btn-sm">Clear search</a>
+    </div>
+  </div>
+  <div className="empty-state empty-state-dashed">
+    <p className="empty-state-description">No saved snippets yet.</p>
+  </div>
+</div>
+```
+
+</Snippet>
+
+## In a Table
+
+When a table has no rows, put the empty state in a single cell that spans every column, so the table keeps its headers.
+
+<Snippet>
+
+```html
+<table class="table">
+  <thead>
+    <tr><th>Name</th><th>Role</th><th>Last active</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colspan="3">
+        <div class="empty-state">
+          <h2 class="empty-state-title">No members yet</h2>
+          <p class="empty-state-description">Invite your team to work on this project with you.</p>
+          <div class="empty-state-actions"><a href="#" class="btn btn-primary btn-sm">Invite members</a></div>
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+```
+
+```jsx
+<table className="table">
+  <thead>
+    <tr><th>Name</th><th>Role</th><th>Last active</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td colSpan={3}>
+        <div className="empty-state">
+          <h2 className="empty-state-title">No members yet</h2>
+          <p className="empty-state-description">Invite your team to work on this project with you.</p>
+          <div className="empty-state-actions"><a href="#" className="btn btn-primary btn-sm">Invite members</a></div>
+        </div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+```
+
+</Snippet>

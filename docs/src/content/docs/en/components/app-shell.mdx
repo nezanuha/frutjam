@@ -1,0 +1,290 @@
+---
+name: "App Shell"
+heading: "App Shell Component"
+description: "Tailwind CSS page layout for docs sites and dashboards: sticky header, sidebar, main column, table of contents and footer, with a mobile drawer. Works with Django, HTMX, Laravel, React, and any stack."
+metaTitle: "App Shell - CSS-Only Tailwind CSS Layout Component | Frutjam"
+metaDescription: "CSS-only Tailwind CSS app shell: sticky header, sidebar and table of contents, a popover drawer on mobile, RTL-ready. No JavaScript required."
+order: 0
+status: "new"
+related:
+  - "components/sidebar"
+  - "components/toc"
+  - "components/banner"
+image: "https://cdn.frutjam.com/media/components/app-shell.webp"
+imageAlt: "App shell layout by Frutjam"
+createdAt: "2026-12-13T00:00:00+00:00"
+updatedAt: "2026-12-13T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+Tailwind CSS page layout for docs sites and dashboards: sticky header, sidebar, main column, table of contents and footer, with a mobile drawer. Works with Django, HTMX, Laravel, React, and any stack.
+
+The app shell is the frame of a page, laid out on a CSS grid: an optional banner, a sticky header, a sidebar, the main column, an aside for a table of contents or a detail panel, and a footer. The page itself scrolls, not a box inside it, so find in page, anchor links and the browser's scroll restoration keep working, while the sidebar and the aside stay under the header and scroll on their own. Below 64rem the sidebar becomes an off-canvas drawer built on the native `popover` attribute; from 80rem the aside appears beside the main column.
+
+CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Built with accessibility in mind — full WCAG 2.2 AA conformance coming in v3.
+
+<DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
+
+| Class | Type | Description |
+| --- | --- | --- |
+| app-shell | <span class="badge badge-xs">Base</span> | Page grid with slots for a banner, header, sidebar, main column, aside and footer |
+| app-shell-banner | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Full-width slot above the header, for a banner |
+| app-shell-header | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Sticky header row: a three-column grid for header-start, header-center and header-end |
+| app-shell-sidebar | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Sidebar column from 64rem, sticky under the header with its own scroll. With the popover attribute, an off-canvas drawer below 64rem |
+| app-shell-main | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Main column, padded by the gutter. Anchor links land below the header |
+| app-shell-aside | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Column at the inline end from 80rem, sticky with its own scroll, a line between its blocks. Hidden below 80rem |
+| app-shell-footer | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Footer under the main column |
+| app-shell-toggle | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The drawer's open and close buttons, hidden from 64rem |
+| app-shell-sidebar-full | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The sidebar runs the full height of the page and the header sits beside it |
+
+</DocTable>
+
+## Basic Usage
+
+Put the slots directly inside `app-shell`, in reading order: banner, header, sidebar, main, aside, footer. Leave out any slot you don't need; its column takes no width. The sidebar is usually a `sidebar` as well, and the aside usually holds a `toc`. The example is a whole page, so it is shown as code.
+
+<Snippet view="code">
+
+```html
+<div class="app-shell">
+  <header class="app-shell-header">
+    <div class="header-start">
+      <button type="button" class="app-shell-toggle btn btn-ghost btn-sm btn-circle" popovertarget="docs-nav" aria-label="Navigation">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="/" class="heading-md">Acme Docs</a>
+    </div>
+    <div class="header-end">
+      <a href="/login" class="btn btn-primary btn-sm">Sign in</a>
+    </div>
+  </header>
+
+  <aside id="docs-nav" class="app-shell-sidebar sidebar" popover aria-label="Documentation">
+    <div class="sidebar-header">
+      <button type="button" class="app-shell-toggle btn btn-ghost btn-sm btn-circle" popovertarget="docs-nav" popovertargetaction="hide" aria-label="Close navigation" autofocus>
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <nav class="sidebar-nav" aria-label="Documentation">
+      <details class="sidebar-group" name="docs-nav" open>
+        <summary>Introduction</summary>
+        <ul class="sidebar-sub">
+          <li><a class="sidebar-item" href="/docs">Overview</a></li>
+          <li><a class="sidebar-item" href="/docs/install" aria-current="page">Installation</a></li>
+        </ul>
+      </details>
+    </nav>
+  </aside>
+
+  <main class="app-shell-main">
+    <h1 class="heading-1">Installation</h1>
+    <h2 class="heading-2" id="requirements">Requirements</h2>
+    <p class="para">…</p>
+  </main>
+
+  <aside class="app-shell-aside" aria-label="On this page">
+    <nav class="toc toc-rail" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">On this page</h2>
+      <ul class="toc-list">
+        <li><a class="toc-link" href="#requirements" aria-current="location">Requirements</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <footer class="app-shell-footer"><p class="para-sm">© Acme</p></footer>
+</div>
+```
+
+```jsx
+<div className="app-shell">
+  <header className="app-shell-header">
+    <div className="header-start">
+      <button type="button" className="app-shell-toggle btn btn-ghost btn-sm btn-circle" popoverTarget="docs-nav" aria-label="Navigation">
+        <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="/" className="heading-md">Acme Docs</a>
+    </div>
+    <div className="header-end">
+      <a href="/login" className="btn btn-primary btn-sm">Sign in</a>
+    </div>
+  </header>
+
+  <aside id="docs-nav" className="app-shell-sidebar sidebar" popover="auto" aria-label="Documentation">
+    <div className="sidebar-header">
+      <button type="button" className="app-shell-toggle btn btn-ghost btn-sm btn-circle" popoverTarget="docs-nav" popoverTargetAction="hide" aria-label="Close navigation" autoFocus>
+        <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <nav className="sidebar-nav" aria-label="Documentation">
+      <details className="sidebar-group" name="docs-nav" open>
+        <summary>Introduction</summary>
+        <ul className="sidebar-sub">
+          <li><a className="sidebar-item" href="/docs">Overview</a></li>
+          <li><a className="sidebar-item" href="/docs/install" aria-current="page">Installation</a></li>
+        </ul>
+      </details>
+    </nav>
+  </aside>
+
+  <main className="app-shell-main">
+    <h1 className="heading-1">Installation</h1>
+    <h2 className="heading-2" id="requirements">Requirements</h2>
+    <p className="para">…</p>
+  </main>
+
+  <aside className="app-shell-aside" aria-label="On this page">
+    <nav className="toc toc-rail" aria-labelledby="toc-title">
+      <h2 className="toc-title" id="toc-title">On this page</h2>
+      <ul className="toc-list">
+        <li><a className="toc-link" href="#requirements" aria-current="location">Requirements</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <footer className="app-shell-footer"><p className="para-sm">© Acme</p></footer>
+</div>
+```
+
+</Snippet>
+
+## Layout and Breakpoints
+
+The shell has one column on a phone and gains columns as the window grows. The breakpoints are fixed at 64rem and 80rem, the `lg` and `xl` breakpoints of Tailwind's default theme.
+
+- **Below 64rem:** one column of header, main and footer. A sidebar with the popover attribute is a drawer; one without it stacks above the main column. The aside is hidden.
+- **From 64rem:** sidebar and main column. The drawer toggles are hidden.
+- **From 80rem:** sidebar, main column and aside.
+
+Only the header is sticky on the page itself. The sidebar and the aside start under it, are as tall as the rest of the window and scroll on their own; scrolling to the end of either does not carry on into the page. An element with an `id` in `app-shell-main` scrolls into view below the header when a link points to it.
+
+## Mobile Drawer
+
+Give the sidebar the `popover` attribute and an `id`, and point a button in the header at it with `popovertarget`. Below 64rem the sidebar is then a drawer: it slides in from the inline-start edge over a backdrop, and Esc, a click outside or a close button closes it. From 64rem the same element is an ordinary grid column: the browser never opens it as a popover there, and the toggles are not displayed.
+
+<Snippet view="code">
+
+```html
+<button type="button" class="app-shell-toggle btn btn-ghost btn-sm btn-circle" popovertarget="app-nav" aria-label="Navigation">…</button>
+
+<aside id="app-nav" class="app-shell-sidebar sidebar" popover aria-label="Main">
+  <div class="sidebar-header">
+    <button type="button" class="app-shell-toggle btn btn-ghost btn-sm btn-circle" popovertarget="app-nav" popovertargetaction="hide" aria-label="Close navigation" autofocus>…</button>
+  </div>
+  <nav class="sidebar-nav" aria-label="Main">…</nav>
+</aside>
+```
+
+```jsx
+<button type="button" className="app-shell-toggle btn btn-ghost btn-sm btn-circle" popoverTarget="app-nav" aria-label="Navigation">…</button>
+
+<aside id="app-nav" className="app-shell-sidebar sidebar" popover="auto" aria-label="Main">
+  <div className="sidebar-header">
+    <button type="button" className="app-shell-toggle btn btn-ghost btn-sm btn-circle" popoverTarget="app-nav" popoverTargetAction="hide" aria-label="Close navigation" autoFocus>…</button>
+  </div>
+  <nav className="sidebar-nav" aria-label="Main">…</nav>
+</aside>
+```
+
+</Snippet>
+
+- The toggle is announced as a button with its expanded state, which the browser keeps up to date.
+- `autofocus` on the close button moves focus into the drawer when it opens. Esc and the close button put focus back on the toggle; a click outside leaves it where the click landed.
+- In Chrome and Edge the rest of the shell is inert while the drawer is open, as behind a modal: Tab stays in the drawer. Firefox and Safari don't support that yet, so there the drawer is not modal and Tab moves on to the page behind the backdrop once it reaches the end of the drawer.
+- Without the `popover` attribute, the sidebar is not hidden on a phone: it sits above the main column with a line under it.
+
+## Dashboard Layout
+
+Add `app-shell-sidebar-full` to run the sidebar the full height of the page, with the header beside it instead of above it. This suits an application where the sidebar carries the logo and the account menu.
+
+<Snippet view="code">
+
+```html
+<div class="app-shell app-shell-sidebar-full">
+  <header class="app-shell-header">…</header>
+  <aside id="app-nav" class="app-shell-sidebar sidebar" popover aria-label="Main">
+    <div class="sidebar-header">…logo…</div>
+    <nav class="sidebar-nav" aria-label="Main">…</nav>
+    <div class="sidebar-footer">…account…</div>
+  </aside>
+  <main class="app-shell-main">…</main>
+</div>
+```
+
+```jsx
+<div className="app-shell app-shell-sidebar-full">
+  <header className="app-shell-header">…</header>
+  <aside id="app-nav" className="app-shell-sidebar sidebar" popover="auto" aria-label="Main">
+    <div className="sidebar-header">…logo…</div>
+    <nav className="sidebar-nav" aria-label="Main">…</nav>
+    <div className="sidebar-footer">…account…</div>
+  </aside>
+  <main className="app-shell-main">…</main>
+</div>
+```
+
+</Snippet>
+
+## Banner and Footer
+
+`app-shell-banner` holds an announcement bar across the whole width, above the header; the header still sticks to the top once the banner scrolls away. See the banner component for the bar itself, including one the reader can dismiss. `app-shell-footer` sits under the main column, beside the sidebar.
+
+<Snippet view="code">
+
+```html
+<div class="app-shell">
+  <div class="app-shell-banner">
+    <div class="banner banner-primary" role="region" aria-label="Announcement">
+      <p class="banner-content">Version 3 is out. <a href="/changelog">Read what changed</a>.</p>
+    </div>
+  </div>
+  <header class="app-shell-header">…</header>
+  <main class="app-shell-main">…</main>
+  <footer class="app-shell-footer">…</footer>
+</div>
+```
+
+```jsx
+<div className="app-shell">
+  <div className="app-shell-banner">
+    <div className="banner banner-primary" role="region" aria-label="Announcement">
+      <p className="banner-content">Version 3 is out. <a href="/changelog">Read what changed</a>.</p>
+    </div>
+  </div>
+  <header className="app-shell-header">…</header>
+  <main className="app-shell-main">…</main>
+  <footer className="app-shell-footer">…</footer>
+</div>
+```
+
+</Snippet>
+
+## Sizes
+
+The header height, the two column widths and the gutter are CSS variables. Set them on `:root` or on the shell; the gutter shrinks toward 1rem on narrow screens by itself.
+
+<Snippet view="code">
+
+```css
+:root {
+  --app-shell-header: 4rem;    /* also the sticky offset of the sidebar and aside */
+  --app-shell-sidebar: 18rem;
+  --app-shell-aside: 16rem;
+  --app-shell-gutter: 1.5rem;  /* inline padding of the header, sidebar and main */
+}
+```
+
+</Snippet>
+
+## Right-to-Left
+
+In a right-to-left page the whole shell mirrors: the sidebar is on the right, the aside on the left, the drawer slides in from the right, and the borders, the current-page rail and the table of contents rail swap sides. Nothing needs a separate class.
+
+## Accessibility
+
+- Use the landmark elements: `header`, `nav` inside the sidebar with an `aria-label`, `main`, and `aside` or `footer`. Name the sidebar and the aside, for example "Documentation" and "On this page".
+- Keyboard order follows the markup: banner, header, sidebar, main, aside, footer. Keep the slots in that order in the HTML.
+- The focus ring of every item inside the sidebar and the aside is drawn inside the item, so the scrolling column cannot cut it off.
+- A transparent header blurs what scrolls under it; with the system setting to reduce transparency it is solid. With reduced motion the drawer appears without sliding.

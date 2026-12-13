@@ -357,11 +357,14 @@ describe("elevation", () => {
     ;[css, cssFj] = await Promise.all([buildWith({}, html), buildWith({ prefix: "fj" }, html + " " + html.replace(/(\S+)/g, "fj-$1"))])
   }, 30000)
 
-  /** The rule's own declarations (nested rules left out), joined; "" if absent. */
+  /** The rule's own declarations (nested rules left out), joined; "" if absent. A
+      rule nested in another one (.drawer:is([open]) { .drawer-content {…} }) is
+      not the utility itself, whatever order the build puts them in. */
   const own = (src, selector) => {
     let out = ""
     postcss.parse(src).walkRules(r => {
       if (out || r.selector !== selector) return
+      for (let n = r.parent; n; n = n.parent) if (n.type === "rule") return
       out = r.nodes.filter(n => n.type === "decl").map(d => `${d.prop}: ${d.value};`).join(" ")
     })
     return out
@@ -1041,5 +1044,103 @@ describe("type scale", () => {
       expect(own(out, ".fj-heading-1")).toContain("--heading-size: var(--heading-1-size);")
       expect(selectors(out).some(s => s.startsWith(".fj-heading-1:where(:lang(ar)"))).toBe(true)
     })
+  })
+})
+
+// ── App shell, sidebar, toc, banner, empty state (v3 P0-7) ──────────────────
+
+describe("app shell and navigation", () => {
+  const CLASSES = [
+    "app-shell", "app-shell-sidebar-full", "app-shell-banner", "app-shell-header", "app-shell-sidebar",
+    "app-shell-main", "app-shell-aside", "app-shell-footer", "app-shell-toggle",
+    "sidebar", "sidebar-header", "sidebar-nav", "sidebar-footer", "sidebar-section", "sidebar-title",
+    "sidebar-group", "sidebar-list", "sidebar-sub", "sidebar-item", "sidebar-item-end", "sidebar-item-active",
+    "toc", "toc-title", "toc-list", "toc-link", "toc-link-active", "toc-rail", "toc-spy",
+    "banner", "banner-content", "banner-actions", "banner-dismiss", "banner-inset",
+    ...["primary", "secondary", "accent", "neutral", "info", "success", "warning", "error"].map(c => `banner-${c}`),
+    "empty-state", "empty-state-icon", "empty-state-title", "empty-state-description", "empty-state-actions", "empty-state-dashed",
+    "modal", "modal-content", "modal-slide-start", "modal-slide-end", "drawer", "drawer-content", "drawer-start", "drawer-end", "btn",
+  ]
+  const html = CLASSES.join(" ")
+  let css, cssFj, cssOnly, cssWithout
+  beforeAll(async () => {
+    ;[css, cssFj, cssOnly, cssWithout] = await Promise.all([
+      buildWith({}, html),
+      buildWith({ prefix: "fj" }, html.replace(/(\S+)/g, "fj-$1")),
+      buildWith({ include: "app-shell, sidebar" }, html),
+      buildWith({ exclude: "toc, banner, empty-state" }, html),
+    ])
+  }, 30000)
+
+  const selectors = (src) => {
+    const out = []
+    postcss.parse(src).walkRules(r => {
+      const chain = []
+      for (let n = r; n; n = n.parent) if (n.type === "rule") chain.unshift(n.selector)
+      out.push(chain.join(" » "))
+    })
+    return out
+  }
+  const has = (src, cls) => selectors(src).some(s => new RegExp(`(^|[^\\w-])\\.${cls}(?![\\w-])`).test(s))
+
+  it("puts the shell tokens on :root, :host in @layer theme: 4rem header, 18rem sidebar, 16rem aside, 1.5rem gutter", () => {
+    const want = { "--app-shell-header": "4rem", "--app-shell-sidebar": "18rem", "--app-shell-aside": "16rem", "--app-shell-gutter": "1.5rem" }
+    for (const [prop, value] of Object.entries(want)) {
+      const d = declsWithSelectors(css, prop).find(x => x.chain[0]?.replace(/\s+/g, "") === ":root,:host")
+      expect(d?.value, prop).toBe(value)
+    }
+  })
+
+  it("generates every class", () => {
+    for (const c of CLASSES) expect(has(css, c), c).toBe(true)
+  })
+
+  it("prefixes every class, the ones inside :has() and descendant selectors included", () => {
+    for (const c of CLASSES) expect(has(cssFj, `fj-${c}`), `fj-${c}`).toBe(true)
+    const all = selectors(cssFj).join("\n")
+    expect(all).toContain(":has(> .fj-app-shell-sidebar")
+    expect(all).toContain(".fj-banner-dismiss :checked")
+    expect(all).toMatch(/:where\(\.fj-sidebar-item\):where\(\[aria-current\]:not\(\[aria-current=("?)false\1\]\), \.fj-sidebar-item-active\)::before/)
+    expect(all).toContain(".fj-toc-link:target-current")
+    expect(has(cssFj, "app-shell")).toBe(false)
+    expect(has(cssFj, "sidebar-item")).toBe(false)
+  })
+
+  it("include and exclude take the new folder names", () => {
+    expect(has(cssOnly, "app-shell")).toBe(true)
+    expect(has(cssOnly, "sidebar-item")).toBe(true)
+    for (const c of ["toc", "banner", "empty-state", "btn"]) expect(has(cssOnly, c), c).toBe(false)
+    expect(has(cssWithout, "app-shell")).toBe(true)
+    expect(has(cssWithout, "sidebar")).toBe(true)
+    for (const c of ["toc-link", "banner", "empty-state"]) expect(has(cssWithout, c), c).toBe(false)
+  })
+
+  it("3.0 sidebar no longer places itself: no sticky, no max-height, one border on the inline end in line", () => {
+    const sidebar = declsWithSelectors(css, "position").filter(d => d.chain[0] === ".sidebar")
+    expect(sidebar).toEqual([])
+    expect(declsWithSelectors(css, "max-height").filter(d => d.chain[0] === ".sidebar")).toEqual([])
+    expect(rule(css, ".sidebar")).toContain("border-inline-end: 1px solid var(--color-line)")
+    expect(rule(css, ".sidebar")).not.toContain("border-inline-start")
+  })
+
+  it("the drawer, modal-slide-start/-end and drawer-start/-end flip in RTL", () => {
+    const rtl = (prop) => declsWithSelectors(css, prop).filter(d => d.chain.some(s => s.includes(":dir(rtl)"))).map(d => `${d.chain.at(-1)} ${d.value}`)
+    expect(rtl("--_app-shell-drawer-from")).toContain(".app-shell 100%")
+    expect(rtl("--modal-slide--translate")).toEqual(expect.arrayContaining([".modal-slide-start -100% 0", ".modal-slide-end 100% 0"]))
+    expect(rtl("--drawer--dir")).toContain(".drawer-content -1")
+  })
+
+  it("the Tailwind JS plugin registers the new classes, prefixed with the prefix option", async () => {
+    const plugin = (await import("frutjam")).default
+    const collect = (opts) => {
+      const utils = []
+      plugin({ logs: false, ...opts }).handler({ addBase: () => {}, addUtilities: o => utils.push(o), addComponents: o => utils.push(o), matchUtilities: () => {}, addVariant: () => {}, theme: () => ({}) })
+      return JSON.stringify(utils)
+    }
+    const plain = collect({}), fj = collect({ prefix: "fj" })
+    for (const c of ["app-shell", "sidebar-item", "toc-link", "banner-dismiss", "empty-state"]) {
+      expect(plain, c).toContain(`".${c}"`)
+      expect(fj, `fj-${c}`).toContain(`".fj-${c}"`)
+    }
   })
 })
