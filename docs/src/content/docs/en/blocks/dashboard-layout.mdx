@@ -1,0 +1,297 @@
+---
+name: "Dashboard Layout"
+heading: "Dashboard Layout"
+description: "CSS-only Tailwind CSS dashboard layout: a full-height sidebar with icons, badges and a collapsible group, a sticky header, stat cards, a table and an empty state. Works with Django, HTMX, Laravel, React, and any stack."
+metaTitle: "Dashboard Layout | CSS-Only Tailwind CSS Block | Frutjam"
+metaDescription: "Copy-paste Tailwind CSS admin dashboard layout: full-height sidebar, mobile drawer, stat cards, a data table and an empty state. No JavaScript, RTL-ready."
+order: 0
+status: "new"
+related:
+  - "components/app-shell"
+  - "components/sidebar"
+  - "components/empty-state"
+image: "https://cdn.frutjam.com/media/blocks/dashboard-layout.webp"
+imageAlt: "Dashboard layout block by Frutjam"
+createdAt: "2026-12-13T00:00:00+00:00"
+updatedAt: "2026-12-13T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+CSS-only Tailwind CSS dashboard layout: a full-height sidebar with icons, badges and a collapsible group, a sticky header, stat cards, a table and an empty state. Works with Django, HTMX, Laravel, React, and any stack.
+
+An application page, ready to copy, built with the [app shell](/components/app-shell), [sidebar](/components/sidebar), [stat](/components/stat), [card](/components/card), [table](/components/table) and [empty state](/components/empty-state). The sidebar runs the full height of the window beside the header, with the brand at the top and the signed-in user at the bottom. On a phone it is a drawer behind the menu button.
+
+CSS-only, no JavaScript required: the drawer opens with the popover attribute and the Reports group with details. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Built with accessibility in mind — full WCAG 2.2 AA conformance coming in v3.
+
+<div class="not-prose grid gap-4 sm:grid-cols-[3fr_1fr] items-start mb-8">
+  <img src="https://cdn.frutjam.com/images/blocks/dashboard-layout-desktop.png?width=1440&format=webp" alt="Dashboard layout on a desktop screen: full-height sidebar, header with search, three stat cards, a table of recent orders and an empty state" width="1440" height="900" loading="lazy" class="w-full h-auto rounded-xl border border-base-soft" />
+  <img src="https://cdn.frutjam.com/images/blocks/dashboard-layout-mobile.png?width=780&format=webp" alt="Dashboard layout on a phone with the navigation drawer open" width="780" height="1688" loading="lazy" class="w-full h-auto rounded-xl border border-base-soft max-sm:max-w-60" />
+</div>
+
+## Dashboard Layout
+
+<Snippet view="code">
+
+```html
+<div class="app-shell app-shell-sidebar-full">
+  <header class="app-shell-header">
+    <div class="header-start">
+      <button type="button" class="app-shell-toggle btn btn-ghost btn-sm btn-circle" popovertarget="app-nav" aria-label="Open navigation">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <h1 class="heading-md">Overview</h1>
+    </div>
+    <div class="header-end">
+      <input type="search" class="input input-sm input-pill max-md:hidden" placeholder="Search…" aria-label="Search">
+      <a href="#" class="btn btn-primary btn-sm">New order</a>
+    </div>
+  </header>
+
+  <aside id="app-nav" class="app-shell-sidebar sidebar" popover aria-label="Main">
+    <div class="sidebar-header">
+      <button type="button" class="app-shell-toggle btn btn-ghost btn-sm btn-circle" popovertarget="app-nav" popovertargetaction="hide" aria-label="Close navigation" autofocus>
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <a href="#" class="flex items-center gap-2 font-semibold">
+        <span class="avatar avatar-primary avatar-rounded avatar-sm" aria-hidden="true">A</span>
+        Acme
+      </a>
+    </div>
+    <nav class="sidebar-nav" aria-label="Main">
+      <div class="sidebar-section">
+        <ul class="sidebar-list">
+          <li><a class="sidebar-item" href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6a2 2 0 0 1 .7 1.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Overview</a></li>
+          <li><a class="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Orders<span class="badge badge-sm badge-primary badge-soft">12</span></a></li>
+          <li><a class="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customers</a></li>
+          <li>
+            <details>
+              <summary class="sidebar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Reports</summary>
+              <ul class="sidebar-sub">
+                <li><a class="sidebar-item" href="#">Revenue</a></li>
+                <li><a class="sidebar-item" href="#">Refunds</a></li>
+                <li><a class="sidebar-item" href="#">Taxes</a></li>
+              </ul>
+            </details>
+          </li>
+        </ul>
+      </div>
+      <div class="sidebar-section">
+        <h2 class="sidebar-title" id="nav-settings">Settings</h2>
+        <ul class="sidebar-list" aria-labelledby="nav-settings">
+          <li><a class="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.9 2.9M16.9 16.9l2.9 2.9M1 12h4M19 12h4"/></svg>General</a></li>
+          <li><a class="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>API keys</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="#" class="flex items-center gap-3">
+        <span class="avatar avatar-neutral avatar-circle avatar-sm" aria-hidden="true">JD</span>
+        <span class="para-sm">Jordan Diaz</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="app-shell-main">
+    <div class="grid gap-4 sm:grid-cols-3">
+      <div class="card"><div class="stat">
+        <div class="stat-title">Revenue</div>
+        <div class="stat-value">$48,210</div>
+        <div class="stat-desc">+12% from last month</div>
+      </div></div>
+      <div class="card"><div class="stat">
+        <div class="stat-title">Orders</div>
+        <div class="stat-value">1,284</div>
+        <div class="stat-desc">+4% from last month</div>
+      </div></div>
+      <div class="card"><div class="stat">
+        <div class="stat-title">Refund rate</div>
+        <div class="stat-value">0.8%</div>
+        <div class="stat-desc">Down from 1.1%</div>
+      </div></div>
+    </div>
+
+    <div class="card mt-6">
+      <div class="card-content">
+        <h2 class="card-title">Recent orders</h2>
+        <div class="overflow-x-auto">
+          <table class="table table-sm">
+            <thead>
+              <tr><th>Order</th><th>Customer</th><th>Status</th><th class="text-end">Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#1042</td><td>Northwind</td><td><span class="badge badge-sm badge-success badge-soft">Paid</span></td><td class="text-end">$1,200.00</td></tr>
+              <tr><td>#1041</td><td>Globex</td><td><span class="badge badge-sm badge-warning badge-soft">Pending</span></td><td class="text-end">$860.00</td></tr>
+              <tr><td>#1040</td><td>Initech</td><td><span class="badge badge-sm badge-success badge-soft">Paid</span></td><td class="text-end">$2,450.00</td></tr>
+              <tr><td>#1039</td><td>Umbrella</td><td><span class="badge badge-sm badge-error badge-soft">Refunded</span></td><td class="text-end">$310.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="empty-state empty-state-dashed mt-6">
+      <div class="empty-state-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      </div>
+      <h2 class="empty-state-title">No saved reports yet</h2>
+      <p class="empty-state-description">Save a report to see it here and send it to your team every week.</p>
+      <div class="empty-state-actions">
+        <a href="#" class="btn btn-primary btn-sm">Create report</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-shell-footer">
+    <p class="para-sm">© 2026 Acme, Inc.</p>
+  </footer>
+</div>
+```
+
+```jsx
+<div className="app-shell app-shell-sidebar-full">
+  <header className="app-shell-header">
+    <div className="header-start">
+      <button type="button" className="app-shell-toggle btn btn-ghost btn-sm btn-circle" popoverTarget="app-nav" aria-label="Open navigation">
+        <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <h1 className="heading-md">Overview</h1>
+    </div>
+    <div className="header-end">
+      <input type="search" className="input input-sm input-pill max-md:hidden" placeholder="Search…" aria-label="Search" />
+      <a href="#" className="btn btn-primary btn-sm">New order</a>
+    </div>
+  </header>
+
+  <aside id="app-nav" className="app-shell-sidebar sidebar" popover="auto" aria-label="Main">
+    <div className="sidebar-header">
+      <button type="button" className="app-shell-toggle btn btn-ghost btn-sm btn-circle" popoverTarget="app-nav" popoverTargetAction="hide" aria-label="Close navigation" autoFocus>
+        <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <a href="#" className="flex items-center gap-2 font-semibold">
+        <span className="avatar avatar-primary avatar-rounded avatar-sm" aria-hidden="true">A</span>
+        Acme
+      </a>
+    </div>
+    <nav className="sidebar-nav" aria-label="Main">
+      <div className="sidebar-section">
+        <ul className="sidebar-list">
+          <li><a className="sidebar-item" href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M3 10a2 2 0 0 1 .7-1.5l7-6a2 2 0 0 1 2.6 0l7 6a2 2 0 0 1 .7 1.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Overview</a></li>
+          <li><a className="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>Orders<span className="badge badge-sm badge-primary badge-soft">12</span></a></li>
+          <li><a className="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>Customers</a></li>
+          <li>
+            <details>
+              <summary className="sidebar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>Reports</summary>
+              <ul className="sidebar-sub">
+                <li><a className="sidebar-item" href="#">Revenue</a></li>
+                <li><a className="sidebar-item" href="#">Refunds</a></li>
+                <li><a className="sidebar-item" href="#">Taxes</a></li>
+              </ul>
+            </details>
+          </li>
+        </ul>
+      </div>
+      <div className="sidebar-section">
+        <h2 className="sidebar-title" id="nav-settings">Settings</h2>
+        <ul className="sidebar-list" aria-labelledby="nav-settings">
+          <li><a className="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.9 2.9M16.9 16.9l2.9 2.9M1 12h4M19 12h4"/></svg>General</a></li>
+          <li><a className="sidebar-item" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>API keys</a></li>
+        </ul>
+      </div>
+    </nav>
+    <div className="sidebar-footer">
+      <a href="#" className="flex items-center gap-3">
+        <span className="avatar avatar-neutral avatar-circle avatar-sm" aria-hidden="true">JD</span>
+        <span className="para-sm">Jordan Diaz</span>
+      </a>
+    </div>
+  </aside>
+
+  <main className="app-shell-main">
+    <div className="grid gap-4 sm:grid-cols-3">
+      <div className="card"><div className="stat">
+        <div className="stat-title">Revenue</div>
+        <div className="stat-value">$48,210</div>
+        <div className="stat-desc">+12% from last month</div>
+      </div></div>
+      <div className="card"><div className="stat">
+        <div className="stat-title">Orders</div>
+        <div className="stat-value">1,284</div>
+        <div className="stat-desc">+4% from last month</div>
+      </div></div>
+      <div className="card"><div className="stat">
+        <div className="stat-title">Refund rate</div>
+        <div className="stat-value">0.8%</div>
+        <div className="stat-desc">Down from 1.1%</div>
+      </div></div>
+    </div>
+
+    <div className="card mt-6">
+      <div className="card-content">
+        <h2 className="card-title">Recent orders</h2>
+        <div className="overflow-x-auto">
+          <table className="table table-sm">
+            <thead>
+              <tr><th>Order</th><th>Customer</th><th>Status</th><th className="text-end">Total</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#1042</td><td>Northwind</td><td><span className="badge badge-sm badge-success badge-soft">Paid</span></td><td className="text-end">$1,200.00</td></tr>
+              <tr><td>#1041</td><td>Globex</td><td><span className="badge badge-sm badge-warning badge-soft">Pending</span></td><td className="text-end">$860.00</td></tr>
+              <tr><td>#1040</td><td>Initech</td><td><span className="badge badge-sm badge-success badge-soft">Paid</span></td><td className="text-end">$2,450.00</td></tr>
+              <tr><td>#1039</td><td>Umbrella</td><td><span className="badge badge-sm badge-error badge-soft">Refunded</span></td><td className="text-end">$310.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div className="empty-state empty-state-dashed mt-6">
+      <div className="empty-state-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+      </div>
+      <h2 className="empty-state-title">No saved reports yet</h2>
+      <p className="empty-state-description">Save a report to see it here and send it to your team every week.</p>
+      <div className="empty-state-actions">
+        <a href="#" className="btn btn-primary btn-sm">Create report</a>
+      </div>
+    </div>
+  </main>
+
+  <footer className="app-shell-footer">
+    <p className="para-sm">© 2026 Acme, Inc.</p>
+  </footer>
+</div>
+```
+
+</Snippet>
+
+The page is shown as code because it is a whole page: its breakpoints follow the width of the window, so it cannot be previewed inside this one.
+
+## How It Works
+
+- **Full-height sidebar:** `app-shell-sidebar-full` on the `app-shell` puts the sidebar beside the header from 64rem, from the top of the window to the bottom. Without it, the header runs across the full width and the sidebar starts under it, as in the docs layout.
+- **Drawer:** below 64rem the sidebar is a drawer opened by the menu button and closed by the button inside it, by Escape or by a click outside it; focus returns to the menu button. The search field in the header is hidden below 48rem with `max-md:hidden`.
+- **Navigation:** icons are a leading svg in each item, the count is a trailing badge, and Reports opens nested links with a `details` element whose `summary` is a `sidebar-item`. Mark the current page with `aria-current="page"`; if it is inside Reports, render that `details` with `open`.
+- **Content:** the stat cards stack on phones and sit three across from 40rem. The table scrolls sideways inside its card when the screen is too narrow. The empty state shows what the page offers before there is data.
+
+## Sizes
+
+The header height, the sidebar width and the side padding are variables of the app shell. Set them on `:root` or on the `app-shell` element.
+
+<Snippet view="code">
+
+```css
+:root {
+  --app-shell-header: 4rem;
+  --app-shell-sidebar: 16rem;
+  --app-shell-gutter: 2rem;
+}
+```
+
+</Snippet>
+
+## Right-to-Left
+
+Add `dir="rtl"` to the `<html>` element and the whole page mirrors: the sidebar moves to the right and its drawer slides in from the right, and the icons, badges, chevrons and table alignment follow.

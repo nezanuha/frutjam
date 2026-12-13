@@ -1,0 +1,360 @@
+---
+name: "Docs Layout"
+heading: "Docs Layout"
+description: "CSS-only Tailwind CSS documentation page: announcement bar, sticky header, sidebar navigation that turns into a drawer on phones, the article and an On this page column. Works with Django, HTMX, Laravel, React, and any stack."
+metaTitle: "Docs Layout | CSS-Only Tailwind CSS Block | Frutjam"
+metaDescription: "Copy-paste Tailwind CSS docs layout: sticky header, collapsible sidebar, mobile drawer and a table of contents with scroll-spy. No JavaScript, RTL-ready."
+order: 0
+status: "new"
+related:
+  - "components/app-shell"
+  - "components/sidebar"
+  - "components/toc"
+image: "https://cdn.frutjam.com/media/blocks/docs-layout.webp"
+imageAlt: "Docs layout block by Frutjam"
+createdAt: "2026-12-13T00:00:00+00:00"
+updatedAt: "2026-12-13T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+CSS-only Tailwind CSS documentation page: announcement bar, sticky header, sidebar navigation that turns into a drawer on phones, the article and an On this page column. Works with Django, HTMX, Laravel, React, and any stack.
+
+A whole documentation page, ready to copy, built with the [app shell](/components/app-shell), [sidebar](/components/sidebar), [table of contents](/components/toc), [banner](/components/banner) and [breadcrumb](/components/breadcrumb). Replace the links and the article with your own and render the current page's markers on the server. On a phone the navigation is a drawer behind the menu button; from 64rem it is a column beside the article, and from 80rem the On this page column joins on the other side.
+
+CSS-only, no JavaScript required: the drawer opens with the popover attribute, the groups and the contents with details, and the banner closes with a dialog form. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Built with accessibility in mind — full WCAG 2.2 AA conformance coming in v3.
+
+<div class="not-prose grid gap-4 sm:grid-cols-[3fr_1fr] items-start mb-8">
+  <img src="https://cdn.frutjam.com/images/blocks/docs-layout-desktop.png?width=1440&format=webp" alt="Docs layout on a desktop screen: announcement bar, header, sidebar with collapsible groups, an article and an On this page column" width="1440" height="900" loading="lazy" class="w-full h-auto rounded-xl border border-base-soft" />
+  <img src="https://cdn.frutjam.com/images/blocks/docs-layout-mobile.png?width=780&format=webp" alt="Docs layout on a phone with the navigation drawer open" width="780" height="1688" loading="lazy" class="w-full h-auto rounded-xl border border-base-soft max-sm:max-w-60" />
+</div>
+
+## Docs Layout
+
+<Snippet view="code">
+
+```html
+<div class="app-shell">
+  <div class="app-shell-banner">
+    <div class="banner banner-primary" role="region" aria-label="Announcement">
+      <dialog class="banner-state" open><form method="dialog" id="docs-banner"></form></dialog>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <p class="banner-content">API version 2 is out. <a href="#">Read the upgrade guide</a>.</p>
+      <button type="submit" form="docs-banner" class="banner-dismiss" aria-label="Dismiss">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <header class="app-shell-header">
+    <div class="header-start">
+      <button type="button" class="app-shell-toggle btn btn-ghost btn-sm btn-circle" popovertarget="docs-nav" aria-label="Open navigation">
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="#" class="flex items-center gap-2 font-semibold">
+        <span class="avatar avatar-primary avatar-rounded avatar-sm" aria-hidden="true">A</span>
+        Acme Docs
+      </a>
+    </div>
+    <nav class="header-center max-lg:hidden" aria-label="Sections">
+      <a href="#" class="btn btn-ghost btn-sm" aria-current="true">Docs</a>
+      <a href="#" class="btn btn-ghost btn-sm">API reference</a>
+      <a href="#" class="btn btn-ghost btn-sm">Changelog</a>
+    </nav>
+    <div class="header-end">
+      <a href="#" class="btn btn-ghost btn-sm max-sm:hidden">Support</a>
+      <a href="#" class="btn btn-primary btn-sm btn-pill">Get an API key</a>
+    </div>
+  </header>
+
+  <aside id="docs-nav" class="app-shell-sidebar sidebar" popover aria-label="Documentation">
+    <div class="sidebar-header">
+      <button type="button" class="app-shell-toggle btn btn-ghost btn-sm btn-circle" popovertarget="docs-nav" popovertargetaction="hide" aria-label="Close navigation" autofocus>
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <input type="search" class="input input-pill" placeholder="Search the docs…" aria-label="Search the docs">
+    </div>
+    <nav class="sidebar-nav" aria-label="Documentation">
+      <details class="sidebar-group" name="docs-nav" open>
+        <summary>Getting started</summary>
+        <ul class="sidebar-sub">
+          <li><a class="sidebar-item" href="#">Introduction</a></li>
+          <li><a class="sidebar-item" href="#">Quickstart</a></li>
+          <li><a class="sidebar-item" href="#" aria-current="page">Authentication</a></li>
+          <li><a class="sidebar-item" href="#">Rate limits</a></li>
+          <li><a class="sidebar-item" href="#">Errors</a></li>
+        </ul>
+      </details>
+      <details class="sidebar-group" name="docs-nav">
+        <summary>Guides</summary>
+        <ul class="sidebar-sub">
+          <li><a class="sidebar-item" href="#">Send your first request</a></li>
+          <li><a class="sidebar-item" href="#">Webhooks</a></li>
+          <li><a class="sidebar-item" href="#">Pagination</a></li>
+        </ul>
+      </details>
+      <details class="sidebar-group" name="docs-nav">
+        <summary>API reference</summary>
+        <ul class="sidebar-sub">
+          <li><a class="sidebar-item" href="#">Customers</a></li>
+          <li><a class="sidebar-item" href="#">Orders</a></li>
+          <li><a class="sidebar-item" href="#">Invoices</a></li>
+        </ul>
+      </details>
+      <details class="sidebar-group" name="docs-nav">
+        <summary>Resources</summary>
+        <ul class="sidebar-sub">
+          <li><a class="sidebar-item" href="#">SDKs</a></li>
+          <li><a class="sidebar-item" href="#">Status page</a></li>
+        </ul>
+      </details>
+    </nav>
+  </aside>
+
+  <main class="app-shell-main">
+    <article class="max-w-3xl">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <ol class="breadcrumb-list">
+          <li class="breadcrumb-item"><a href="#" class="breadcrumb-link">Docs</a></li>
+          <li class="breadcrumb-item"><a href="#" class="breadcrumb-link">Getting started</a></li>
+          <li class="breadcrumb-item"><span class="breadcrumb-current" aria-current="page">Authentication</span></li>
+        </ol>
+      </nav>
+      <h1 class="heading-1 mt-4 mb-3">Authentication</h1>
+      <p class="para mb-4">Every request to the Acme API carries a key that identifies your account. Keys are secret: keep them on your server and never put them in code that runs in a browser.</p>
+
+      <div class="accordion xl:hidden mb-6">
+        <details>
+          <summary>On this page</summary>
+          <div class="accordion-content">
+            <nav class="toc-rail text-sm" aria-label="On this page">
+              <ul class="toc-list">
+                <li><a class="toc-link" href="#api-keys">API keys</a></li>
+                <li><a class="toc-link" href="#access-tokens">Access tokens</a></li>
+                <li><a class="toc-link" href="#errors">Errors</a></li>
+              </ul>
+            </nav>
+          </div>
+        </details>
+      </div>
+
+      <h2 class="heading-2 mt-10 mb-3" id="api-keys">API keys</h2>
+      <p class="para mb-4">Send your key in the Authorization header of each request. A request without a valid key is answered with status 401.</p>
+      <div class="alert alert-info alert-soft mb-4" role="note">Test keys start with test_ and never move real money. Live keys start with live_.</div>
+
+      <h3 class="heading-3 mt-8 mb-2" id="create-a-key">Create a key</h3>
+      <p class="para mb-4">Open the dashboard, go to Settings, then API keys, and choose Create key. Copy the key right away: it is shown only once.</p>
+
+      <h3 class="heading-3 mt-8 mb-2" id="rotate-a-key">Rotate a key</h3>
+      <p class="para mb-4">Create a new key, deploy it, then revoke the old one. Both keys work until you revoke the old key, so nothing breaks in between.</p>
+
+      <h2 class="heading-2 mt-10 mb-3" id="access-tokens">Access tokens</h2>
+      <p class="para mb-4">Apps that act for other Acme accounts use short-lived access tokens instead of keys. A token expires after one hour; ask for a new one with your refresh token.</p>
+
+      <h2 class="heading-2 mt-10 mb-3" id="errors">Errors</h2>
+      <p class="para mb-4">A missing or revoked key returns 401, and a key without permission for the resource returns 403. The response body says which one it was.</p>
+    </article>
+  </main>
+
+  <aside class="app-shell-aside" aria-label="On this page">
+    <nav class="toc toc-rail toc-spy" aria-labelledby="toc-title">
+      <h2 class="toc-title" id="toc-title">On this page</h2>
+      <ul class="toc-list">
+        <li>
+          <a class="toc-link" href="#api-keys" aria-current="location">API keys</a>
+          <ul class="toc-list">
+            <li><a class="toc-link" href="#create-a-key">Create a key</a></li>
+            <li><a class="toc-link" href="#rotate-a-key">Rotate a key</a></li>
+          </ul>
+        </li>
+        <li><a class="toc-link" href="#access-tokens">Access tokens</a></li>
+        <li><a class="toc-link" href="#errors">Errors</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <footer class="app-shell-footer">
+    <p class="para-sm">© 2026 Acme, Inc.</p>
+  </footer>
+</div>
+```
+
+```jsx
+<div className="app-shell">
+  <div className="app-shell-banner">
+    <div className="banner banner-primary" role="region" aria-label="Announcement">
+      <dialog className="banner-state" open><form method="dialog" id="docs-banner"></form></dialog>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+      <p className="banner-content">API version 2 is out. <a href="#">Read the upgrade guide</a>.</p>
+      <button type="submit" form="docs-banner" className="banner-dismiss" aria-label="Dismiss">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <header className="app-shell-header">
+    <div className="header-start">
+      <button type="button" className="app-shell-toggle btn btn-ghost btn-sm btn-circle" popoverTarget="docs-nav" aria-label="Open navigation">
+        <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a href="#" className="flex items-center gap-2 font-semibold">
+        <span className="avatar avatar-primary avatar-rounded avatar-sm" aria-hidden="true">A</span>
+        Acme Docs
+      </a>
+    </div>
+    <nav className="header-center max-lg:hidden" aria-label="Sections">
+      <a href="#" className="btn btn-ghost btn-sm" aria-current="true">Docs</a>
+      <a href="#" className="btn btn-ghost btn-sm">API reference</a>
+      <a href="#" className="btn btn-ghost btn-sm">Changelog</a>
+    </nav>
+    <div className="header-end">
+      <a href="#" className="btn btn-ghost btn-sm max-sm:hidden">Support</a>
+      <a href="#" className="btn btn-primary btn-sm btn-pill">Get an API key</a>
+    </div>
+  </header>
+
+  <aside id="docs-nav" className="app-shell-sidebar sidebar" popover="auto" aria-label="Documentation">
+    <div className="sidebar-header">
+      <button type="button" className="app-shell-toggle btn btn-ghost btn-sm btn-circle" popoverTarget="docs-nav" popoverTargetAction="hide" aria-label="Close navigation" autoFocus>
+        <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+      <input type="search" className="input input-pill" placeholder="Search the docs…" aria-label="Search the docs" />
+    </div>
+    <nav className="sidebar-nav" aria-label="Documentation">
+      <details className="sidebar-group" name="docs-nav" open>
+        <summary>Getting started</summary>
+        <ul className="sidebar-sub">
+          <li><a className="sidebar-item" href="#">Introduction</a></li>
+          <li><a className="sidebar-item" href="#">Quickstart</a></li>
+          <li><a className="sidebar-item" href="#" aria-current="page">Authentication</a></li>
+          <li><a className="sidebar-item" href="#">Rate limits</a></li>
+          <li><a className="sidebar-item" href="#">Errors</a></li>
+        </ul>
+      </details>
+      <details className="sidebar-group" name="docs-nav">
+        <summary>Guides</summary>
+        <ul className="sidebar-sub">
+          <li><a className="sidebar-item" href="#">Send your first request</a></li>
+          <li><a className="sidebar-item" href="#">Webhooks</a></li>
+          <li><a className="sidebar-item" href="#">Pagination</a></li>
+        </ul>
+      </details>
+      <details className="sidebar-group" name="docs-nav">
+        <summary>API reference</summary>
+        <ul className="sidebar-sub">
+          <li><a className="sidebar-item" href="#">Customers</a></li>
+          <li><a className="sidebar-item" href="#">Orders</a></li>
+          <li><a className="sidebar-item" href="#">Invoices</a></li>
+        </ul>
+      </details>
+      <details className="sidebar-group" name="docs-nav">
+        <summary>Resources</summary>
+        <ul className="sidebar-sub">
+          <li><a className="sidebar-item" href="#">SDKs</a></li>
+          <li><a className="sidebar-item" href="#">Status page</a></li>
+        </ul>
+      </details>
+    </nav>
+  </aside>
+
+  <main className="app-shell-main">
+    <article className="max-w-3xl">
+      <nav className="breadcrumb" aria-label="Breadcrumb">
+        <ol className="breadcrumb-list">
+          <li className="breadcrumb-item"><a href="#" className="breadcrumb-link">Docs</a></li>
+          <li className="breadcrumb-item"><a href="#" className="breadcrumb-link">Getting started</a></li>
+          <li className="breadcrumb-item"><span className="breadcrumb-current" aria-current="page">Authentication</span></li>
+        </ol>
+      </nav>
+      <h1 className="heading-1 mt-4 mb-3">Authentication</h1>
+      <p className="para mb-4">Every request to the Acme API carries a key that identifies your account. Keys are secret: keep them on your server and never put them in code that runs in a browser.</p>
+
+      <div className="accordion xl:hidden mb-6">
+        <details>
+          <summary>On this page</summary>
+          <div className="accordion-content">
+            <nav className="toc-rail text-sm" aria-label="On this page">
+              <ul className="toc-list">
+                <li><a className="toc-link" href="#api-keys">API keys</a></li>
+                <li><a className="toc-link" href="#access-tokens">Access tokens</a></li>
+                <li><a className="toc-link" href="#errors">Errors</a></li>
+              </ul>
+            </nav>
+          </div>
+        </details>
+      </div>
+
+      <h2 className="heading-2 mt-10 mb-3" id="api-keys">API keys</h2>
+      <p className="para mb-4">Send your key in the Authorization header of each request. A request without a valid key is answered with status 401.</p>
+      <div className="alert alert-info alert-soft mb-4" role="note">Test keys start with test_ and never move real money. Live keys start with live_.</div>
+
+      <h3 className="heading-3 mt-8 mb-2" id="create-a-key">Create a key</h3>
+      <p className="para mb-4">Open the dashboard, go to Settings, then API keys, and choose Create key. Copy the key right away: it is shown only once.</p>
+
+      <h3 className="heading-3 mt-8 mb-2" id="rotate-a-key">Rotate a key</h3>
+      <p className="para mb-4">Create a new key, deploy it, then revoke the old one. Both keys work until you revoke the old key, so nothing breaks in between.</p>
+
+      <h2 className="heading-2 mt-10 mb-3" id="access-tokens">Access tokens</h2>
+      <p className="para mb-4">Apps that act for other Acme accounts use short-lived access tokens instead of keys. A token expires after one hour; ask for a new one with your refresh token.</p>
+
+      <h2 className="heading-2 mt-10 mb-3" id="errors">Errors</h2>
+      <p className="para mb-4">A missing or revoked key returns 401, and a key without permission for the resource returns 403. The response body says which one it was.</p>
+    </article>
+  </main>
+
+  <aside className="app-shell-aside" aria-label="On this page">
+    <nav className="toc toc-rail toc-spy" aria-labelledby="toc-title">
+      <h2 className="toc-title" id="toc-title">On this page</h2>
+      <ul className="toc-list">
+        <li>
+          <a className="toc-link" href="#api-keys" aria-current="location">API keys</a>
+          <ul className="toc-list">
+            <li><a className="toc-link" href="#create-a-key">Create a key</a></li>
+            <li><a className="toc-link" href="#rotate-a-key">Rotate a key</a></li>
+          </ul>
+        </li>
+        <li><a className="toc-link" href="#access-tokens">Access tokens</a></li>
+        <li><a className="toc-link" href="#errors">Errors</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <footer className="app-shell-footer">
+    <p className="para-sm">© 2026 Acme, Inc.</p>
+  </footer>
+</div>
+```
+
+</Snippet>
+
+The page is shown as code because it is a whole page: its breakpoints follow the width of the window, so it cannot be previewed inside this one.
+
+## How It Works
+
+- **Responsive:** below 64rem the sidebar is a drawer opened by the menu button in the header and closed by the button inside it, by Escape or by a click outside it; focus returns to the menu button. From 64rem it is a column that sticks under the header and scrolls on its own. From 80rem the aside shows the table of contents. The section links in the header are hidden below 64rem with `max-lg:hidden`, and Support below 40rem with `max-sm:hidden`.
+- **Current page:** mark the current link with `aria-current="page"` in the sidebar and the breadcrumb, and render the group that holds it with `open`. Groups share a `name`, so opening one closes the others.
+- **On this page:** the first section's link carries `aria-current="location"`. In Chrome and Edge, `toc-spy` moves the mark to the section in view as the page scrolls; elsewhere the first link stays marked. Below 80rem the same links sit in an accordion at the top of the article, hidden from 80rem with `xl:hidden`.
+- **Banner:** the dismiss button closes the hidden dialog and the banner goes with it, until the next page load. Give each banner's form its own id. To keep a banner dismissed, see the banner component.
+
+## Sizes
+
+The header height, the column widths and the side padding are variables of the app shell. Set them on `:root` or on the `app-shell` element.
+
+<Snippet view="code">
+
+```css
+:root {
+  --app-shell-header: 4rem;
+  --app-shell-sidebar: 18rem;
+  --app-shell-aside: 16rem;
+  --app-shell-gutter: 1.5rem;
+}
+```
+
+</Snippet>
+
+## Right-to-Left
+
+Add `dir="rtl"` to the `<html>` element and the whole page mirrors: the sidebar moves to the right and its drawer slides in from the right, the table of contents moves to the left, and the rails, the breadcrumb separators and the banner's icon and dismiss button follow.
