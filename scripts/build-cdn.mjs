@@ -109,7 +109,9 @@ async function runPostCSS(css) {
 
 async function minify(css) {
   const result = await postcss([
-    cssnano({ preset: ["default", { discardComments: { removeAll: false }, normalizeWhitespace: true }] })
+    // cssnano 10 runs the default preset unless told otherwise, and takes
+    // plugin settings under `options` (9 took ["default", { ... }]).
+    cssnano({ options: { discardComments: { removeAll: false } } })
   ]).process(css, { from: undefined })
   return result.css
 }
