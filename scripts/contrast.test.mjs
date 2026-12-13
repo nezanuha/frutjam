@@ -100,6 +100,21 @@ function buildPage(theme) {
       }
     }
   }
+  // Inline code inside a component that recolors its text: the chip has to
+  // follow the text. 2.5.0 first shipped white code on a light-grey chip in
+  // every solid alert and chat bubble. The probe is the <code> itself, so the
+  // backdrop composites the chip over the component.
+  for (const style of COMPONENTS.find((c) => c.base === 'alert').styles) {
+    for (const color of COLORS) {
+      const classes = ['alert', style && `alert-${style}`, color && `alert-${color}`].filter(Boolean);
+      const id = ['alert-code', style || 'plain', color || 'default'].join('.');
+      cells.push(`<div class="${classes.join(' ')}"><span class="alert-content">Run <code data-probe="${id}">npm i</code></span></div>`);
+    }
+  }
+  for (const color of COLORS) {
+    const id = ['chat-code', color || 'default'].join('.');
+    cells.push(`<div class="chat chat-start"><div class="chat-bubble${color && ` chat-bubble-${color}`}">Try <code data-probe="${id}">btn</code></div></div>`);
+  }
   return `<!doctype html><html data-theme="${theme}"><head><meta charset="utf-8">
 <link rel="stylesheet" href="frutjam.min.css"></head>
 <body><div style="padding:16px">${cells.join('\n')}</div></body></html>`;
@@ -128,11 +143,10 @@ const MEASURE = `(() => {
     ctx.fillStyle = c;              // an unparseable value leaves it at #000
     ctx.fillRect(0, 0, 1, 1);
     const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-    // getImageData is premultiplied; undo it so compositing is done once, by us.
-    const alpha = a / 255;
-    return alpha === 0
-      ? { r: 0, g: 0, b: 0, a: 0 }
-      : { r: r / alpha, g: g / alpha, b: b / alpha, a: alpha };
+    // getImageData hands back straight (unpremultiplied) RGBA, so the channels
+    // are used as they are; compositing is done once, by over() below.
+    // Dividing them by alpha again pushed a 15% tint past 255.
+    return a === 0 ? { r: 0, g: 0, b: 0, a: 0 } : { r, g, b, a: a / 255 };
   };
   const over = (fg, bg) => ({
     r: fg.r * fg.a + bg.r * (1 - fg.a),

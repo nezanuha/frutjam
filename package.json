@@ -1,7 +1,7 @@
 {
   "name": "frutjam",
-  "version": "2.4.3",
-  "description": "CSS-only Tailwind CSS v4 component library, also usable with UnoCSS or no build step at all. 65+ accessible UI components, zero JavaScript, WCAG AA guaranteed. Free MCP server for AI editors included.",
+  "version": "2.5.0",
+  "description": "CSS-only Tailwind CSS v4 component library, also usable with UnoCSS or no build step at all. 65+ accessible UI components, no JavaScript runtime, WCAG AA text contrast in the built-in themes. Free MCP server for AI editors included.",
   "type": "module",
   "exports": {
     ".": "./dist/plugin.js",
@@ -55,7 +55,7 @@
     "build:cdn": "node scripts/build-cdn.mjs",
     "build:plugin": "node scripts/build-plugin.mjs",
     "build": "rimraf ./dist && node scripts/build-cdn.mjs && node scripts/build-plugin.mjs && node scripts/build-unocss.mjs",
-    "test": "node --test \"scripts/*.test.mjs\"",
+    "test": "node --test \"scripts/*.test.mjs\" && npm test --prefix test",
     "prepublishOnly": "rimraf ./dist && node scripts/build-cdn.mjs && node scripts/build-plugin.mjs && node scripts/build-unocss.mjs && node -e \"const fs=require('fs');fs.copyFileSync('README.md','README.github.md');fs.copyFileSync('README.npm.md','README.md');\"",
     "postpublish": "node -e \"const fs=require('fs');fs.copyFileSync('README.github.md','README.md');fs.unlinkSync('README.github.md');\"",
     "postversion": "git push origin main --tags",

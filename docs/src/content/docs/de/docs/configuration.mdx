@@ -14,7 +14,7 @@ imageAlt: "Konfiguration - Frutjam"
 createdAt: "2025-09-05T16:12:35.826367+00:00"
 updatedAt: "2026-07-13T09:55:39.240950+00:00"
 sourceHash: "e9988e0afc7f"
-translationHash: "e3c1f5601fbe"
+translationHash: "cf211c700842"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -268,25 +268,18 @@ Um Ihr eigenes Theme zu erstellen, weisen Sie einfach Ihre Farbwerte den bereitg
 
 ### 1\. The "Automatic" Approach (Minimal)
 
-In dieser Version lassen wir die Variablen `--color-on-*` weg. Frutjam erkennt die fehlenden Variablen und berechnet die optimale Textfarbe – normalerweise wechselt es zwischen einem sehr hellen und einem sehr dunklen `OKLCH`\-Wert –, um sicherzustellen, dass die Komponente zugänglich und lesbar bleibt.
+In dieser Version lassen wir die Variablen `--color-on-*` weg. Frutjam erkennt die fehlenden Variablen und berechnet die optimale Textfarbe – normalerweise wechselt es zwischen einem sehr hellen und einem sehr dunklen `--color-on-primary`\-Wert –, um sicherzustellen, dass die Komponente zugänglich und lesbar bleibt.
 
 <Snippet view="code">
 
 ```css
-@layer theme {
-    :is([data-theme="your-theme-name"]) {
-        --scheme-color: light;
-        --border-radius: 0.25rem;
-        --color-base: oklch(1 0 0);
-        --color-neutral: oklch(0.15 0 0);
-        --color-primary: oklch(51.1% 0.262 276.966);
-        --color-secondary: oklch(0.591 0.293 322.896);
-        --color-accent: oklch(0.541 0.281 293.009);
-        --color-info: oklch(0.685 0.169 237.323);
-        --color-success: oklch(0.792 0.209 151.711);
-        --color-warning: oklch(0.852 0.199 91.936);
-        --color-error: oklch(0.577 0.245 27.325);
-    }
+@import "tailwindcss";
+@plugin "frutjam";
+
+@layer utilities {
+  .btn-sm {
+    --btn--padding-inline: 0.75rem;
+  }
 }
 ```
 
@@ -299,7 +292,7 @@ In dieser Version definieren wir explizit die Variablen `--color-on-*`. Dies ist
 <Snippet view="code">
 
 ```css
-@layer theme {
+@layer base {
     :is([data-theme="your-theme-name"]) {
         --scheme-color: light;
         --border-radius: 0.25rem;

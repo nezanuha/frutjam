@@ -12,7 +12,7 @@ related:
 image: "https://cdn.frutjam.com/media/docs/configuration.webp"
 imageAlt: "Configuration - Frutjam"
 createdAt: "2025-09-05T16:12:35.826367+00:00"
-updatedAt: "2026-07-13T09:55:39.240950+00:00"
+updatedAt: "2026-12-11T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -260,44 +260,37 @@ Load all components except the ones listed. Use when you only need to drop a few
 
 </Snippet>
 
-## Create a custom theme
+## Override a component
 
-To create your own theme, just assign your color values to the provided CSS variables within a `[data-theme="your-theme-name"]` selector
-
-### 1\. The "Automatic" Approach (Minimal)
-
-In this version, we omit the `--color-on-*` variables. Frutjam detects the missing variables and calculates the optimal text color: usually flipping between a very light or very dark `OKLCH` value: to ensure the component remains accessible and readable.
+To change a Frutjam class across your project, write a plain rule for it inside `@layer utilities`, after `@plugin "frutjam"`. Tailwind puts the utilities it generates, Frutjam's among them, where `@import "tailwindcss"` is, so your block comes after them and your declarations win. Most components read their spacing, sizes and colors from custom properties (such as `--btn--padding-inline`), so setting one of those is usually enough.
 
 <Snippet view="code">
 
 ```css
-@layer theme {
-    :is([data-theme="your-theme-name"]) {
-        --scheme-color: light;
-        --border-radius: 0.25rem;
-        --color-base: oklch(1 0 0);
-        --color-neutral: oklch(0.15 0 0);
-        --color-primary: oklch(51.1% 0.262 276.966);
-        --color-secondary: oklch(0.591 0.293 322.896);
-        --color-accent: oklch(0.541 0.281 293.009);
-        --color-info: oklch(0.685 0.169 237.323);
-        --color-success: oklch(0.792 0.209 151.711);
-        --color-warning: oklch(0.852 0.199 91.936);
-        --color-error: oklch(0.577 0.245 27.325);
-    }
+@import "tailwindcss";
+@plugin "frutjam";
+
+@layer utilities {
+  .btn-sm {
+    --btn--padding-inline: 0.75rem;
+  }
 }
 ```
 
 </Snippet>
 
-### 2\. The "Manual" Approach (Full Control)
+A second `@utility btn-sm { … }` does not do the same: Tailwind orders the two rules by the properties they set, not by where they are written, so whether yours comes after Frutjam's depends on what each one sets. Use `@utility` for new classes of your own.
 
-In this version, we explicitly define the `--color-on-*` variables. This is ideal when you have specific brand guidelines (like using a tinted off-white instead of pure white) or when you want to achieve a specific "vibe," such as a low-contrast sophisticated look that still passes accessibility checks.
+## Create a custom theme
+
+To create your own theme, assign your colors to Frutjam's CSS variables in a `[data-theme="your-theme-name"]` rule inside `@layer base`. Use `@layer base`, not `@layer theme`: Frutjam's built-in themes come later in the cascade than a `@layer theme` of your own, so a rule there loses wherever it sets the same variable (see [Adjust a built-in theme](/docs/themes#adjust-a-built-in-theme)).
+
+Set each color together with its `--color-on-*` text color. Frutjam does not calculate a missing one: a button whose `--color-on-primary` is unset takes the surrounding text color instead.
 
 <Snippet view="code">
 
 ```css
-@layer theme {
+@layer base {
     :is([data-theme="your-theme-name"]) {
         --scheme-color: light;
         --border-radius: 0.25rem;

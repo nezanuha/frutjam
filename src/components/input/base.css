@@ -46,9 +46,11 @@
     transition: border-color 250ms;
     transition-timing-function: ease-in-out;
 
+    /* 65%: at least 4.5:1 on the page and on base-soft in both built-in
+       themes (30% was 1.9:1, and never applied: see variants.css). */
     @variant placeholder {
         font-size: var(--input--font-size);
-        color: --alpha(var(--color-on-base) / 30%);
+        color: --alpha(var(--color-on-base) / 65%);
         font-weight: 400;
     }
 
@@ -95,6 +97,10 @@
         color: var(--input-disabled--color);
         user-select: var(--input-disabled--user-select);
         border-color: var(--input-disabled--border-color);
+
+        @variant placeholder {
+            color: var(--input-disabled--color);
+        }
     }
 
     @variant focus-or-within {

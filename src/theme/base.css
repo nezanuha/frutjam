@@ -1,8 +1,11 @@
 @import "./default/base.css";
 @import "./variants.css";
 
-/* Enables utility classes using color ranges, e.g., text-primary-100 */
-@theme inline {
+/* Enables utility classes using color ranges, e.g., text-primary-100.
+   reference: the utilities exist, but these entries are not written out as
+   variables on :root; most of them name themselves (--color-on-base:
+   var(--color-on-base)) and the themes set the real values. */
+@theme inline reference {
     --color-base: var(--color-base-500);
     --color-on-base: var(--color-on-base);
     --color-base-soft: var(--color-base-soft);
@@ -155,6 +158,19 @@
     --color-error-800: var(--color-error-800);
     --color-error-900: var(--color-error-900);
     --color-error-950: var(--color-error-950);
+
+    /* text-{role} reads --text-color-* before --color-*, so it is the same
+       readable 700/300 shade under every variant and opacity modifier
+       (hover:text-primary, dark:text-primary, text-primary/70) as the bare
+       class the @utility overrides below set; they used the 500 fill. */
+    --text-color-neutral: light-dark(var(--color-neutral-700), var(--color-neutral-300));
+    --text-color-primary: light-dark(var(--color-primary-700), var(--color-primary-300));
+    --text-color-secondary: light-dark(var(--color-secondary-700), var(--color-secondary-300));
+    --text-color-accent: light-dark(var(--color-accent-700), var(--color-accent-300));
+    --text-color-info: light-dark(var(--color-info-700), var(--color-info-300));
+    --text-color-success: light-dark(var(--color-success-700), var(--color-success-300));
+    --text-color-warning: light-dark(var(--color-warning-700), var(--color-warning-300));
+    --text-color-error: light-dark(var(--color-error-700), var(--color-error-300));
 }
 
 @utility text-base {

@@ -16,7 +16,7 @@ export const GET: APIRoute = async () => {
     '- **Semantic Efficiency:** Replaces class-soup with single component classes (e.g., .btn).',
     '- **Maintenance & Scaling:** Centralized design logic for faster development.',
     '- **Developer Experience:** Two independent prefixes, both optional: the Frutjam plugin prefix gives fj-btn, Tailwind prefix(tw) gives tw:btn, and both together give tw:fj-btn.',
-    '- **WCAG Color Contrast:** All components pass AA/AAA ratios out of the box.',
+    '- **WCAG Color Contrast:** The built-in themes pair every color with a text color that meets WCAG AA (4.5:1).',
     '- **W3C Validated:** Strictly compliant, clean HTML5 structure.',
     '- **Accessibility (A11y):** Keyboard navigation and ARIA patterns baked-in.',
     '- **SEO & Semantics:** Meaningful HTML elements for search engine dominance.',

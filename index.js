@@ -265,7 +265,7 @@ function parseAtPluginOptions(atRule) {
   return opts
 }
 
-export { buildUtilityMap, resolveCopy }
+export { buildUtilityMap, resolveCopy, applyPrefix }
 
 export default function frutjam(options = {}) {
   let _lateCss = ""

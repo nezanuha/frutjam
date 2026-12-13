@@ -41,7 +41,7 @@ Alpine.js is often recommended alongside HTMX for UI behavior. It works well for
 - HTMX-swapped HTML containing Alpine components needs `Alpine.initTree()` called manually
 - You are now managing two JavaScript libraries (HTMX + Alpine) plus a CSS library
 
-With Frutjam, there is no Alpine.js needed for standard UI components. Accordions, drawers, and tabs are pure CSS. Modals use a single inline `onclick="id.showModal()"`: native browser JS, not a library, so HTMX swaps never break them. HTMX handles data; Frutjam handles the UI.
+With Frutjam, there is no Alpine.js needed for standard UI components. Accordions and tabs are pure CSS. Modals and drawers use a single inline `onclick="id.showModal()"` or `onclick="id.show()"`: native browser JS, not a library, so HTMX swaps never break them. HTMX handles data; Frutjam handles the UI.
 
 ---
 
@@ -79,40 +79,34 @@ No `htmx:afterSwap` listener. No JavaScript library to reinitialize. The `onclic
 ### Accordions With Lazy-Loaded Content
 
 ```html
-<details class="accordion">
-  <summary class="accordion-header">Order details</summary>
-  <div class="accordion-body"
-    hx-get="/orders/42/details"
-    hx-trigger="toggle once">
-    Loading...
-  </div>
-</details>
+<div class="accordion">
+  <details hx-get="/orders/42/details" hx-trigger="toggle once" hx-target="find .accordion-content">
+    <summary>Order details</summary>
+    <div class="accordion-content">Loading...</div>
+  </details>
+</div>
 ```
 
-The `<details>` element holds its open/closed state natively. HTMX lazy-loads content on the first open toggle without any component re-initialization.
+The `<details>` element holds its open/closed state natively. HTMX lazy-loads content into the panel on the first open toggle without any component re-initialization.
 
-### Drawers via Checkbox
+### Drawers via Native Dialog
 
-Frutjam's drawer uses a native checkbox for open/closed state. HTMX can freely swap content inside the drawer without touching the toggle:
+Frutjam's drawer is a native `<dialog>` element, opened and closed with an inline `onclick` like the modal. HTMX can freely swap content inside the drawer without touching its state:
 
 ```html
-<input type="checkbox" id="menu-toggle" class="drawer-toggle">
+<button type="button" class="btn" onclick="menuDrawer.show()">Open Menu</button>
 
-<div class="drawer-content">
-  <label for="menu-toggle" class="btn">Open Menu</label>
-</div>
-
-<div class="drawer-side">
-  <label for="menu-toggle" aria-label="Close menu" class="drawer-overlay"></label>
-  <nav class="menu bg-base-100 min-h-full w-64 p-4">
-    <ul hx-get="/nav/items" hx-trigger="load">
+<dialog class="drawer drawer-start" id="menuDrawer">
+  <div class="drawer-content w-64 p-4">
+    <ul class="menu" hx-get="/nav/items" hx-trigger="load">
       <li>Loading...</li>
     </ul>
-  </nav>
-</div>
+  </div>
+  <button type="button" class="drawer-backdrop" onclick="menuDrawer.close()">Close menu</button>
+</dialog>
 ```
 
-HTMX updates the nav list; the checkbox controls drawer open/close. They never interfere.
+HTMX updates the nav list; the dialog holds the open/closed state. They never interfere.
 
 ### Server-Driven Pagination
 
@@ -308,7 +302,7 @@ These HTMX attributes work on any Frutjam element without configuration:
 ## Frequently Asked Questions
 
 **Does Frutjam require any JavaScript setup with HTMX?**
-No external JavaScript setup. Install via npm, add two lines to your CSS. Accordions, drawers, and tabs need no JS at all. Modals use inline `onclick="id.showModal()"`: plain HTML, so they work on first render and after every HTMX swap without any `htmx:afterSwap` listener.
+No external JavaScript setup. Install via npm, add two lines to your CSS. Accordions and tabs need no JS at all. Modals and drawers use an inline `onclick` that calls the native dialog methods: plain HTML, so they work on first render and after every HTMX swap without any `htmx:afterSwap` listener.
 
 **What if I need a component that genuinely requires JavaScript?**
 The combobox is the clearest example, filtering a list as the user types requires JavaScript. Frutjam ships `createCombobox` from `frutjam/js`, a built-in helper that handles filtering, keyboard navigation, and `aria-*` attributes. You do not write it yourself. With HTMX, you can skip client-side filtering entirely and let the server return filtered results. Accordions, drawers, and tabs are pure CSS. Modals use one line of native browser JS (`showModal()`) with no library or initialization lifecycle.
