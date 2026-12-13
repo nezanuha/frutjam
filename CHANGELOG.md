@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.5.0] - 2026-12-11
+## [2.5.0] - 2026-12-13
 
 A fix release. It is a minor version rather than a patch because some of the fixes change how correct markup looks: check the placeholders, any `dark:` utilities if you use `@plugin "frutjam"`, and `hover:text-*` / `dark:text-*` colors after upgrading.
 
