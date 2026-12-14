@@ -163,3 +163,31 @@ test('controls share one height and one baseline at every size, theme and densit
   }
   assert.deepEqual(failures, [], `\n${failures.join('\n')}\n`);
 });
+
+/* A rating's size class sits on the container and has to reach every item.
+   It did not until 2.5.2: each item declared its own default size, which
+   shadowed the container's, so rating-xs … xl all drew 24px stars. */
+const RATING_SIZES = { xs: 16, sm: 20, md: 24, lg: 32, xl: 40 };
+const RATING_ITEM = 'rate';
+
+test('rating sizes reach every item, half stars included', { timeout: 60000 }, async (t) => {
+  const star = (s) => `<input type="radio" name="r-${s}" class="${RATING_ITEM} mask mask-shape-star" aria-label="1 star">`;
+  const body = Object.keys(RATING_SIZES).map((s) =>
+    `<div class="rating rating-${s}" data-rating="${s}">${star(s)}${star(s)}</div>` +
+    `<div class="rating rating-half rating-${s}" data-rating="${s}-half">${star(s + 'h')}${star(s + 'h')}</div>`).join('') +
+    `<div class="rating" data-rating="default">${star('d')}</div>`;
+  const results = await inChrome(t, { light: page('light', body) }, `JSON.stringify([...document.querySelectorAll('[data-rating]')].map((r) => {
+    const box = r.querySelector('input').getBoundingClientRect();
+    return [r.dataset.rating, box.width, box.height];
+  }))`);
+  if (!results) return;
+  const failures = [];
+  for (const [name, w, h] of results.light) {
+    const [size, half] = name.split('-');
+    const expected = size === 'default' ? RATING_SIZES.md : RATING_SIZES[size];
+    if (off(h, expected)) failures.push(`${name}: ${px(h)} tall, expected ${expected}px`);
+    if (off(w, half ? expected / 2 : expected)) failures.push(`${name}: ${px(w)} wide, expected ${half ? expected / 2 : expected}px`);
+  }
+  assert.equal(results.light.length, Object.keys(RATING_SIZES).length * 2 + 1, 'every rating rendered');
+  assert.deepEqual(failures, [], `\n${failures.join('\n')}\n`);
+});
