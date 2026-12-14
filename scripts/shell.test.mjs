@@ -464,6 +464,72 @@ test('below 64rem the sidebar is a drawer: opens, closes on Esc, close button an
   });
 });
 
+// The optional script documented on the app-shell page, read from the page
+// itself so the test runs exactly what readers copy.
+const INERT_SCRIPT = (() => {
+  const mdx = readFileSync(join(ROOT, 'docs/src/content/docs/en/components/app-shell.mdx'), 'utf8').replace(/\r\n/g, '\n');
+  const at = mdx.indexOf('## Drawer Focus in Firefox and Safari');
+  const m = at < 0 ? null : /```js\n([\s\S]*?)```/.exec(mdx.slice(at));
+  return m?.[1] ?? null;
+})();
+
+test('the optional inert script keeps focus in the drawer in every engine and undoes itself on close', { timeout: 600000 }, async (t) => {
+  if (skipWithoutBuild(t)) return;
+  assert.ok(INERT_SCRIPT, 'the app-shell page has no js snippet under "Drawer Focus in Firefox and Safari"');
+  await eachEngine(t, async (t, b) => {
+    const failures = [];
+    for (const [build, css] of await builds()) {
+      for (const dir of ['ltr', 'rtl']) {
+        const at = `${build} ${dir}:`;
+        // An element the author made inert must stay inert after the drawer closes.
+        const body = '<div inert data-preinert><button type="button">already inert</button></div>' + docsShell() + `<script>${INERT_SCRIPT}</script>`;
+        const { ctx, page } = await open(b, shellPage(css, body, { dir }), { width: 375 });
+        const inertNow = () => page.evaluate(() => [...document.querySelectorAll('[inert]')].map((e) => e.dataset.slot ?? (e.hasAttribute('data-preinert') ? 'preinert' : e.localName)).sort().join(','));
+        const focus = () => page.evaluate(() => { const a = document.activeElement; return a?.matches('[data-toggle]') ? 'toggle' : a?.matches('[data-close]') ? 'close' : a?.closest('[data-slot]')?.dataset.slot ?? 'none'; });
+        const isOpen = () => page.evaluate(() => document.querySelector('[data-slot=sidebar]').matches(':popover-open'));
+        const openByKeyboard = async () => { await page.focus('[data-toggle]'); await page.keyboard.press('Enter'); await page.waitForTimeout(50); };
+        const resting = 'preinert';
+
+        if (await inertNow() !== resting) failures.push(`${at} before opening, inert is on ${await inertNow()}`);
+
+        await openByKeyboard();
+        if (!(await isOpen())) failures.push(`${at} the drawer does not open`);
+        const inertOpen = await inertNow();
+        for (const slot of ['aside', 'banner', 'footer', 'header', 'main']) if (!inertOpen.split(',').includes(slot)) failures.push(`${at} open: ${slot} is not inert (${inertOpen})`);
+        if (inertOpen.split(',').includes('sidebar')) failures.push(`${at} open: the drawer itself is inert`);
+        if (await focus() !== 'close') failures.push(`${at} open: focus is on ${await focus()}, not the close button`);
+
+        // Tab never leaves the drawer for the page behind it.
+        for (let i = 0; i < 45; i++) {
+          await page.keyboard.press('Tab');
+          const f = await page.evaluate(FOCUSED);
+          if (f.slot !== 'sidebar' && f.slot !== 'none') { failures.push(`${at} open: Tab reached ${f.slot} (${f.text})`); break; }
+        }
+        // Nor can a script or a click focus it.
+        await page.evaluate(() => document.querySelector('[data-main-link]').focus());
+        if (await focus() === 'main') failures.push(`${at} open: the main column can still take focus`);
+
+        // Esc, the close button and the backdrop each close it and undo every inert it set.
+        for (const how of ['Escape', 'close button', 'backdrop']) {
+          if (!(await isOpen())) await openByKeyboard();
+          if (how === 'Escape') await page.keyboard.press('Escape');
+          else if (how === 'close button') { await page.focus('[data-close]'); await page.keyboard.press('Enter'); }
+          else {
+            const vw = await page.evaluate(() => document.documentElement.clientWidth);
+            await page.mouse.click(dir === 'ltr' ? vw - 20 : 20, 400);
+          }
+          await page.waitForTimeout(50);
+          if (await isOpen()) { failures.push(`${at} ${how} does not close the drawer`); continue; }
+          if (await inertNow() !== resting) failures.push(`${at} after ${how}, inert is on ${await inertNow()}`);
+          if (how !== 'backdrop' && await focus() !== 'toggle') failures.push(`${at} after ${how}, focus is on ${await focus()}, not the toggle`);
+        }
+        await ctx.close();
+      }
+    }
+    report('inert script failures', failures);
+  });
+});
+
 test('from 64rem the sidebar is a grid column: no popover state, no top layer, no light dismiss, no toggles', { timeout: 300000 }, async (t) => {
   if (skipWithoutBuild(t)) return;
   await eachEngine(t, async (t, b, engine) => {

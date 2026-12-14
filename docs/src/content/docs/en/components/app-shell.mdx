@@ -192,8 +192,41 @@ Give the sidebar the `popover` attribute and an `id`, and point a button in the 
 
 - The toggle is announced as a button with its expanded state, which the browser keeps up to date.
 - `autofocus` on the close button moves focus into the drawer when it opens. Esc and the close button put focus back on the toggle; a click outside leaves it where the click landed.
-- In Chrome and Edge the rest of the shell is inert while the drawer is open, as behind a modal: Tab stays in the drawer. Firefox and Safari don't support that yet, so there the drawer is not modal and Tab moves on to the page behind the backdrop once it reaches the end of the drawer.
+- In Chrome and Edge the rest of the shell is inert while the drawer is open, as behind a modal: Tab stays in the drawer. Firefox and Safari don't support that yet, so there the drawer is not modal and Tab moves on to the page behind the backdrop once it reaches the end of the drawer. See the next section for an optional fix.
 - Without the `popover` attribute, the sidebar is not hidden on a phone: it sits above the main column with a line under it.
+
+## Drawer Focus in Firefox and Safari
+
+The app shell makes the page behind the open drawer inert with the CSS property `interactivity: inert`, which only Chrome and Edge support so far. In Firefox and Safari, keyboard and screen reader users can move from the drawer to links and buttons hidden behind the backdrop, which they cannot see. This is not only a phone problem: the drawer is used below 64rem of CSS width, so a desktop browser zoomed to 200% gets it too.
+
+If that matters for your site, add the script below. It is optional, a few lines with no dependency, and the only script the app shell needs. Just before the drawer opens it sets the `inert` attribute on everything around it, from the shell's other slots up to the other children of `<body>`. Just before the drawer closes it removes `inert` from the elements it set, so focus can go back to the menu button. Elements that were already inert stay inert. In Chrome and Edge it changes nothing you can see, because the CSS already does the same.
+
+<Snippet view="code">
+
+```js
+// Optional: makes the page behind an open app-shell drawer inert in browsers
+// without CSS `interactivity: inert` (Firefox, Safari). No dependency.
+for (const drawer of document.querySelectorAll('.app-shell-sidebar[popover]')) {
+  const madeInert = [];
+  drawer.addEventListener('beforetoggle', (event) => {
+    if (event.newState === 'open') {
+      for (let node = drawer; node !== document.body; node = node.parentElement) {
+        for (const sibling of node.parentElement.children) {
+          if (sibling === node || sibling.inert || sibling.localName === 'script') continue;
+          sibling.inert = true;
+          madeInert.push(sibling);
+        }
+      }
+    } else {
+      for (const element of madeInert.splice(0)) element.inert = false;
+    }
+  });
+}
+```
+
+</Snippet>
+
+Run it once the shell is in the page, for example in a script at the end of `<body>` or in a module. With HTMX or another tool that swaps the shell in later, run it again after the swap.
 
 ## Dashboard Layout
 
