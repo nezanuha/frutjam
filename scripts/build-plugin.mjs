@@ -469,50 +469,50 @@ writeDist(join(distDir, "functions/addPrefix.js"), [
   ``,
 ].join("\n"))
 
-// 6. Theme config — extract @theme inline declarations to replicate in plugin.withOptions config
-//    so users don't need @import "frutjam/theme" for Tailwind color utilities (bg-base-200 etc.)
-const THEME_CONFIG = (() => {
-  const themeCss = readFile(join(srcDir, "theme/base.css"))
-  const root = postcss.parse(themeCss)
-  const colors = {}
-  root.walkAtRules("theme", node => {
+// 6. Theme config — the @theme inline block of theme/base.css, replicated in
+//    plugin.withOptions config so users don't need @import "frutjam/theme" for
+//    the color utilities (bg-base-200, text-primary, border-strong …).
+//    Each theme namespace is a Tailwind config key: --color-* is colors,
+//    --text-color-* textColor (text-{role} is the contrast-safe -text color,
+//    with any variant or opacity modifier), --background-color-* backgroundColor,
+//    and so on. A key in a per-utility namespace makes only that utility:
+//    --text-color-muted gives text-muted and no bg-muted, and the bare base
+//    key lives in every namespace but text's, so text-base stays Tailwind's
+//    font size.
+const THEME_NAMESPACES = {
+  "--color-": "colors",
+  "--text-color-": "textColor",
+  "--background-color-": "backgroundColor",
+  "--border-color-": "borderColor",
+  "--divide-color-": "divideColor",
+  "--outline-color-": "outlineColor",
+  "--ring-color-": "ringColor",
+  "--ring-offset-color-": "ringOffsetColor",
+  "--box-shadow-color-": "boxShadowColor",
+  "--drop-shadow-color-": "dropShadowColor",
+  "--text-shadow-color-": "textShadowColor",
+  "--text-decoration-color-": "textDecorationColor",
+  "--caret-color-": "caretColor",
+  "--accent-color-": "accentColor",
+  "--placeholder-color-": "placeholderColor",
+  "--fill-": "fill",
+  "--stroke-": "stroke",
+  // shadow-raised, shadow-floating, shadow-overlay
+  "--shadow-": "boxShadow",
+}
+const THEME_EXTEND = (() => {
+  const prefixes = Object.keys(THEME_NAMESPACES).sort((a, b) => b.length - a.length)
+  const extend = {}
+  postcss.parse(readFile(join(srcDir, "theme/base.css"))).walkAtRules("theme", node => {
     if (!node.params.includes("inline")) return
     node.walkDecls(decl => {
-      if (decl.prop.startsWith("--color-")) {
-        colors[decl.prop.slice("--color-".length)] = decl.value.trim()
-      }
+      const prefix = prefixes.find(p => decl.prop.startsWith(p))
+      if (!prefix) throw new Error(`theme/base.css: no config key for ${decl.prop}`)
+      const key = THEME_NAMESPACES[prefix]
+      ;(extend[key] ??= {})[decl.prop.slice(prefix.length)] = decl.value.trim()
     })
   })
-  return colors
-})()
-
-// 6a. Shadow config — the elevation levels from the same @theme inline block, so
-//     shadow-raised / shadow-floating / shadow-overlay work without frutjam/theme too.
-const SHADOW_CONFIG = (() => {
-  const root = postcss.parse(readFile(join(srcDir, "theme/base.css")))
-  const shadows = {}
-  root.walkAtRules("theme", node => {
-    if (!node.params.includes("inline")) return
-    node.walkDecls(decl => {
-      if (decl.prop.startsWith("--shadow-")) shadows[decl.prop.slice("--shadow-".length)] = decl.value.trim()
-    })
-  })
-  return shadows
-})()
-
-// 6a'. Text colors — the --text-color-* entries of the same block (text-primary
-//      and friends resolve to the role's contrast-safe -text color, with any
-//      variant or opacity modifier).
-const TEXT_COLOR_CONFIG = (() => {
-  const root = postcss.parse(readFile(join(srcDir, "theme/base.css")))
-  const textColors = {}
-  root.walkAtRules("theme", node => {
-    if (!node.params.includes("inline")) return
-    node.walkDecls(decl => {
-      if (decl.prop.startsWith("--text-color-")) textColors[decl.prop.slice("--text-color-".length)] = decl.value.trim()
-    })
-  })
-  return textColors
+  return extend
 })()
 
 // 6b. Text-color overrides — @utility text-{color} from theme/base.css use light-dark() for
@@ -574,14 +574,8 @@ const VARIANTS = ${toJSON(VARIANTS)}
 // These use light-dark() for automatic light/dark mode contrast without dark: variants.
 const TEXT_COLOR_OVERRIDES = ${toJSON(TEXT_COLOR_OVERRIDES)}
 
-// Color name → CSS variable mapping (mirrors @theme inline in frutjam/theme)
-const THEME_CONFIG = ${toJSON(THEME_CONFIG)}
-
-// Shadow name → elevation variable (shadow-raised, shadow-floating, shadow-overlay)
-const SHADOW_CONFIG = ${toJSON(SHADOW_CONFIG)}
-
-// Text color name → contrast-safe text variable (mirrors --text-color-* in frutjam/theme)
-const TEXT_COLOR_CONFIG = ${toJSON(TEXT_COLOR_CONFIG)}
+// Theme config key → name → CSS variable (mirrors @theme inline in frutjam/theme)
+const THEME_EXTEND = ${toJSON(THEME_EXTEND)}
 
 // Prefix all class selectors in a selector string: ".tab" → ".fj-tab", "& > .tab" → "& > .fj-tab".
 // A class name runs to the next character that is not a word character or a
@@ -840,11 +834,7 @@ export default plugin.withOptions(
   },
   () => ({
     theme: {
-      extend: {
-        colors: THEME_CONFIG,
-        boxShadow: SHADOW_CONFIG,
-        textColor: TEXT_COLOR_CONFIG
-      }
+      extend: THEME_EXTEND
     }
   })
 )

@@ -179,7 +179,7 @@ ${dis('input', 'input', 'aria-label="x"', 'input-disabled', 'input-disabled')}
 ${dis('select', 'select', 'aria-label="x"', 'select-disabled').replaceAll('>', '><option>One</option></select>')}
 <textarea class="textarea" aria-label="x" data-probe="textarea" data-ring></textarea>
 ${dis('textarea', 'textarea', 'aria-label="x"', 'textarea-disabled').replaceAll('>', '></textarea>')}
-<div class="rating" data-probe="rating" data-no-force data-ring><input type="radio" name="rate" class="rate mask mask-star" aria-label="1 star" data-force><input type="radio" name="rate" class="rate mask mask-star" aria-label="2 stars"></div>
+<div class="rating" data-probe="rating" data-no-force data-ring><input type="radio" name="rate" class="rate mask mask-shape-star" aria-label="1 star" data-force><input type="radio" name="rate" class="rate mask mask-shape-star" aria-label="2 stars"></div>
 <label class="swap" data-probe="swap" data-no-force data-ring><input type="checkbox" aria-label="x" data-force><span class="swap-on">ON</span><span class="swap-off">OFF</span></label>
 </section>`);
 

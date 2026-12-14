@@ -257,9 +257,21 @@ describe("Tailwind JS plugin (dist/plugin.js)", () => {
   beforeAll(async () => { plugin = (await import("frutjam")).default })
 
   it("registers every semantic color for utilities", () => {
-    const colors = plugin({}).config.theme.extend.colors
-    for (const t of TOKENS) expect(colors[t], t).toBe(`var(--color-${t})`)
-    expect(colors.base).toBe("var(--color-base)")
+    const { extend } = plugin({}).config.theme
+    for (const t of TOKENS) expect(extend.colors[t], t).toBe(`var(--color-${t})`)
+    // The bare base key is per utility, never a color: a colors.base would
+    // make text-base, Tailwind's font size, a color.
+    expect(extend.colors.base).toBeUndefined()
+    expect(extend.textColor.base).toBeUndefined()
+    for (const key of ["backgroundColor", "borderColor", "ringOffsetColor", "fill", "stroke"]) {
+      expect(extend[key].base, key).toBe("var(--color-base)")
+    }
+  })
+
+  it("leaves Tailwind's neutral palette alone", () => {
+    const { extend } = plugin({}).config.theme
+    expect(extend.colors.neutral).toBe("var(--color-neutral)")
+    expect(Object.keys(extend.colors).filter((k) => /^neutral-\d+$/.test(k))).toEqual([])
   })
 
   it("ships the derived token values in its base styles", () => {

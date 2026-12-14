@@ -1,0 +1,2967 @@
+{
+  "version": 1,
+  "from": "2.x",
+  "to": "3.0",
+  "about": "Single source for `npx frutjam migrate` and the migration guide. 3.0 is a clean break: no deprecated aliases.",
+  "fields": {
+    "old": "Name or pattern; {placeholders} expand from sets.",
+    "new": "Replacement, or null.",
+    "type": "class (a Frutjam component class: takes the plugin prefix, e.g. fj-), utility (generated from theme keys: never prefixed), css-variable.",
+    "action": "rewrite: replace. remove: delete the class. hoist: move to the container (see entry). flag: report file:line and message, change nothing. internal: renamed in Frutjam's source only; user files are not touched.",
+    "check": "true: --check fails while the old name remains. false: informational (a behavior change, or a name that is most likely Tailwind's); never fails --check.",
+    "onlyFrom2x": "The old name is still valid in 3.0 with another meaning. The entry runs only when the project is migrating from 2.x (frutjam 2.x in the lockfile or package.json, or --from 2); on a 3.x project it is skipped, so a second run never rewrites a 3.0 class.",
+    "released": "2.x: shipped in a release. 3.0-dev: only on the v3 branch before 3.0.",
+    "context": "variant: a Tailwind variant on the token changes the action. requires: a class that must be on the same element (or the same style attribute's element), otherwise the given action. unprefixed: applies only when no prefix is configured.",
+    "except": "Set members skipped when expanding.",
+    "message": "Printed with file:line for flag actions and context fallbacks."
+  },
+  "sets": {
+    "role": [
+      "primary",
+      "secondary",
+      "accent",
+      "neutral",
+      "info",
+      "success",
+      "warning",
+      "error"
+    ],
+    "step": [
+      "50",
+      "100",
+      "200",
+      "300",
+      "400",
+      "500",
+      "600",
+      "700",
+      "800",
+      "900",
+      "950"
+    ],
+    "colorUtility": [
+      "bg",
+      "text",
+      "border",
+      "border-x",
+      "border-y",
+      "border-s",
+      "border-e",
+      "border-t",
+      "border-r",
+      "border-b",
+      "border-l",
+      "divide",
+      "outline",
+      "ring",
+      "ring-offset",
+      "inset-ring",
+      "shadow",
+      "inset-shadow",
+      "drop-shadow",
+      "text-shadow",
+      "fill",
+      "stroke",
+      "from",
+      "via",
+      "to",
+      "decoration",
+      "caret",
+      "accent",
+      "placeholder"
+    ],
+    "borderUtility": [
+      "border",
+      "border-x",
+      "border-y",
+      "border-s",
+      "border-e",
+      "border-t",
+      "border-r",
+      "border-b",
+      "border-l",
+      "divide"
+    ],
+    "maskShape": [
+      "circle",
+      "diamond",
+      "heart",
+      "hexagon",
+      "pentagon",
+      "squircle",
+      "star",
+      "star-2",
+      "triangle"
+    ],
+    "displaySize": [
+      "2xl",
+      "3xl",
+      "4xl",
+      "5xl",
+      "6xl",
+      "7xl",
+      "8xl",
+      "9xl"
+    ]
+  },
+  "families": [
+    {
+      "id": "text-base",
+      "title": "Tailwind clash: text-base",
+      "onlyFrom2x": true,
+      "entries": [
+        {
+          "old": "text-base",
+          "new": null,
+          "type": "utility",
+          "action": "flag",
+          "check": true,
+          "released": "2.x",
+          "why": "Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke it. In 3.0 it is Tailwind's again, so which one was meant cannot be known.",
+          "message": "text-base is the 1rem font size again. For the default text color use text-on-base."
+        }
+      ]
+    },
+    {
+      "id": "neutral-steps",
+      "title": "Tailwind clash: neutral-{step}",
+      "onlyFrom2x": true,
+      "entries": [
+        {
+          "old": "{colorUtility}-neutral-{step}",
+          "new": "{colorUtility}-base-{step}",
+          "type": "utility",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Tailwind owns the neutral palette; Frutjam's neutral is a role only (bg-neutral, btn-neutral, text-on-neutral, neutral-soft). The themed grays are base-50…950. Not value-identical: base-N follows the theme's base and on-base, neutral-N followed the neutral role color.",
+          "expand": [
+            "colorUtility",
+            "step"
+          ],
+          "context": {
+            "variant": "dark",
+            "action": "flag",
+            "check": false,
+            "message": "Left unchanged: dark:{colorUtility}-neutral-{step} is Tailwind's neutral in 3.0. base-{step} already follows the theme, so a dark: override is usually not needed."
+          }
+        },
+        {
+          "old": "--color-neutral-{step}",
+          "new": "--color-base-{step}",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Tailwind defines these for its palette; Frutjam no longer sets them (in 2.x it set them in @layer base, which overrode Tailwind's at runtime).",
+          "expand": [
+            "step"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mask-shape",
+      "title": "Tailwind clash: mask shapes",
+      "entries": [
+        {
+          "old": "mask-circle",
+          "new": "mask-shape-circle",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Tailwind's mask-circle sets the radial mask shape. The whole shape family moves to mask-shape-*, which Tailwind does not use (checked against 4.3.5).",
+          "onlyFrom2x": true,
+          "context": {
+            "unprefixed": {
+              "requires": "mask",
+              "otherwise": "flag",
+              "check": false,
+              "message": "mask-circle without mask is Tailwind's radial mask shape: left unchanged. If it is a Frutjam shape mask, use mask mask-shape-circle."
+            }
+          }
+        },
+        {
+          "old": "mask-diamond",
+          "new": "mask-shape-diamond",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "One shape family, named apart from Tailwind's mask-* utilities."
+        },
+        {
+          "old": "mask-heart",
+          "new": "mask-shape-heart",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "One shape family, named apart from Tailwind's mask-* utilities."
+        },
+        {
+          "old": "mask-hexagon",
+          "new": "mask-shape-hexagon",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "One shape family, named apart from Tailwind's mask-* utilities."
+        },
+        {
+          "old": "mask-pentagon",
+          "new": "mask-shape-pentagon",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "One shape family, named apart from Tailwind's mask-* utilities."
+        },
+        {
+          "old": "mask-squircle",
+          "new": "mask-shape-squircle",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "One shape family, named apart from Tailwind's mask-* utilities."
+        },
+        {
+          "old": "mask-star",
+          "new": "mask-shape-star",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "One shape family, named apart from Tailwind's mask-* utilities."
+        },
+        {
+          "old": "mask-star-2",
+          "new": "mask-shape-star-2",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "One shape family, named apart from Tailwind's mask-* utilities."
+        },
+        {
+          "old": "mask-triangle",
+          "new": "mask-shape-triangle",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "One shape family, named apart from Tailwind's mask-* utilities."
+        }
+      ]
+    },
+    {
+      "id": "token-utilities",
+      "title": "Short token utilities (CSS variables unchanged)",
+      "entries": [
+        {
+          "old": "text-on-base-muted",
+          "new": "text-muted",
+          "type": "utility",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Verbosity. Emits only color: var(--color-on-base-muted). No Tailwind core utility of that name."
+        },
+        {
+          "old": "text-on-base-subtle",
+          "new": "text-subtle",
+          "type": "utility",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Verbosity. Emits only color: var(--color-on-base-subtle)."
+        },
+        {
+          "old": "bg-base-raised",
+          "new": "bg-raised",
+          "type": "utility",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Verbosity. Emits only background-color: var(--color-base-raised)."
+        },
+        {
+          "old": "bg-base-sunken",
+          "new": "bg-sunken",
+          "type": "utility",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Verbosity. Emits only background-color: var(--color-base-sunken)."
+        },
+        {
+          "old": "{borderUtility}-line-strong",
+          "new": "{borderUtility}-strong",
+          "type": "utility",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Verbosity. Emits only border-color: var(--color-line-strong); border-line stays.",
+          "expand": [
+            "borderUtility"
+          ]
+        },
+        {
+          "old": "{colorUtility}-on-base-muted",
+          "new": null,
+          "type": "utility",
+          "action": "flag",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Only the text utility is kept for this token.",
+          "expand": [
+            "colorUtility"
+          ],
+          "except": {
+            "colorUtility": [
+              "text"
+            ]
+          },
+          "message": "Use {colorUtility}-[var(--color-on-base-muted)]."
+        },
+        {
+          "old": "{colorUtility}-on-base-subtle",
+          "new": null,
+          "type": "utility",
+          "action": "flag",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Only the text utility is kept for this token.",
+          "expand": [
+            "colorUtility"
+          ],
+          "except": {
+            "colorUtility": [
+              "text"
+            ]
+          },
+          "message": "Use {colorUtility}-[var(--color-on-base-subtle)]."
+        },
+        {
+          "old": "{colorUtility}-base-raised",
+          "new": null,
+          "type": "utility",
+          "action": "flag",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Only the background utility is kept for this token.",
+          "expand": [
+            "colorUtility"
+          ],
+          "except": {
+            "colorUtility": [
+              "bg"
+            ]
+          },
+          "message": "Use {colorUtility}-[var(--color-base-raised)]."
+        },
+        {
+          "old": "{colorUtility}-base-sunken",
+          "new": null,
+          "type": "utility",
+          "action": "flag",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Only the background utility is kept for this token.",
+          "expand": [
+            "colorUtility"
+          ],
+          "except": {
+            "colorUtility": [
+              "bg"
+            ]
+          },
+          "message": "Use {colorUtility}-[var(--color-base-sunken)]."
+        },
+        {
+          "old": "{colorUtility}-line-strong",
+          "new": null,
+          "type": "utility",
+          "action": "flag",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Only the border and divide utilities are kept for this token.",
+          "expand": [
+            "colorUtility"
+          ],
+          "except": {
+            "colorUtility": [
+              "border",
+              "border-x",
+              "border-y",
+              "border-s",
+              "border-e",
+              "border-t",
+              "border-r",
+              "border-b",
+              "border-l",
+              "divide"
+            ]
+          },
+          "message": "Use {colorUtility}-[var(--color-line-strong)]."
+        }
+      ]
+    },
+    {
+      "id": "role-edges",
+      "title": "Role text and edge utilities",
+      "entries": [
+        {
+          "old": "{borderUtility}-{role}-line",
+          "new": "{borderUtility}-{role}-strong",
+          "type": "utility",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "border-{role} stays the role color, like bg-{role}. The 3:1 edge color is the opt-in border-{role}-strong (variable --color-{role}-line, unchanged). Form controls use it internally.",
+          "expand": [
+            "borderUtility",
+            "role"
+          ]
+        },
+        {
+          "old": "text-{role}-text",
+          "new": "text-{role}",
+          "type": "utility",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Redundant: text-{role} already is the contrast-safe --color-{role}-text.",
+          "expand": [
+            "role"
+          ]
+        },
+        {
+          "old": "{colorUtility}-{role}-line",
+          "new": null,
+          "type": "utility",
+          "action": "flag",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "-line is no longer a color key; only border-{role}-strong and divide-{role}-strong use it.",
+          "expand": [
+            "colorUtility",
+            "role"
+          ],
+          "except": {
+            "colorUtility": [
+              "border",
+              "border-x",
+              "border-y",
+              "border-s",
+              "border-e",
+              "border-t",
+              "border-r",
+              "border-b",
+              "border-l",
+              "divide"
+            ]
+          },
+          "message": "Use {colorUtility}-[var(--color-{role}-line)]."
+        },
+        {
+          "old": "{colorUtility}-{role}-text",
+          "new": null,
+          "type": "utility",
+          "action": "flag",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "-text is no longer a color key; text-{role} is the text color.",
+          "expand": [
+            "colorUtility",
+            "role"
+          ],
+          "except": {
+            "colorUtility": [
+              "text"
+            ]
+          },
+          "message": "Use {colorUtility}-[var(--color-{role}-text)]."
+        }
+      ]
+    },
+    {
+      "id": "shapes",
+      "title": "Shape modifiers",
+      "entries": [
+        {
+          "old": "alert-rounded",
+          "new": "alert-pill",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "In 2.x it was fully round, identical to alert-pill. In 3.0 alert-rounded means what -rounded means everywhere: softer corners, never fully round.",
+          "onlyFrom2x": true
+        },
+        {
+          "old": "badge-rounded",
+          "new": "badge-pill",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "In 2.x it was fully round, identical to badge-pill. In 3.0 it is softer corners, never fully round.",
+          "onlyFrom2x": true
+        },
+        {
+          "old": "checkbox-rounded",
+          "new": "checkbox-circle",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Identical to checkbox-circle. A checkbox is too small (12–32px) for a corner between the default and a circle, so 3.0 has no checkbox-rounded."
+        },
+        {
+          "old": "radio-rounded",
+          "new": "radio-circle",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Its 16px radius is a full circle at every radio size (12–32px); the radio is a circle by default in 3.0."
+        },
+        {
+          "old": "tag-square",
+          "new": "tag-rounded",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Soft corners on a pill-shaped default, not a square."
+        },
+        {
+          "old": "btn-rounded",
+          "new": null,
+          "type": "class",
+          "action": "flag",
+          "check": false,
+          "released": "2.x",
+          "why": "Had no effect in 2.x (it set the default radius). In 3.0 it does what it says: 12px corners instead of 8px.",
+          "onlyFrom2x": true,
+          "message": "btn-rounded now rounds the corners (12px instead of the default 8px); in 2.x it had no effect. Remove it to keep the 2.x look."
+        }
+      ]
+    },
+    {
+      "id": "rating",
+      "title": "Rating",
+      "entries": [
+        {
+          "old": "rate",
+          "new": "rating-item",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Container and item pattern (rating, rating-item), like menu and menu-item."
+        },
+        {
+          "old": "rate-{role}",
+          "new": "rating-{role}",
+          "type": "class",
+          "action": "hoist",
+          "check": true,
+          "released": "2.x",
+          "why": "The color is set once on .rating. Hoisted to the nearest .rating when every item there has the same color; renamed in place on an item with no .rating ancestor; flagged when the items differ.",
+          "expand": [
+            "role"
+          ],
+          "message": "Items inside this rating have different colors; set one rating-{role} on the .rating."
+        },
+        {
+          "old": "--color-rate",
+          "new": "--color-rating",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Follows the class rename; theme slot pattern --color-{component}."
+        },
+        {
+          "old": "--color-rate-empty",
+          "new": "--color-rating-empty",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Follows the class rename."
+        }
+      ]
+    },
+    {
+      "id": "cleanups",
+      "title": "Duplicates, no-ops and stray names",
+      "entries": [
+        {
+          "old": "input-outline",
+          "new": null,
+          "type": "class",
+          "action": "remove",
+          "check": true,
+          "released": "2.x",
+          "why": "No-op: border-style: solid, which input already has (renders identically)."
+        },
+        {
+          "old": "table-zebra-rows",
+          "new": "table-zebra",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Exact duplicate of table-zebra."
+        },
+        {
+          "old": "surface-1",
+          "new": "surface-soft",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Numbered names break the named-variant pattern; same fill as the soft style (--color-base-soft)."
+        },
+        {
+          "old": "surface-2",
+          "new": "surface-strong",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Same; the stronger fill (--color-base-active)."
+        },
+        {
+          "old": "para-{displaySize}",
+          "new": null,
+          "type": "class",
+          "action": "flag",
+          "check": true,
+          "released": "2.x",
+          "why": "Display sizes on a body-text class; unused. para-xs…xl stay.",
+          "expand": [
+            "displaySize"
+          ],
+          "message": "para-{displaySize} is removed. For display text use heading-*; for large body text, para with text-{displaySize}."
+        },
+        {
+          "old": "combobox-item-active",
+          "new": "combobox-active",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "{component}-active, like menu-active and tab-active."
+        },
+        {
+          "old": "is-collapsible-open",
+          "new": "collapsible-when-open",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "The only is- prefix in the library; family-prefixed so typing collapsible- finds it."
+        },
+        {
+          "old": "is-collapsible-close",
+          "new": "collapsible-when-closed",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Same, and \"closed\"."
+        },
+        {
+          "old": "sidebar-item-active",
+          "new": "sidebar-active",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "{component}-active."
+        },
+        {
+          "old": "toc-link-active",
+          "new": "toc-active",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "{component}-active."
+        }
+      ]
+    },
+    {
+      "id": "variables-public",
+      "title": "CSS variables: public knobs (--{component}-{property})",
+      "entries": [
+        {
+          "old": "--radial-progress--value",
+          "new": "--radial-progress-value",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--radial-progress--thickness",
+          "new": "--radial-progress-thickness",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--radial-progress--size",
+          "new": "--radial-progress-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--marquee--gap",
+          "new": "--marquee-gap",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--marquee--duration",
+          "new": "--marquee-duration",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--toast--width",
+          "new": "--toast-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--btn--padding-inline",
+          "new": "--btn-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--surface--padding",
+          "new": "--surface-padding",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--card-content-padding",
+          "new": "--card-padding",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob, named for what it pads: the card."
+        },
+        {
+          "old": "--peek-height",
+          "new": "--collapsible-peek-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--peek-max-height",
+          "new": "--collapsible-peek-max-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--carousel--gap",
+          "new": "--carousel-gap",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Public knob: --{component}-{property}."
+        },
+        {
+          "old": "--value",
+          "new": "--radial-progress-value",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Generic daisyUI-style input read by radial-progress; dropped for the scoped name.",
+          "context": {
+            "requires": "radial-progress",
+            "otherwise": "ignore"
+          }
+        },
+        {
+          "old": "--thickness",
+          "new": "--radial-progress-thickness",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Same.",
+          "context": {
+            "requires": "radial-progress",
+            "otherwise": "ignore"
+          }
+        }
+      ]
+    },
+    {
+      "id": "variables-slots",
+      "title": "CSS variables: color slots (--color-{component}[-part], --color-on-{component})",
+      "entries": [
+        {
+          "old": "--avatar-bg",
+          "new": "--color-avatar",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--avatar-color",
+          "new": "--color-on-avatar",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--avatar-ring-color",
+          "new": "--color-avatar-ring",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--avatar-status-color",
+          "new": "--color-avatar-status",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--banner-bg",
+          "new": "--color-banner",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--banner-fg",
+          "new": "--color-on-banner",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--chat-bubble-bg",
+          "new": "--color-chat-bubble",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--chat-bubble-color",
+          "new": "--color-on-chat-bubble",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--header-bg",
+          "new": "--color-header",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--header-border-color",
+          "new": "--color-header-line",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--link--color",
+          "new": "--color-link",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--surface--bg-color",
+          "new": "--color-surface",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--surface--color",
+          "new": "--color-on-surface",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--timeline-line-color",
+          "new": "--color-timeline-line",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--combobox-item-active-bg",
+          "new": "--color-combobox-active",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--combobox-item-active-color",
+          "new": "--color-on-combobox-active",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--color-input-border",
+          "new": "--color-input-line",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        },
+        {
+          "old": "--color-popover-border",
+          "new": "--color-popover-line",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Every other component takes its colors through --color-{component} and --color-on-{component} slots; edges are -line, like --color-btn-line."
+        }
+      ]
+    },
+    {
+      "id": "variables-private",
+      "title": "CSS variables: private plumbing (--_{component}-{property})",
+      "entries": [
+        {
+          "old": "--_app-shell-aside-col",
+          "new": "--_app-shell-aside-column",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--_app-shell-sidebar-col",
+          "new": "--_app-shell-sidebar-column",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--_banner-bg",
+          "new": "--_banner-background",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--_banner-px",
+          "new": "--_banner-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--_banner-py",
+          "new": "--_banner-padding-block",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--_toc-link-px",
+          "new": "--_toc-link-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--accordion-flush--border-width",
+          "new": "--_accordion-flush-border-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--accordion-flush--padding-inline",
+          "new": "--_accordion-flush-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert--font-size",
+          "new": "--_alert-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert--height",
+          "new": "--_alert-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert--line-height",
+          "new": "--_alert-line-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert--outline-color",
+          "new": "--_alert-outline-color",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert--outline-style",
+          "new": "--_alert-outline-style",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert--outline-width",
+          "new": "--_alert-outline-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert--padding-block",
+          "new": "--_alert-padding-block",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert--padding-inline",
+          "new": "--_alert-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert--radius",
+          "new": "--_alert-radius",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert--width",
+          "new": "--_alert-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--alert-variant-text",
+          "new": "--_alert-variant-text",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--avatar-font-size",
+          "new": "--_avatar-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--avatar-radius",
+          "new": "--_avatar-radius",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--avatar-ring-offset",
+          "new": "--_avatar-ring-offset",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--avatar-ring-width",
+          "new": "--_avatar-ring-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--avatar-status-offset",
+          "new": "--_avatar-status-offset",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--avatar-status-size",
+          "new": "--_avatar-status-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--avatar-status-visible",
+          "new": "--_avatar-status-visible",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge--font-size",
+          "new": "--_badge-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge--height",
+          "new": "--_badge-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge--line-height",
+          "new": "--_badge-line-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge--outline-color",
+          "new": "--_badge-outline-color",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge--outline-style",
+          "new": "--_badge-outline-style",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge--outline-width",
+          "new": "--_badge-outline-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge--padding-block",
+          "new": "--_badge-padding-block",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge--padding-inline",
+          "new": "--_badge-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge--radius",
+          "new": "--_badge-radius",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge--width",
+          "new": "--_badge-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge-circle--padding-block",
+          "new": "--_badge-circle-padding-block",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge-square--padding-block",
+          "new": "--_badge-square-padding-block",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--badge-variant-text",
+          "new": "--_badge-variant-text",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--bg",
+          "new": "--_btn-background",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--bg-hover",
+          "new": "--_btn-background-hover",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--bg-press",
+          "new": "--_btn-background-pressed",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--border-color",
+          "new": "--_btn-border-color",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--border-style",
+          "new": "--_btn-border-style",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--border-width",
+          "new": "--_btn-border-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--display",
+          "new": "--_btn-display",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--fg",
+          "new": "--_btn-foreground",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--fs",
+          "new": "--_btn-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--h",
+          "new": "--_btn-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--max-width",
+          "new": "--_btn-max-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--radius",
+          "new": "--_btn-radius",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--role-hover",
+          "new": "--_btn-role-hover",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--role-press",
+          "new": "--_btn-role-pressed",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--selected",
+          "new": "--_btn-selected",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--shape-padding-inline",
+          "new": "--_btn-shape-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--tint",
+          "new": "--_btn-tint",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--tint-hover",
+          "new": "--_btn-tint-hover",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--tint-press",
+          "new": "--_btn-tint-pressed",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn--width",
+          "new": "--_btn-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--btn-variant-text",
+          "new": "--_btn-variant-text",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--card--border-width",
+          "new": "--_card-border-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--card--shadow",
+          "new": "--_card-shadow",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--card-content-font-size",
+          "new": "--_card-content-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--card-title-font-size",
+          "new": "--_card-title-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--carousel-item--snap",
+          "new": "--_carousel-item-snap",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--chat-bubble-font-size",
+          "new": "--_chat-bubble-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--chat-bubble-padding-block",
+          "new": "--_chat-bubble-padding-block",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--chat-bubble-padding-inline",
+          "new": "--_chat-bubble-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--checkbox--aspect-ratio",
+          "new": "--_checkbox-aspect-ratio",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--checkbox--bg-color",
+          "new": "--_checkbox-background",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--checkbox--box-shadow",
+          "new": "--_checkbox-box-shadow",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--checkbox--height",
+          "new": "--_checkbox-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--checkbox--padding",
+          "new": "--_checkbox-padding",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--checkbox--radius",
+          "new": "--_checkbox-radius",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--checkbox--width",
+          "new": "--_checkbox-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--combobox-list--opacity",
+          "new": "--_combobox-list-opacity",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--combobox-list--pointer-events",
+          "new": "--_combobox-list-pointer-events",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--combobox-list--transform",
+          "new": "--_combobox-list-transform",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--divider--flex-direction",
+          "new": "--_divider-flex-direction",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--divider--height",
+          "new": "--_divider-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--divider--margin",
+          "new": "--_divider-margin",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--divider--width",
+          "new": "--_divider-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--divider-dash-length",
+          "new": "--_divider-dash-length",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--divider-direction",
+          "new": "--_divider-direction",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--divider-gap-length",
+          "new": "--_divider-gap-length",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--drawer--dir",
+          "new": "--_drawer-direction",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--drawer--from-x",
+          "new": "--_drawer-from-x",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--drawer--from-y",
+          "new": "--_drawer-from-y",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--header-blur",
+          "new": "--_header-blur",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--header-padding-block",
+          "new": "--_header-padding-block",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--header-position",
+          "new": "--_header-position",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--header-shadow",
+          "new": "--_header-shadow",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--indicator-tx",
+          "new": "--_indicator-translate-x",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--indicator-ty",
+          "new": "--_indicator-translate-y",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--input--fs",
+          "new": "--_input-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--input--h",
+          "new": "--_input-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--input--radius",
+          "new": "--_input-radius",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--input-disabled--bg-color",
+          "new": "--_input-disabled-background",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--input-disabled--border-color",
+          "new": "--_input-disabled-border-color",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--input-disabled--color",
+          "new": "--_input-disabled-color",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--input-disabled--cursor",
+          "new": "--_input-disabled-cursor",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--input-disabled--opacity",
+          "new": "--_input-disabled-opacity",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--input-disabled--pointer-events",
+          "new": "--_input-disabled-pointer-events",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--input-disabled--user-select",
+          "new": "--_input-disabled-user-select",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--join-ee",
+          "new": "--_join-end-end",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--join-es",
+          "new": "--_join-end-start",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--join-radius",
+          "new": "--_join-radius",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--join-se",
+          "new": "--_join-start-end",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--join-ss",
+          "new": "--_join-start-start",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--kbd--font-size",
+          "new": "--_kbd-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--kbd--padding-block",
+          "new": "--_kbd-padding-block",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--kbd--padding-inline",
+          "new": "--_kbd-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--link-text-size",
+          "new": "--_link-text-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--loading--color",
+          "new": "--_loading-color",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--loading--size",
+          "new": "--_loading-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--loading--thickness",
+          "new": "--_loading-thickness",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--marquee--axis",
+          "new": "--_marquee-axis",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--marquee--direction",
+          "new": "--_marquee-direction",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--marquee--play-state",
+          "new": "--_marquee-play-state",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--menu--selected",
+          "new": "--_menu-selected",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--menu-horizontal--padding-inline-end",
+          "new": "--_menu-horizontal-padding-inline-end",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--menu-title--padding-block",
+          "new": "--_menu-title-padding-block",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--modal-content--opacity",
+          "new": "--_modal-content-opacity",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--modal-content--scale",
+          "new": "--_modal-content-scale",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--modal-content--translate",
+          "new": "--_modal-content-translate",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--modal-slide--scale",
+          "new": "--_modal-slide-scale",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--modal-slide--translate",
+          "new": "--_modal-slide-translate",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--popover--anchor-name",
+          "new": "--_popover-anchor-name",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--popover--position-area",
+          "new": "--_popover-position-area",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--popover--position-try",
+          "new": "--_popover-position-try",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--popover-hover--opacity",
+          "new": "--_popover-hover-opacity",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--popover-hover--transition-delay",
+          "new": "--_popover-hover-transition-delay",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--popover-hover--visibility",
+          "new": "--_popover-hover-visibility",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--popover-placement--mb",
+          "new": "--_popover-placement-margin-bottom",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--popover-placement--me",
+          "new": "--_popover-placement-margin-inline-end",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--popover-placement--ms",
+          "new": "--_popover-placement-margin-inline-start",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--popover-placement--mt",
+          "new": "--_popover-placement-margin-top",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--radial-progress--font-size",
+          "new": "--_radial-progress-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--radio--box-shadow",
+          "new": "--_radio-box-shadow",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--radio--height",
+          "new": "--_radio-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--radio--padding",
+          "new": "--_radio-padding",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--radio--radius",
+          "new": "--_radio-radius",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--radio--width",
+          "new": "--_radio-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--range--height",
+          "new": "--_range-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--range--thumb-size",
+          "new": "--_range-thumb-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--rate--fill",
+          "new": "--_rating-fill",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--rate--mask-position",
+          "new": "--_rating-mask-position",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--rate--mask-size",
+          "new": "--_rating-mask-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--rate--size",
+          "new": "--_rating-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--rate--width",
+          "new": "--_rating-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--select--fs",
+          "new": "--_select-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--select--h",
+          "new": "--_select-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--sidebar-item--current",
+          "new": "--_sidebar-item-current",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--sidebar-px",
+          "new": "--_sidebar-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--sidebar-rail-offset",
+          "new": "--_sidebar-rail-offset",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--status--size",
+          "new": "--_status-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--step--font-size",
+          "new": "--_step-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--step--size",
+          "new": "--_step-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tab--fs",
+          "new": "--_tab-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tab--h",
+          "new": "--_tab-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tab--inset",
+          "new": "--_tab-inset",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tabs--display",
+          "new": "--_tabs-display",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tag--font-size",
+          "new": "--_tag-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tag--padding-block",
+          "new": "--_tag-padding-block",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tag--padding-inline",
+          "new": "--_tag-padding-inline",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tag--ring",
+          "new": "--_tag-ring",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tag-variant-text",
+          "new": "--_tag-variant-text",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--textarea--fs",
+          "new": "--_textarea-font-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--textarea--h",
+          "new": "--_textarea-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--textarea--min-height",
+          "new": "--_textarea-min-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--timeline-after--start",
+          "new": "--_timeline-after-start",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--timeline-after--transform",
+          "new": "--_timeline-after-transform",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--timeline-item--cols",
+          "new": "--_timeline-item-columns",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--toast-slide--translate",
+          "new": "--_toast-slide-translate",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--toc-link--current",
+          "new": "--_toc-link-current",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "3.0-dev",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--toggle--height",
+          "new": "--_toggle-height",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--toggle--thumb-size",
+          "new": "--_toggle-thumb-size",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--toggle--width",
+          "new": "--_toggle-width",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tooltip-content",
+          "new": "--_tooltip-content",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tooltip-placement",
+          "new": "--_tooltip-placement",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        },
+        {
+          "old": "--tooltip-tail",
+          "new": "--_tooltip-tail",
+          "type": "css-variable",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working."
+        }
+      ]
+    },
+    {
+      "id": "variables-internal",
+      "title": "CSS variables: unscoped or unused (Frutjam source only)",
+      "entries": [
+        {
+          "old": "--digits",
+          "new": "--_countdown-digits",
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Generic unscoped name; scoped and private. The codemod never touches user files for it (too generic to be sure it is Frutjam's)."
+        },
+        {
+          "old": "--x-center",
+          "new": "--_navbar-x-center",
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Generic unscoped name; scoped and private. The codemod never touches user files for it (too generic to be sure it is Frutjam's)."
+        },
+        {
+          "old": "--x-start",
+          "new": "--_navbar-x-start",
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Generic unscoped name; scoped and private. The codemod never touches user files for it (too generic to be sure it is Frutjam's)."
+        },
+        {
+          "old": "--x-end",
+          "new": "--_navbar-x-end",
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Generic unscoped name; scoped and private. The codemod never touches user files for it (too generic to be sure it is Frutjam's)."
+        },
+        {
+          "old": "--y-center",
+          "new": "--_navbar-y-center",
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Generic unscoped name; scoped and private. The codemod never touches user files for it (too generic to be sure it is Frutjam's)."
+        },
+        {
+          "old": "--y-start",
+          "new": "--_navbar-y-start",
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Generic unscoped name; scoped and private. The codemod never touches user files for it (too generic to be sure it is Frutjam's)."
+        },
+        {
+          "old": "--y-end",
+          "new": "--_navbar-y-end",
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Generic unscoped name; scoped and private. The codemod never touches user files for it (too generic to be sure it is Frutjam's)."
+        },
+        {
+          "old": "--border",
+          "new": "--_join-border-width",
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Generic unscoped name; scoped and private. The codemod never touches user files for it (too generic to be sure it is Frutjam's)."
+        },
+        {
+          "old": "--mask-tooltip",
+          "new": "--_tooltip-mask",
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Generic unscoped name; scoped and private. The codemod never touches user files for it (too generic to be sure it is Frutjam's)."
+        },
+        {
+          "old": "--fj-tooltip-scope",
+          "new": null,
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Defined, never read: removed."
+        },
+        {
+          "old": "--join-item",
+          "new": null,
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Defined, never read: removed."
+        },
+        {
+          "old": "--slide-up",
+          "new": null,
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Defined, never read: removed."
+        },
+        {
+          "old": "--slide-down",
+          "new": null,
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Defined, never read: removed."
+        },
+        {
+          "old": "--slide-start",
+          "new": null,
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Defined, never read: removed."
+        },
+        {
+          "old": "--slide-end",
+          "new": null,
+          "type": "css-variable",
+          "action": "internal",
+          "check": false,
+          "released": "2.x",
+          "why": "Defined, never read: removed."
+        }
+      ]
+    }
+  ],
+  "shapes": {
+    "meaning": {
+      "square": "Looks like a square. On components with a natural width (btn, badge, input) it makes them 1:1 at every size, with the default corners. On 1:1 components (avatar, checkbox, radio) it gives the smallest corners, the theme's --border-radius.",
+      "circle": "A circle: 1:1 and fully round.",
+      "pill": "Fully round ends at the natural width.",
+      "rounded": "Rounded corners, never fully round: 1.5× the component's default radius, at most 40% of its single-line height, never less than the default. On tag, whose default is the pill, it is the one shape with corners."
+    },
+    "values": "Default theme: --border-radius 4px, --radius-field 8px. Every value scales with the theme radius except the pill and the circle.",
+    "components": {
+      "btn": {
+        "default": "8px",
+        "square": "1:1, 8px",
+        "circle": "1:1, round",
+        "pill": "round ends",
+        "rounded": "12px; 11.2px at xs (was a no-op)"
+      },
+      "input": {
+        "default": "8px",
+        "square": "1:1, 8px",
+        "pill": "round ends",
+        "rounded": "12px; 11.2px at xs (new)"
+      },
+      "badge": {
+        "default": "8px",
+        "square": "1:1, 8px",
+        "circle": "1:1, round",
+        "pill": "round ends",
+        "rounded": "8px at xs, 9.4px at sm, 12px from md (was the pill)"
+      },
+      "alert": {
+        "default": "8px",
+        "pill": "round ends",
+        "rounded": "10.4px at xs, 11.8px at sm, 12px from md (was the pill)"
+      },
+      "tag": {
+        "default": "round ends",
+        "pill": "round ends (new, explicit default)",
+        "rounded": "6px (was tag-square)"
+      },
+      "avatar": {
+        "default": "circle",
+        "square": "4px",
+        "rounded": "12px",
+        "circle": "circle"
+      },
+      "checkbox": {
+        "default": "6px",
+        "square": "4px (was 6px, the default)",
+        "circle": "round"
+      },
+      "radio": {
+        "default": "circle (was 6px)",
+        "square": "4px (was 8px)",
+        "circle": "round"
+      },
+      "surface": {
+        "default": "0",
+        "rounded": "8px"
+      },
+      "skeleton": {
+        "default": "8px",
+        "circle": "1:1, round"
+      }
+    },
+    "notOffered": {
+      "alert-square, alert-circle": "an alert is a block of text",
+      "input-circle": "no use for a round text field",
+      "checkbox-rounded, radio-rounded": "at 12–32px nothing fits between the default and a circle",
+      "tag-square, tag-circle": "a tag holds text",
+      "avatar-pill": "an avatar is 1:1"
+    },
+    "override": "Tailwind's rounded-* overrides the radius of any component; rounded-field (new) is the theme's control radius."
+  },
+  "publicVariables": {
+    "rule": "A variable is public if someone would reasonably set it on one element; it is then --{component}-{property}, documented, and stable. Theme slots (--color-{component}…, --radius-{component}) and theme tokens are public for theme authors. Everything else is --_{component}-{property}: private, may change in any release.",
+    "knobs": {
+      "--countdown-value": "The number a countdown digit shows.",
+      "--radial-progress-value": "Progress, 0–100.",
+      "--radial-progress-thickness": "Ring thickness.",
+      "--radial-progress-size": "Diameter, for a dial outside the size scale.",
+      "--marquee-gap": "Space between repeated items.",
+      "--marquee-duration": "Time for one loop.",
+      "--toast-width": "Width of a toast.",
+      "--btn-padding-inline": "Horizontal padding of one button.",
+      "--surface-padding": "Padding of a surface.",
+      "--card-padding": "Padding of the card body.",
+      "--collapsible-peek-height": "Height shown while a peek collapsible is closed.",
+      "--collapsible-peek-max-height": "Height it opens to.",
+      "--carousel-gap": "Space between slides.",
+      "--avatar-size": "Width and height of an avatar outside the size scale.",
+      "--header-height": "Height of a header.",
+      "--chat-bubble-radius": "Corner radius of a chat bubble.",
+      "--toc-indent": "Indent per table-of-contents level.",
+      "--app-shell-sidebar": "Sidebar column width.",
+      "--app-shell-aside": "Aside column width.",
+      "--app-shell-header": "Header row height.",
+      "--app-shell-gutter": "Page gutter."
+    },
+    "themeTokens": [
+      "--border-radius",
+      "--radius-field",
+      "--size-field-*",
+      "--text-field-*",
+      "--color-*",
+      "--elevation-*",
+      "--focus-ring-width",
+      "--focus-ring-offset",
+      "--disabled-opacity",
+      "--scheme-color",
+      "--heading-*",
+      "--body-size",
+      "--body-leading",
+      "--helper-size",
+      "--helper-leading",
+      "--caption-size",
+      "--caption-leading"
+    ]
+  },
+  "additions": [
+    {
+      "name": "border-{role}-strong, divide-{role}-strong",
+      "type": "utility",
+      "why": "Opt-in 3:1 edge in a role color (--color-{role}-line)."
+    },
+    {
+      "name": "text-muted, text-subtle, bg-raised, bg-sunken, border-strong, divide-strong",
+      "type": "utility",
+      "why": "Short token utilities."
+    },
+    {
+      "name": "rating-{role}",
+      "type": "class",
+      "why": "Color set once on .rating (or on a standalone rating-item)."
+    },
+    {
+      "name": "mask-shape-{shape}",
+      "type": "class",
+      "why": "The renamed shape family."
+    },
+    {
+      "name": "alert-rounded, badge-rounded",
+      "type": "class",
+      "why": "Redefined: softer corners, never fully round (2.x names are rewritten to -pill first)."
+    },
+    {
+      "name": "input-rounded, tag-pill",
+      "type": "class",
+      "why": "Complete the shape set."
+    },
+    {
+      "name": "surface-soft, surface-strong",
+      "type": "class",
+      "why": "Replace surface-1 and surface-2."
+    },
+    {
+      "name": "combobox, combobox-neutral",
+      "type": "class",
+      "why": "Root class, to carry combobox-open and the color; neutral completes the roles."
+    },
+    {
+      "name": "rounded-field",
+      "type": "utility",
+      "why": "The theme's control radius (--radius-field), for use with rounded-* overrides."
+    },
+    {
+      "name": "@utility for selector-only state classes",
+      "type": "class",
+      "why": "collapsible-open, drawer-open, swap-on/off/active/indeterminate, tooltip-open, combobox-open, combobox-active: visible to IntelliSense, the inventory and the prefix."
+    }
+  ],
+  "unchanged": [
+    "mask, mask-half-1, mask-half-2 (not shapes, no clash)",
+    "--color-body (paragraph and list color; only its text-base utility goes)",
+    "base-50…950 (the themed gray scale)",
+    "{role}-50…950 for the other seven roles",
+    "bg-neutral, btn-neutral, text-on-neutral, neutral-soft and every other neutral role class",
+    "border-{role} (the role color)",
+    "canvas, base-hover/pressed/selected, line, ring, tint-* utilities",
+    "every --color-{component}… and --radius-{component} slot not listed",
+    "empty-state-description, stat-desc (stat-desc is daisyUI's name and shipped)",
+    "--color-toggle-checked (--color-checkbox-active is an edge color, not the same thing)"
+  ]
+}
