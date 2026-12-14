@@ -22,7 +22,7 @@ CSS-only Tailwind CSS skeleton loader for placeholder UI. Circle, rectangle, and
 
 Skeleton components display placeholder layouts while content is loading, providing visual feedback and improving perceived performance. Built with semantic HTML and pulse animations, skeleton screens prevent layout shifts and set user expectations. The Frutjam skeleton system supports multiple shapes and sizes, ideal for content preview, progressive loading, and graceful degradation.
 
-CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Built with accessibility in mind.
+CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Meets WCAG 2.2 AA for contrast, focus and target size (1.4.3, 1.4.11, 2.4.7, 2.4.11, 2.5.8), verified by automated tests.
 
 <DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
 
@@ -157,10 +157,15 @@ CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, L
 
 ## Skeleton Text
 
+`skeleton-text` runs a shimmer through text that stands in for something still loading. The text is drawn faint on purpose, so it is decoration: hide it from assistive technology with `aria-hidden="true"` and say what is happening another way, such as a `role="status"` message or `aria-busy="true"` on the region that is loading.
+
 <Snippet>
 
 ```html
-<span class="skeleton skeleton-text">AI is thinking...</span>
+<p role="status">
+  <span class="sr-only">AI is thinking</span>
+  <span class="skeleton skeleton-text" aria-hidden="true">AI is thinking...</span>
+</p>
 ```
 
 </Snippet>

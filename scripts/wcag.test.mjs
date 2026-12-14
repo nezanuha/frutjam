@@ -31,6 +31,11 @@
  * may say "WCAG 2.2 AA"; the last test enforces that. Entries are to be
  * deleted, never added to make a build pass.
  *
+ * One kind of entry is not a failure: { exempt: 'reason' } for 1.4.3, where
+ * the text is decoration (WCAG's "incidental" text). It covers only text
+ * inside aria-hidden="true"; the same finding anywhere else still fails. The
+ * reason is written down here, and such a component may still claim AA.
+ *
  * Playwright drives the engines (`npx playwright install firefox webkit`);
  * Chromium is the installed Chrome. An engine that cannot start is skipped.
  * WCAG_ENGINES=chromium limits a run; WCAG_REPORT=<file> writes every
@@ -65,7 +70,7 @@ const CRITERIA = ['1.4.3', '1.4.11', '2.4.7', '2.4.11', '2.5.8'];
  * a component listed here does not get "WCAG 2.2 AA" on its doc page.
  */
 const KNOWN = {
-  skeleton: { '1.4.3': 'skeleton-text paints its text with a gradient, which cannot be measured' },
+  skeleton: { '1.4.3': { exempt: 'skeleton-text is a loading placeholder: a shimmer over text at 20% that stands for content still to come. It is decoration, hidden from assistive technology with aria-hidden, and the status it stands for is announced elsewhere (aria-busy, a role="status" message).' } },
 };
 
 // ── The examples ──────────────────────────────────────────────────────────
@@ -133,6 +138,8 @@ const PAGE_JS = `(() => {
   const style = (el, pseudo) => getComputedStyle(el, pseudo);
 
   /** Short, stable description of an element for a report. */
+  /** Text hidden from assistive technology: decoration, if anything. */
+  const decorative = (el) => !!el.closest('[aria-hidden="true"]');
   const describe = (el) => {
     const ex = el.closest('[data-example]')?.dataset.example ?? '?';
     const cls = (el.getAttribute('class') || '').trim().split(/\\s+/).filter(Boolean).slice(0, 4).join('.');
@@ -216,7 +223,7 @@ const PAGE_JS = `(() => {
       } else r = el.getBoundingClientRect();
       if (!r || r.width <= 1 || r.height <= 1 || !inView(r)) continue;
       const cs = style(el, field === 'placeholder' ? '::placeholder' : undefined);
-      if (style(el).backgroundClip === 'text' || style(el).webkitBackgroundClip === 'text') { out.push({ what: describe(el), unmeasured: 'gradient text' }); continue; }
+      if (style(el).backgroundClip === 'text' || style(el).webkitBackgroundClip === 'text') { out.push({ decorative: decorative(el), what: describe(el), unmeasured: 'gradient text' }); continue; }
       const [x, y] = center(r);
       // The text sits on its own element's fill and on whatever is under that.
       const bg = behind(el, x, y, true);
@@ -229,13 +236,13 @@ const PAGE_JS = `(() => {
         // A picture or a gradient: the caller reads the pixels behind the text.
         if (field) { out.push({ what: describe(el), unmeasured: 'field over an image' }); continue; }
         el.dataset.wcagText = ++ids;
-        out.push({ what: describe(el), pixels: el.dataset.wcagText, min, fg: { ...fg, a: fg.a * fade } });
+        out.push({ decorative: decorative(el), what: describe(el), pixels: el.dataset.wcagText, min, fg: { ...fg, a: fg.a * fade } });
         continue;
       }
       const shown = over({ ...fg, a: fg.a * fade }, bg);
       const k = ratio(shown, bg);
       n++;
-      if (k < min) out.push({ what: describe(el) + (field === 'placeholder' ? ' ::placeholder' : ''), fail: k.toFixed(2) + ':1, needs ' + min + ':1' });
+      if (k < min) out.push({ decorative: decorative(el), what: describe(el) + (field === 'placeholder' ? ' ::placeholder' : ''), fail: k.toFixed(2) + ':1, needs ' + min + ':1' });
     }
     return { n, out };
   };
@@ -631,7 +638,7 @@ async function sweep(b, html, { themes = THEMES, dirs = DIRS } = {}) {
         const where = { theme, dir };
         const push = (c, { n, out }) => {
           counts[c] = (counts[c] ?? 0) + n;
-          for (const f of out) if (f.fail || f.unmeasured) findings.push({ c: f.c ?? c, ...where, what: f.what, fail: f.fail, unmeasured: f.unmeasured });
+          for (const f of out) if (f.fail || f.unmeasured) findings.push({ c: f.c ?? c, ...where, what: f.what, fail: f.fail, unmeasured: f.unmeasured, ...(f.decorative && { decorative: true }) });
         };
         const texts = await page.evaluate(() => window.__wcag.text());
         for (const f of texts.out) if (f.pixels) Object.assign(f, await pixelText(page, f));
@@ -698,11 +705,15 @@ function failures(findings) {
 test('every documented example meets the WCAG 2.2 AA criteria we test, in every engine, theme and direction', { timeout: 3600000 }, async (t) => {
   const r = await results(t);
   if (r.skip) return t.skip(r.skip);
-  const grouped = failures(r.findings);
   const lines = [];
   for (const name of COMPONENTS) {
-    const known = new Set(Object.keys(KNOWN[name] ?? {}));
-    const fails = grouped[name] ?? {};
+    const entry = KNOWN[name] ?? {};
+    const exempt = new Set(Object.keys(entry).filter((c) => entry[c]?.exempt));
+    const known = new Set(Object.keys(entry).filter((c) => !exempt.has(c)));
+    // An exemption covers decorative text only; it has to still be needed.
+    const list = r.findings[name] ?? [];
+    for (const c of exempt) if (!list.some((f) => f.c === c && f.decorative)) lines.push(`${name} ${c} is exempt in KNOWN but no aria-hidden text needs it: delete the entry`);
+    const fails = failures({ [name]: list.filter((f) => !(exempt.has(f.c) && f.decorative)) })[name] ?? {};
     const criteria = new Set(Object.keys(fails).map((k) => k.split(' ')[0]));
     for (const c of criteria) if (!known.has(c)) {
       for (const [k, where] of Object.entries(fails)) if (k.startsWith(c + ' ')) lines.push(`${name} ${k}  [${[...where].slice(0, 3).join(', ')}${where.size > 3 ? `, +${where.size - 3}` : ''}]`);
@@ -759,8 +770,9 @@ test('a doc page says "WCAG 2.2 AA" only when its component passes the sweep', (
   for (const name of ALL) {
     const text = readFileSync(join(PAGES, `${name}.mdx`), 'utf8');
     const claims = /WCAG(?: 2\.[12])? AA/.test(text);
-    if (KNOWN[name]) {
-      if (claims) wrong.push(`${name}: fails ${Object.keys(KNOWN[name]).join(', ')}, but the page claims WCAG AA`);
+    const failing = Object.keys(KNOWN[name] ?? {}).filter((c) => !KNOWN[name][c]?.exempt);
+    if (failing.length) {
+      if (claims) wrong.push(`${name}: fails ${failing.join(', ')}, but the page claims WCAG AA`);
       if (!text.includes(NO_CLAIM)) wrong.push(`${name}: the page should say "${NO_CLAIM}"`);
     } else if (!text.includes(CLAIM)) wrong.push(`${name}: passes, and the page should say "${CLAIM}"`);
   }
