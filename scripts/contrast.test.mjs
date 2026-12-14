@@ -11,7 +11,8 @@
  *
  *  1. Variant labels: every tag/badge/btn/alert style in every color, 4.5:1.
  *  2. Tokens and control boundaries: the semantic text tokens at 4.5:1 on
- *     every surface, line-strong and the focus ring at 3:1 (WCAG 1.4.11), and
+ *     every surface, line-strong, each role's -line and the focus ring at 3:1
+ *     (WCAG 1.4.11), and
  *     the real controls measured as rendered: input/textarea/select borders,
  *     the checkbox ring, the radio outline, the toggle track and thumb, the
  *     range track and thumb, placeholders, and the components whose secondary
@@ -136,7 +137,7 @@ function buildBoundaryPage(theme) {
     for (const tok of TEXT_TOKENS) {
       cells.push(`<span ${probe(`text ${tok} ${on}`, 'color', T)} style="color:var(--color-${tok})">Aa</span>`);
     }
-    for (const tok of ['line-strong', 'ring']) {
+    for (const tok of ['line-strong', 'ring', ...ROLES.map((r) => `${r}-line`)]) {
       cells.push(`<i ${probe(`${tok} ${on}`, 'bg', N)} ${swatch.replace('var(--c)', `var(--color-${tok})`)}></i>`);
     }
 

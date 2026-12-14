@@ -76,19 +76,16 @@ const KNOWN = {
     '2.4.7': 'diff-resizer (role=slider) shows no focus indicator',
   },
   hero: { '1.4.3': 'the overlay example puts text-on-neutral on a half-transparent overlay over a light surface: about 3.5:1' },
-  input: { '1.4.11': 'input-warning edge 2.9:1 in the light themes; input-soft and input-ghost have no 3:1 edge' },
-  radio: { '1.4.11': 'radio-warning edge 2.9:1 in the light themes' },
+  input: { '1.4.11': 'input-soft and input-ghost have no 3:1 edge' },
   range: {
     '1.4.11': 'colored tracks about 1.3:1; range-warning thumb on its track 1.7:1; the thumb ring is thin in pixels',
     '2.4.7': 'WebKit shows no ring on some range thumbs',
   },
-  select: { '1.4.11': 'select-warning edge 2.9:1 in the light themes; select-soft and select-ghost have no 3:1 edge' },
-  skeleton: { '1.4.3': 'skeleton-text paints its text with a gradient, which cannot be measured' },
-  stat: { '1.4.3': 'stat-warning stat-value about 1.9:1 in the light themes' },
+  select: { '1.4.11': 'select-soft and select-ghost have no 3:1 edge' },
+  skeleton: { '1.4.3': 'skeleton-text paints its text with a gradient, which cannot be measured' },
   swap: { '2.4.7': 'a swap that is also a badge loses its ring: the badge sets outline-style and swap\'s ring is in :where()' },
   tag: { '1.4.3': 'tag-remove × on a colored tag 3.5–4.5:1', '1.4.11': 'the tag-remove ring on a colored tag about 1.2:1' },
-  textarea: { '1.4.11': 'textarea-warning edge 2.9:1 in the light themes; textarea-soft and textarea-ghost have no 3:1 edge' },
-  toggle: { '1.4.11': 'toggle-warning track and thumb under 3:1; the thumb on a checked track 2.7–3.0:1 in the dark themes' },
+  textarea: { '1.4.11': 'textarea-soft and textarea-ghost have no 3:1 edge' },
 };
 
 // ── The examples ──────────────────────────────────────────────────────────
