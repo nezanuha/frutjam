@@ -68,7 +68,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Through the Tailwind plugin, a rule could lose a nested block**: the plugin stores rules as objects, and of two identical nested blocks in one rule only the last survived. `join` lost the rule that rounds its items' outer corners, because `@apply join-horizontal` adds a second `& .join-item` block. Duplicates are merged now, keeping their order.
 - **Through the Tailwind plugin, the collapsible arrow ignored reduced motion**: the rule that stops its transition went out as a base rule, below the transition it overrides. It is part of the utility now.
 - **`drawer-start` and `drawer-end` slid in from the wrong side in right-to-left layouts**: the panel sat on the inline side, but its slide was physical, so in RTL a start drawer on the right flew in from the left across the page. The slide follows the writing direction now; `drawer-top` and `drawer-bottom` are unchanged.
-- **The breadcrumb separator pointed down in right-to-left layouts**: its borders follow the writing direction, but the rotation for RTL was still the one for physical borders. It points left now, toward the next item.
 - **`-warning` edges, toggle thumbs and stat values fell below WCAG contrast**: the warning yellow is 1.7:1 on a light page and its hover step 2.7:1, so the `-warning` edge of `input`, `select`, `textarea` and `radio`, the `toggle-warning` track and the `stat-warning` value failed 1.4.11 or 1.4.3, and the white toggle thumb was 2.7–3.0:1 on a checked track in the dark themes. New tokens `--color-{role}-line` (`primary-line` … `error-line`) give each role a color for edges and tracks that is at least 3:1 on every surface: the hover step, except warning in light themes, which takes `warning-700`. Colored field and radio edges (at rest and focused) and toggle tracks use them; the toggle thumb is the page color, so it clears 3:1 on every track; `stat-{role}` values use the `-text` colors. `contrast.test.mjs` measures every `-line` token on every surface.
 - **`-soft` and `-ghost` fields did not show where the field was**: `input-soft`, `select-soft` and `textarea-soft` had only a fill at 1.2–1.4:1 against the page, and the `-ghost` styles nothing at all until focused (WCAG 1.4.11). They keep their fill or their open look and draw an underline in the field's edge color, `line-strong` or the role's `-line`, at least 3:1. `textarea-soft` had no fill on a plain textarea either: it read a variable only the color classes set.
 - **Colored ranges could not be seen, and WebKit cut the thumb's focus ring**: `range-primary` to `range-error` drew the track in the role's soft tint, about 1.3:1 on the page, and `range-warning`'s thumb was 1.7:1 on it (WCAG 1.4.11). The track is the role's `-line` now, and the thumb the page color with a 2px rim in the same `-line`, so the track is at least 3:1 on the page and the thumb on the track. A range is 8px taller, room for the 2px ring 2px out: WebKit clipped the ring to the range's own box, top and bottom.
@@ -76,6 +75,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`chat-header` and `chat-footer` were about 3.4:1 in the light themes**: they faded the text with `opacity: 0.5` (WCAG 1.4.3). They use `on-base-muted` now.
 - **The `hero` overlay example was about 3.5:1**: it put `text-on-neutral` on the default half-strength gray `hero-overlay` over a light surface, and its `bg-opacity-60` is not a Tailwind 4 class (WCAG 1.4.3). The example now puts the overlay over a background image, in `bg-neutral/70`: at least 6.5:1 for `text-on-neutral` over any image in every built-in theme.
 - **The `skeleton-text` example read as content**: its faint shimmer text, about 1.5:1 by design, was exposed to assistive technology as if it were the answer itself. The example marks it `aria-hidden="true"` and announces the status in a `role="status"` paragraph with screen-reader text, and the page says to do the same.
+
+## [2.5.1] - 2026-12-14
+
+### Fixed
+
+- **The breadcrumb separator pointed down in right-to-left layouts**: since 1.10.0 its borders follow the writing direction, but the rotation for RTL was still the one written for physical borders, so on a `dir="rtl"` page the chevron between items pointed down. It points left now, toward the next item. Left-to-right pages are unchanged. A test now works out where the separator points from the built CSS, in both directions.
 
 ## [2.5.0] - 2026-12-13
 
@@ -772,7 +777,8 @@ A fix release. It is a minor version rather than a patch because some of the fix
 
 ---
 
-[Unreleased]: https://github.com/nezanuha/frutjam/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/nezanuha/frutjam/compare/v2.5.1...HEAD
+[2.5.1]: https://github.com/nezanuha/frutjam/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/nezanuha/frutjam/compare/v2.4.3...v2.5.0
 [2.4.3]: https://github.com/nezanuha/frutjam/compare/v2.4.2...v2.4.3
 [2.4.2]: https://github.com/nezanuha/frutjam/compare/v2.4.1...v2.4.2
