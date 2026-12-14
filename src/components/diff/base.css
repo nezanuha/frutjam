@@ -9,6 +9,11 @@
     direction: ltr;
     container-type: inline-size;
     border-radius: calc(var(--border-radius) * 2);
+
+    &:focus-visible {
+        outline: var(--focus-ring-width) solid var(--color-ring);
+        outline-offset: var(--focus-ring-offset);
+    }
 }
 
 @utility diff-resizer {
@@ -71,6 +76,13 @@
         outline: 1px solid var(--color-line);
         outline-offset: -3px;
         translate: 50% -50%;
+    }
+
+    /* The resizer is invisible, so its focus shows on the handle: a ring
+       drawn inside the pill, on its own fill, since around it is the image. */
+    .diff:has(> .diff-resizer:focus-visible) > &::after {
+        outline: var(--focus-ring-width) solid var(--color-ring);
+        outline-offset: calc(-1 * var(--focus-ring-width) - 2px);
     }
 
     :where(&) > * {

@@ -47,7 +47,9 @@
   width: 1.125em;
   height: 1.125em;
   border-radius: 9999px;
-  background-color: --alpha(currentColor / 20%);
+  /* No fill at rest: the × is the tag's own text color on the tag, the pair
+     that is made to contrast. A tint under it would lower that. */
+  background-color: transparent;
   color: currentColor;
   cursor: pointer;
   font-size: 0.875em;
@@ -60,11 +62,13 @@
   }
 
   @variant hover-enabled {
-    background-color: --alpha(currentColor / 35%);
+    box-shadow: inset 0 0 0 1px currentColor;
   }
 
+  /* The ring sits on the tag's fill. On a colored tag --color-ring is about
+     that fill's color, so the tag colors swap in their text color. */
   @variant focus-visible {
-    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline: var(--focus-ring-width) solid var(--tag--ring, var(--color-ring));
     outline-offset: 1px;
   }
 

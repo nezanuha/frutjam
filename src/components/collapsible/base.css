@@ -1,6 +1,13 @@
 @utility collapsible {
   position: relative;
 
+  /* Keyboard focus on the hidden toggle when there is no title to ring
+     (collapsible-peek): the ring goes around the whole collapsible. */
+  &:has(> .collapsible-toggle:focus-visible):not(:has(> .collapsible-title)) {
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
   /* Open: the class, a checked toggle, [open] on <details>, or a title
      button with aria-expanded="true". */
   &:is(.collapsible-open, :has(> .collapsible-toggle:checked), [open], :has(> .collapsible-title[aria-expanded="true"])) {
@@ -54,12 +61,19 @@
   }
 }
 
-/* Hidden checkbox — associated via <label for="id">. Not visible, takes no space. */
+/* Hidden checkbox — associated via <label for="id">. Not visible, takes no
+   space and no clicks. It covers the collapsible rather than being 0×0: a
+   browser scrolls a focused element into view only if it has a box, and the
+   box is the collapsible it controls. */
 @utility collapsible-toggle {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
-  width: 0;
-  height: 0;
+  pointer-events: none;
+  appearance: none;
 }
 
 /* Add a rotating chevron to collapsible-title */

@@ -8,10 +8,15 @@
     user-select: none;
     vertical-align: middle;
 
-    /* Keyboard focus: the checkbox is invisible, so the ring goes on the swap. */
-    &:where(:focus-visible, :has(input:focus-visible)) {
+    /* Keyboard focus: the checkbox is invisible, so the ring goes on the swap.
+       :is(), not :where(): a swap that is also a badge or a button sets its own
+       outline, and the ring has to win over it. The radius stays weak so such a
+       swap keeps its shape. */
+    &:is(:focus-visible, :has(input:focus-visible)) {
         outline: var(--focus-ring-width) solid var(--color-ring);
         outline-offset: var(--focus-ring-offset);
+    }
+    &:where(:focus-visible, :has(input:focus-visible)) {
         border-radius: var(--radius-field);
     }
 

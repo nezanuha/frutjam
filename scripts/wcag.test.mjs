@@ -66,21 +66,8 @@ const CRITERIA = ['1.4.3', '1.4.11', '2.4.7', '2.4.11', '2.5.8'];
  */
 const KNOWN = {
   chat: { '1.4.3': 'chat-header is drawn at opacity 0.5: about 3.4:1 in the light themes' },
-  collapsible: {
-    '2.4.7': 'collapsible-overlay (collapsible-peek) shows no ring when its hidden toggle has focus',
-    '2.4.11': 'WebKit does not scroll a focused 0×0 collapsible-toggle into view, so its title can stay off screen',
-  },
-  combobox: { '1.4.11': 'combobox-item draws no focus ring of its own; the browser default is not verified' },
-  diff: {
-    '1.4.11': 'a focusable diff draws no focus ring of its own; the browser default is not verified',
-    '2.4.7': 'diff-resizer (role=slider) shows no focus indicator',
-  },
   hero: { '1.4.3': 'the overlay example puts text-on-neutral on a half-transparent overlay over a light surface: about 3.5:1' },
-
   skeleton: { '1.4.3': 'skeleton-text paints its text with a gradient, which cannot be measured' },
-  swap: { '2.4.7': 'a swap that is also a badge loses its ring: the badge sets outline-style and swap\'s ring is in :where()' },
-  tag: { '1.4.3': 'tag-remove × on a colored tag 3.5–4.5:1', '1.4.11': 'the tag-remove ring on a colored tag about 1.2:1' },
-
 };
 
 // ── The examples ──────────────────────────────────────────────────────────
@@ -364,7 +351,12 @@ const PAGE_JS = `(() => {
   }));
 
   const ringOf = (n, p, cs, rest) => {
-    const holderBg = (self) => { const r = n.getBoundingClientRect(); const pt = center(r); return behind(n, pt[0], pt[1], self) ?? backdrop(self ? n : n.parentElement); };
+    const holderBg = (self) => {
+      // A ring drawn inside a pseudo-element with a solid fill (the diff
+      // handle) lies on that fill, wherever the pseudo sits on its host.
+      if (self && p) { const f = parse(style(n, p).backgroundColor); if (f && f.a === 1) return f; }
+      const r = n.getBoundingClientRect(); const pt = center(r); return behind(n, pt[0], pt[1], self) ?? backdrop(self ? n : n.parentElement);
+    };
     const rings = [];
     // outline-style: auto is the browser's own ring, drawn as the platform
     // draws it; it is visible, and its colors are not the page's to report.
