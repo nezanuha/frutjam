@@ -84,13 +84,14 @@ const UTILITIES = [
   "bg-canvas", "bg-raised", "bg-sunken", "bg-base-hover", "bg-base-selected",
   "text-muted", "text-subtle",
   "border-line", "border-strong", "divide-line", "divide-strong", "ring-ring", "outline-ring",
-  "text-primary-text", "bg-base", "bg-base-500",
-  // the 2.x-style long names, which must not exist
+  "bg-base", "bg-base-500", "border-primary", "border-primary-strong", "divide-warning-strong",
+  // names that must not exist: the long token names, and -text/-line as color keys
+  "text-primary-text", "border-primary-line", "bg-warning-line",
   "text-on-base-muted", "text-on-base-subtle", "bg-base-raised", "bg-base-sunken", "border-line-strong",
   "bg-muted", "text-raised", "text-strong",
 ]
 /** Tokens that are plain colors (--color-*); the short ones below are per utility. */
-const COLOR_TOKENS = TOKENS.filter(t => !["base-raised", "base-sunken", "on-base-muted", "on-base-subtle", "line-strong"].includes(t))
+const COLOR_TOKENS = SEMANTIC.filter(t => !["base-raised", "base-sunken", "on-base-muted", "on-base-subtle", "line-strong"].includes(t))
 /** Short utility → the one declaration it makes. */
 const SHORT = {
   "text-muted": "color: var(--color-on-base-muted)",
@@ -159,7 +160,8 @@ describe("semantic tokens", () => {
   })
 
   it("has no long names and no stray utilities on the short keys", () => {
-    for (const cls of ["text-on-base-muted", "text-on-base-subtle", "bg-base-raised", "bg-base-sunken", "border-line-strong", "bg-muted", "text-raised", "text-strong"]) {
+    for (const cls of ["text-on-base-muted", "text-on-base-subtle", "bg-base-raised", "bg-base-sunken", "border-line-strong", "bg-muted", "text-raised", "text-strong",
+      "text-primary-text", "border-primary-line", "bg-warning-line"]) {
       expect(rule(cssTokens, `.${cls}`), cls).toBeNull()
     }
   })
@@ -230,11 +232,17 @@ describe("semantic utilities", () => {
     ".text-subtle": "color: var(--color-on-base-subtle)",
     ".border-line": "border-color: var(--color-line)",
     ".border-strong": "border-color: var(--color-line-strong)",
-    ".text-primary-text": "color: var(--color-primary-text)",
+    ".border-primary": "border-color: var(--color-primary-500)",
+    ".border-primary-strong": "border-color: var(--color-primary-line)",
   }
   for (const [sel, decl] of Object.entries(expectations)) {
     it(`generates ${sel}`, () => expect(rule(cssTokens, sel)).toContain(decl))
   }
+
+  it("divide-{role}-strong is the role's 3:1 edge between children", () => {
+    const divide = declsWithSelectors(cssTokens, "border-color").filter(d => d.chain.some(s => s.includes("divide-warning-strong")))
+    expect(divide.map(d => d.value)).toEqual(["var(--color-warning-line)"])
+  })
 
   it("text-primary reads the role text token", () => {
     expect(cssTokens).toMatch(/\.text-primary \{\s*color: var\(--color-primary-text\);/)
@@ -286,7 +294,13 @@ describe("Tailwind JS plugin (dist/plugin.js)", () => {
     for (const t of COLOR_TOKENS) expect(extend.colors[t], t).toBe(`var(--color-${t})`)
     expect(extend.textColor).toMatchObject({ muted: "var(--color-on-base-muted)", subtle: "var(--color-on-base-subtle)" })
     expect(extend.backgroundColor).toMatchObject({ raised: "var(--color-base-raised)", sunken: "var(--color-base-sunken)" })
-    expect(extend.borderColor).toMatchObject({ strong: "var(--color-line-strong)" })
+    expect(extend.borderColor).toMatchObject({ strong: "var(--color-line-strong)", "warning-strong": "var(--color-warning-line)" })
+    for (const role of ["primary", "secondary", "accent", "neutral", "info", "success", "warning", "error"]) {
+      expect(extend.colors[role], role).toBe(`var(--color-${role}-500)`.replace("neutral-500", "neutral"))
+      expect(extend.colors[`${role}-text`], `${role}-text`).toBeUndefined()
+      expect(extend.colors[`${role}-line`], `${role}-line`).toBeUndefined()
+      expect(extend.textColor[role], role).toBe(`var(--color-${role}-text)`)
+    }
     // The bare base key is per utility, never a color: a colors.base would
     // make text-base, Tailwind's font size, a color.
     expect(extend.colors.base).toBeUndefined()
