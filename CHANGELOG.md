@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.1] - 2026-12-14
+
+### Fixed
+
+- **The breadcrumb separator pointed down in right-to-left layouts**: since 1.10.0 its borders follow the writing direction, but the rotation for RTL was still the one written for physical borders, so on a `dir="rtl"` page the chevron between items pointed down. It points left now, toward the next item. Left-to-right pages are unchanged. A test now works out where the separator points from the built CSS, in both directions.
+
 ## [2.5.0] - 2026-12-13
 
 A fix release. It is a minor version rather than a patch because some of the fixes change how correct markup looks: check the placeholders, any `dark:` utilities if you use `@plugin "frutjam"`, and `hover:text-*` / `dark:text-*` colors after upgrading.
@@ -702,7 +708,8 @@ A fix release. It is a minor version rather than a patch because some of the fix
 
 ---
 
-[Unreleased]: https://github.com/nezanuha/frutjam/compare/v2.5.0...HEAD
+[Unreleased]: https://github.com/nezanuha/frutjam/compare/v2.5.1...HEAD
+[2.5.1]: https://github.com/nezanuha/frutjam/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/nezanuha/frutjam/compare/v2.4.3...v2.5.0
 [2.4.3]: https://github.com/nezanuha/frutjam/compare/v2.4.2...v2.4.3
 [2.4.2]: https://github.com/nezanuha/frutjam/compare/v2.4.1...v2.4.2
