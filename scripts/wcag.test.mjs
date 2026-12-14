@@ -65,7 +65,6 @@ const CRITERIA = ['1.4.3', '1.4.11', '2.4.7', '2.4.11', '2.5.8'];
  * a component listed here does not get "WCAG 2.2 AA" on its doc page.
  */
 const KNOWN = {
-  chat: { '1.4.3': 'chat-header is drawn at opacity 0.5: about 3.4:1 in the light themes' },
   hero: { '1.4.3': 'the overlay example puts text-on-neutral on a half-transparent overlay over a light surface: about 3.5:1' },
   skeleton: { '1.4.3': 'skeleton-text paints its text with a gradient, which cannot be measured' },
 };
