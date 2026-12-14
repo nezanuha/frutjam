@@ -4,8 +4,11 @@
   --btn--width: var(--btn--h, var(--size-field-md));
 }
 
+/* -rounded is the same rule on every component: 1.5× the default radius, at
+   most 40% of the single-line height so it never becomes a pill, and never
+   less than the default (a theme with large corners keeps them). */
 @utility btn-rounded {
-  --btn--radius: var(--radius-btn);
+  --btn--radius: max(var(--radius-btn), min(calc(var(--radius-btn) * 1.5), calc(var(--btn--h, var(--size-field-md)) * 0.4)));
 }
 
 @utility btn-pill {

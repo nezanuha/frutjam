@@ -1,5 +1,10 @@
+/* -rounded is the same rule on every component: 1.5× the default radius, at
+   most 40% of the single-line height so it never becomes a pill, and never
+   less than the default (a theme with large corners keeps them).
+   The height is one line plus the alert's padding; a taller alert only makes
+   the corner a smaller share of it. */
 @utility alert-rounded {
-  --alert--radius: calc(infinity * 1px);
+  --alert--radius: max(var(--radius-alert), min(calc(var(--radius-alert) * 1.5), calc((var(--alert--font-size, 0.875rem) * var(--alert--line-height, 1.5) + 2 * var(--alert--padding-block, 0.375rem)) * 0.4)));
 }
 
 @utility alert-pill {

@@ -5,8 +5,12 @@
   --badge--height: var(--badge-square--padding-block);
 }
 
+/* -rounded is the same rule on every component: 1.5× the default radius, at
+   most 40% of the single-line height so it never becomes a pill, and never
+   less than the default (a theme with large corners keeps them).
+   The height is the badge's own: one line plus its padding. */
 @utility badge-rounded {
-  --badge--radius: calc(infinity * 1px);
+  --badge--radius: max(var(--radius-badge), min(calc(var(--radius-badge) * 1.5), calc((var(--badge--font-size, 0.875rem) * var(--badge--line-height, 1.5) + 2 * var(--badge--padding-block, 0.375rem)) * 0.4)));
 }
 
 @utility badge-pill {
@@ -16,7 +20,5 @@
 @utility badge-circle {
   --badge--padding-inline: var(--badge-circle--padding-block, 0.375rem);
   --badge--padding-block: var(--badge-circle--padding-block, 0.375rem);
-  /* --badge--width: var(--badge--padding-block);
-  --badge--height: var(--badge--padding-block); */
   --badge--radius: calc(infinity * 1px);
 }
