@@ -67,6 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Through the Tailwind plugin, a rule could lose a nested block**: the plugin stores rules as objects, and of two identical nested blocks in one rule only the last survived. `join` lost the rule that rounds its items' outer corners, because `@apply join-horizontal` adds a second `& .join-item` block. Duplicates are merged now, keeping their order.
 - **Through the Tailwind plugin, the collapsible arrow ignored reduced motion**: the rule that stops its transition went out as a base rule, below the transition it overrides. It is part of the utility now.
 - **`drawer-start` and `drawer-end` slid in from the wrong side in right-to-left layouts**: the panel sat on the inline side, but its slide was physical, so in RTL a start drawer on the right flew in from the left across the page. The slide follows the writing direction now; `drawer-top` and `drawer-bottom` are unchanged.
+- **The breadcrumb separator pointed down in right-to-left layouts**: its borders follow the writing direction, but the rotation for RTL was still the one for physical borders. It points left now, toward the next item.
 
 ## [2.5.0] - 2026-12-13
 

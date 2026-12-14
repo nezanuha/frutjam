@@ -76,7 +76,11 @@ const RTL_FIXTURE = `
 <dialog class="modal modal-slide-end" data-m="end"><div class="modal-content">End</div></dialog>
 <dialog class="drawer" data-d="default"><div class="drawer-content">Default</div></dialog>
 <dialog class="drawer drawer-start" data-d="start"><div class="drawer-content">Start</div></dialog>
-<dialog class="drawer drawer-end" data-d="end"><div class="drawer-content">End</div></dialog>`;
+<dialog class="drawer drawer-end" data-d="end"><div class="drawer-content">End</div></dialog>
+<nav class="breadcrumb" aria-label="Breadcrumb"><ol class="breadcrumb-list">
+  <li class="breadcrumb-item"><a href="#" class="breadcrumb-link">Home</a></li>
+  <li class="breadcrumb-item" data-crumb><span class="breadcrumb-current" aria-current="page">Page</span></li>
+</ol></nav>`;
 
 const BANNER_COLORS = ['', 'primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error'];
 const BANNERS = BANNER_COLORS.map((c) => `
@@ -899,7 +903,7 @@ test('reduced motion: no transitions on the drawer, groups, items, toc links or 
   });
 });
 
-test('modal-slide-start/-end and drawer-start/-end mirror in RTL', { timeout: 300000 }, async (t) => {
+test('modal-slide-start/-end, drawer-start/-end and the breadcrumb separator mirror in RTL', { timeout: 300000 }, async (t) => {
   if (skipWithoutBuild(t)) return;
   await eachEngine(t, async (t, b) => {
     const failures = [];
@@ -913,7 +917,15 @@ test('modal-slide-start/-end and drawer-start/-end mirror in RTL', { timeout: 30
             const r = el.querySelector('.drawer-content').getBoundingClientRect();
             return [el.dataset.d, r.right <= 1 ? 'off-left' : r.left >= vw - 1 ? 'off-right' : `in view ${Math.round(r.left)}..${Math.round(r.right)}`];
           }));
-          return { modal, drawer };
+          // The separator is a box with two borders, rotated: it points where the
+          // corner between its bordered sides ends up after the transform.
+          const sep = getComputedStyle(document.querySelector('[data-crumb]'), '::before');
+          const v = [[sep.borderTopWidth, 0, -1], [sep.borderRightWidth, 1, 0], [sep.borderBottomWidth, 0, 1], [sep.borderLeftWidth, -1, 0]]
+            .filter(([w]) => parseFloat(w) > 0).reduce(([x, y], [, dx, dy]) => [x + dx, y + dy], [0, 0]);
+          const [a, b, c, d] = new DOMMatrixReadOnly(sep.transform === 'none' ? undefined : sep.transform).toFloat64Array().filter((_, i) => [0, 1, 4, 5].includes(i));
+          const [px, py] = [a * v[0] + c * v[1], b * v[0] + d * v[1]];
+          const separator = Math.abs(py) > 0.2 * Math.abs(px) ? (py > 0 ? 'down' : 'up') : px > 0 ? 'right' : 'left';
+          return { modal, drawer, separator };
         });
         const at = `${build} ${dir}:`;
         const want = dir === 'ltr'
@@ -921,6 +933,8 @@ test('modal-slide-start/-end and drawer-start/-end mirror in RTL', { timeout: 30
           : { modal: { start: '-100% 0', end: '100% 0' }, drawer: { default: 'off-right', start: 'off-right', end: 'off-left' } };
         for (const k of ['start', 'end']) if (m.modal[k] !== want.modal[k]) failures.push(`${at} modal-slide-${k} translates ${m.modal[k]}, not ${want.modal[k]}`);
         for (const k of ['default', 'start', 'end']) if (m.drawer[k] !== want.drawer[k]) failures.push(`${at} closed drawer ${k} is ${m.drawer[k]}, not ${want.drawer[k]}`);
+        const toward = dir === 'ltr' ? 'right' : 'left';
+        if (m.separator !== toward) failures.push(`${at} the breadcrumb separator points ${m.separator}, not ${toward}`);
 
         // Open, every drawer is in view.
         const opened = await page.evaluate(() => {
