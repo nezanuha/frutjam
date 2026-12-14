@@ -7,16 +7,16 @@
   align-items: center;
 
   /* Hover preview: fill all stars, then un-fill those after the hovered one */
-  &:hover .rate {
-    --rate--fill: var(--color-rate);
+  &:hover .rating-item {
+    --rate--fill: var(--color-rating, var(--color-warning));
   }
-  &:hover .rate:hover ~ .rate {
-    --rate--fill: var(--color-rate-empty);
+  &:hover .rating-item:hover ~ .rating-item {
+    --rate--fill: var(--color-rating-empty, var(--color-base-soft));
   }
 
   /* Keyboard focus. A star is clipped to its shape by a mask, which would
      hide its own outline, so the ring goes round the whole rating. */
-  &:has(.rate:focus-visible) {
+  &:has(.rating-item:focus-visible) {
     outline: var(--focus-ring-width) solid var(--color-ring);
     outline-offset: var(--focus-ring-offset);
     border-radius: var(--radius-field);
@@ -24,10 +24,10 @@
 }
 
 /* ─── Half-rating ───────────────────────────────────────────────────
-   Each .rate is half-width. The mask image is zoomed to 200% so
+   Each rating-item is half-width. The mask image is zoomed to 200% so
    odd items show the left half of the shape, even items the right.
    No extra classes needed on individual items — just add the shape
-   mask class (e.g. mask-shape-star) to every .rate item.
+   mask class (e.g. mask mask-shape-star) to every rating-item.
 ─────────────────────────────────────────────────────────────────── */
 @utility rating-half {
   gap: 0;
@@ -35,22 +35,22 @@
   --rate--mask-size: 200%;
   --rate--mask-position: left;
 
-  :where(&) :where(.rate:nth-child(even)) {
+  :where(&) :where(.rating-item:nth-child(even)) {
     --rate--mask-position: right;
   }
 }
 
-@utility rate {
-  /* Color tokens */
-  --color-rate: var(--color-warning);
-  --color-rate-empty: var(--color-base-soft);
+@utility rating-item {
+  /* Color: rating-{role} sets --color-rating on the .rating (or on a
+     standalone item) and every item reads it, with warning as the default.
+     Declaring it here would shadow the container, as the size once did. */
 
   /* Size: rating-{size} sets --rate--size on the rating, and each item
      reads it with the md default as fallback. Declaring it here would
      shadow the container, which is why rating-xs … xl did nothing. */
 
   /* Fill — toggled by checked/hover state */
-  --rate--fill: var(--color-rate-empty);
+  --rate--fill: var(--color-rating-empty, var(--color-base-soft));
 
   appearance: none;
   border: none;
@@ -60,7 +60,7 @@
   display: inline-block;
   flex-shrink: 0;
   background-color: var(--rate--fill);
-  /* Shape comes from .mask + .mask-[shape] utilities */
+  /* Shape comes from the mask + mask-shape-* classes */
   mask-size: var(--rate--mask-size, contain);
   mask-repeat: no-repeat;
   mask-position: var(--rate--mask-position, center);
@@ -72,22 +72,22 @@
 
   /* Fill this item when checked */
   @variant checked-or-aria-checked {
-    --rate--fill: var(--color-rate);
+    --rate--fill: var(--color-rating, var(--color-warning));
   }
 
   /* Fill all items before the checked one */
-  &:has(~ .rate:is(:checked, [aria-checked="true"])) {
-    --rate--fill: var(--color-rate);
+  &:has(~ .rating-item:is(:checked, [aria-checked="true"])) {
+    --rate--fill: var(--color-rating, var(--color-warning));
   }
 
   /* Hover fill for this item (standalone use without .rating wrapper) */
   &:hover {
-    --rate--fill: var(--color-rate);
+    --rate--fill: var(--color-rating, var(--color-warning));
   }
 
   /* A star outside a .rating: the mask hides an outline, so focus fills it. */
   &:focus-visible:not(.rating *) {
-    --rate--fill: var(--color-rate);
+    --rate--fill: var(--color-rating, var(--color-warning));
     outline: none;
   }
 }

@@ -164,30 +164,44 @@ test('controls share one height and one baseline at every size, theme and densit
   assert.deepEqual(failures, [], `\n${failures.join('\n')}\n`);
 });
 
-/* A rating's size class sits on the container and has to reach every item.
-   It did not until 2.5.2: each item declared its own default size, which
-   shadowed the container's, so rating-xs … xl all drew 24px stars. */
+/* A rating's size and color classes sit on the container and have to reach
+   every item. The size did not until 2.5.2: each item declared its own
+   default, which shadowed the container's, so rating-xs … xl all drew 24px
+   stars. The color is set once, on the .rating, the same way. */
 const RATING_SIZES = { xs: 16, sm: 20, md: 24, lg: 32, xl: 40 };
-const RATING_ITEM = 'rate';
 
-test('rating sizes reach every item, half stars included', { timeout: 60000 }, async (t) => {
-  const star = (s) => `<input type="radio" name="r-${s}" class="${RATING_ITEM} mask mask-shape-star" aria-label="1 star">`;
+test('rating size and color set on the rating reach every item, half stars included', { timeout: 60000 }, async (t) => {
+  const star = (s, checked = '') => `<input type="radio" name="r-${s}" class="rating-item mask mask-shape-star" aria-label="1 star"${checked}>`;
   const body = Object.keys(RATING_SIZES).map((s) =>
     `<div class="rating rating-${s}" data-rating="${s}">${star(s)}${star(s)}</div>` +
     `<div class="rating rating-half rating-${s}" data-rating="${s}-half">${star(s + 'h')}${star(s + 'h')}</div>`).join('') +
-    `<div class="rating" data-rating="default">${star('d')}</div>`;
-  const results = await inChrome(t, { light: page('light', body) }, `JSON.stringify([...document.querySelectorAll('[data-rating]')].map((r) => {
-    const box = r.querySelector('input').getBoundingClientRect();
-    return [r.dataset.rating, box.width, box.height];
-  }))`);
+    `<div class="rating" data-rating="default">${star('d')}</div>` +
+    `<div class="rating rating-primary" data-color="primary">${star('c', ' checked')}${star('c')}</div>` +
+    `<div class="rating" data-color="warning">${star('w', ' checked')}${star('w')}</div>` +
+    `<input type="radio" class="rating-item rating-error mask mask-shape-star" aria-label="1 star" checked data-color="error">` +
+    '<i data-ref="primary" style="background:var(--color-primary)"></i><i data-ref="warning" style="background:var(--color-warning)"></i><i data-ref="error" style="background:var(--color-error)"></i>';
+  const results = await inChrome(t, { light: page('light', body) }, `JSON.stringify({
+    sizes: [...document.querySelectorAll('[data-rating]')].map((r) => {
+      const box = r.querySelector('input').getBoundingClientRect();
+      return [r.dataset.rating, box.width, box.height];
+    }),
+    colors: [...document.querySelectorAll('[data-color]')].map((r) => {
+      const item = r.matches('input') ? r : r.querySelector('input');
+      const ref = document.querySelector('[data-ref="' + r.dataset.color + '"]');
+      return [r.dataset.color, getComputedStyle(item).backgroundColor, getComputedStyle(ref).backgroundColor];
+    }),
+  })`);
   if (!results) return;
+  const { sizes, colors } = results.light;
   const failures = [];
-  for (const [name, w, h] of results.light) {
+  for (const [name, w, h] of sizes) {
     const [size, half] = name.split('-');
     const expected = size === 'default' ? RATING_SIZES.md : RATING_SIZES[size];
     if (off(h, expected)) failures.push(`${name}: ${px(h)} tall, expected ${expected}px`);
     if (off(w, half ? expected / 2 : expected)) failures.push(`${name}: ${px(w)} wide, expected ${half ? expected / 2 : expected}px`);
   }
-  assert.equal(results.light.length, Object.keys(RATING_SIZES).length * 2 + 1, 'every rating rendered');
+  for (const [role, got, want] of colors) if (got !== want) failures.push(`rating ${role}: a checked item is ${got}, the role color is ${want}`);
+  assert.equal(sizes.length, Object.keys(RATING_SIZES).length * 2 + 1, 'every rating rendered');
+  assert.equal(colors.length, 3, 'every colored rating rendered');
   assert.deepEqual(failures, [], `\n${failures.join('\n')}\n`);
 });
