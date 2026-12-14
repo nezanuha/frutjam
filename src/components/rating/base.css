@@ -8,10 +8,10 @@
 
   /* Hover preview: fill all stars, then un-fill those after the hovered one */
   &:hover .rating-item {
-    --rate--fill: var(--color-rating, var(--color-warning));
+    --_rating-fill: var(--color-rating, var(--color-warning));
   }
   &:hover .rating-item:hover ~ .rating-item {
-    --rate--fill: var(--color-rating-empty, var(--color-base-soft));
+    --_rating-fill: var(--color-rating-empty, var(--color-base-soft));
   }
 
   /* Keyboard focus. A star is clipped to its shape by a mask, which would
@@ -31,12 +31,12 @@
 ─────────────────────────────────────────────────────────────────── */
 @utility rating-half {
   gap: 0;
-  --rate--width: calc(var(--rate--size, 1.5rem) / 2);
-  --rate--mask-size: 200%;
-  --rate--mask-position: left;
+  --_rating-width: calc(var(--_rating-size, 1.5rem) / 2);
+  --_rating-mask-size: 200%;
+  --_rating-mask-position: left;
 
   :where(&) :where(.rating-item:nth-child(even)) {
-    --rate--mask-position: right;
+    --_rating-mask-position: right;
   }
 }
 
@@ -45,25 +45,25 @@
      standalone item) and every item reads it, with warning as the default.
      Declaring it here would shadow the container, as the size once did. */
 
-  /* Size: rating-{size} sets --rate--size on the rating, and each item
+  /* Size: rating-{size} sets --_rating-size on the rating, and each item
      reads it with the md default as fallback. Declaring it here would
      shadow the container, which is why rating-xs … xl did nothing. */
 
   /* Fill — toggled by checked/hover state */
-  --rate--fill: var(--color-rating-empty, var(--color-base-soft));
+  --_rating-fill: var(--color-rating-empty, var(--color-base-soft));
 
   appearance: none;
   border: none;
   cursor: pointer;
-  width: var(--rate--width, var(--rate--size, 1.5rem));
-  height: var(--rate--size, 1.5rem);
+  width: var(--_rating-width, var(--_rating-size, 1.5rem));
+  height: var(--_rating-size, 1.5rem);
   display: inline-block;
   flex-shrink: 0;
-  background-color: var(--rate--fill);
+  background-color: var(--_rating-fill);
   /* Shape comes from the mask + mask-shape-* classes */
-  mask-size: var(--rate--mask-size, contain);
+  mask-size: var(--_rating-mask-size, contain);
   mask-repeat: no-repeat;
-  mask-position: var(--rate--mask-position, center);
+  mask-position: var(--_rating-mask-position, center);
   transition: background-color 150ms ease-in-out;
 
   @variant motion-reduce {
@@ -72,22 +72,22 @@
 
   /* Fill this item when checked */
   @variant checked-or-aria-checked {
-    --rate--fill: var(--color-rating, var(--color-warning));
+    --_rating-fill: var(--color-rating, var(--color-warning));
   }
 
   /* Fill all items before the checked one */
   &:has(~ .rating-item:is(:checked, [aria-checked="true"])) {
-    --rate--fill: var(--color-rating, var(--color-warning));
+    --_rating-fill: var(--color-rating, var(--color-warning));
   }
 
   /* Hover fill for this item (standalone use without .rating wrapper) */
   &:hover {
-    --rate--fill: var(--color-rating, var(--color-warning));
+    --_rating-fill: var(--color-rating, var(--color-warning));
   }
 
   /* A star outside a .rating: the mask hides an outline, so focus fills it. */
   &:focus-visible:not(.rating *) {
-    --rate--fill: var(--color-rating, var(--color-warning));
+    --_rating-fill: var(--color-rating, var(--color-warning));
     outline: none;
   }
 }

@@ -1,6 +1,8 @@
 import { useState, useCallback, useId } from 'react'
+import { classNamer } from '../js/classes.js'
 
-export function useCombobox({ items = [], filterFn } = {}) {
+export function useCombobox({ items = [], filterFn, prefix } = {}) {
+  const c = classNamer(prefix)
   const uid = useId()
   const listboxId = `${uid}-listbox`
 
@@ -50,7 +52,7 @@ export function useCombobox({ items = [], filterFn } = {}) {
     activeIndex,
     select,
     containerProps: {
-      className: open ? 'combobox combobox-open' : 'combobox',
+      className: open ? `${c('combobox')} ${c('combobox-open')}` : c('combobox'),
     },
     inputProps: {
       value: query,
@@ -70,7 +72,7 @@ export function useCombobox({ items = [], filterFn } = {}) {
     },
     optionProps: (item, index) => ({
       id: `${uid}-option-${index}`,
-      className: activeIndex === index ? 'combobox-option combobox-option-active' : 'combobox-option',
+      className: activeIndex === index ? `${c('combobox-item')} ${c('combobox-active')}` : c('combobox-item'),
       role: 'option',
       'aria-selected': activeIndex === index,
       onMouseDown: (e) => e.preventDefault(),

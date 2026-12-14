@@ -14,39 +14,39 @@
     --color-btn-active: var(--color-base-active);
     --color-btn-line: var(--color-line);
 
-    --btn-variant-text: var(--color-on-base);
+    --_btn-variant-text: var(--color-on-base);
 
     /*
      * State model. Every state writes the same two properties from variables,
      * so a style (ghost, outline, soft...) changes what a state looks like by
-     * setting --btn--bg / --btn--fg / --btn--bg-hover / --btn--bg-press, and
+     * setting --_btn-background / --_btn-foreground / --_btn-background-hover / --_btn-background-pressed, and
      * never has to out-rank :hover. Solid: a half step towards -active on
      * hover, the full -active step when pressed or selected. Ghost, outline
      * and dashed: a translucent tint of the role color, never a solid fill.
      */
-    --btn--role-hover: light-dark(
-        color-mix(in oklab, var(--btn--tint) 10%, transparent),
-        color-mix(in oklab, var(--btn--tint) 16%, transparent)
+    --_btn-role-hover: light-dark(
+        color-mix(in oklab, var(--_btn-tint) 10%, transparent),
+        color-mix(in oklab, var(--_btn-tint) 16%, transparent)
     );
-    --btn--role-press: light-dark(
-        color-mix(in oklab, var(--btn--tint) 18%, transparent),
-        color-mix(in oklab, var(--btn--tint) 26%, transparent)
+    --_btn-role-pressed: light-dark(
+        color-mix(in oklab, var(--_btn-tint) 18%, transparent),
+        color-mix(in oklab, var(--_btn-tint) 26%, transparent)
     );
-    /* No role color: --btn--tint is unset, so these fall back to the base tints. */
-    --btn--tint-hover: var(--btn--role-hover, var(--color-tint-hover));
-    --btn--tint-press: var(--btn--role-press, var(--color-tint-pressed));
+    /* No role color: --_btn-tint is unset, so these fall back to the base tints. */
+    --_btn-tint-hover: var(--_btn-role-hover, var(--color-tint-hover));
+    --_btn-tint-pressed: var(--_btn-role-pressed, var(--color-tint-pressed));
 
-    background-color: var(--btn--bg, var(--color-btn));
-    color: var(--btn--fg, var(--color-on-btn));
+    background-color: var(--_btn-background, var(--color-btn));
+    color: var(--_btn-foreground, var(--color-on-btn));
 
     /* border tokens */
-    --btn--border-width: 0;
-    --btn--border-style: solid;
-    --btn--border-color: transparent;
+    --_btn-border-width: 0;
+    --_btn-border-style: solid;
+    --_btn-border-color: transparent;
 
-    border-width: var(--btn--border-width);
-    border-style: var(--btn--border-style);
-    border-color: var(--btn--border-color);
+    border-width: var(--_btn-border-width);
+    border-style: var(--_btn-border-style);
+    border-color: var(--_btn-border-color);
 
     cursor: pointer;
     user-select: none;
@@ -57,18 +57,18 @@
     /* btn-disabled is a class, which the shared variants cannot know about. */
     @variant hover-enabled {
         &:where(:not(.btn-disabled)) {
-            background-color: var(--btn--bg-hover, color-mix(in oklab, var(--color-btn-active) 50%, var(--color-btn)));
+            background-color: var(--_btn-background-hover, color-mix(in oklab, var(--color-btn-active) 50%, var(--color-btn)));
         }
     }
 
     /* Selected: the class and every ARIA state render the same, as pressed. */
     &:where(.btn-active, [aria-pressed="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"]), :checked) {
-        background-color: var(--btn--bg-press, var(--color-btn-active));
+        background-color: var(--_btn-background-pressed, var(--color-btn-active));
     }
 
     @variant active-enabled {
         &:where(:not(.btn-disabled)) {
-            background-color: var(--btn--bg-press, var(--color-btn-active));
+            background-color: var(--_btn-background-pressed, var(--color-btn-active));
         }
     }
 
@@ -84,20 +84,20 @@
         pointer-events: none;
     }
 
-    border-radius: var(--btn--radius, var(--radius-btn));
-    display: var(--btn--display, inline-flex);
+    border-radius: var(--_btn-radius, var(--radius-btn));
+    display: var(--_btn-display, inline-flex);
 
     /* Size: a height from the shared control scale (src/base/tokens.css),
        never block padding, so a button is exactly as tall as an input or a
        select of the same size. Padding and icons follow the text size. */
-    height: var(--btn--h, var(--size-field-md));
-    padding-inline: var(--btn--shape-padding-inline, var(--btn--padding-inline, 1em));
+    height: var(--_btn-height, var(--size-field-md));
+    padding-inline: var(--_btn-shape-padding-inline, var(--btn-padding-inline, 1em));
     padding-block: 0;
-    font-size: var(--btn--fs, var(--text-field-md));
+    font-size: var(--_btn-font-size, var(--text-field-md));
     line-height: calc(1em + 0.375rem);
 
-    width: var(--btn--width);
-    max-width: var(--btn--max-width);
+    width: var(--_btn-width);
+    max-width: var(--_btn-max-width);
 
     position: relative;
     gap: 0.375rem;

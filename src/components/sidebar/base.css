@@ -12,12 +12,12 @@
  *   sidebar-list, sidebar-sub                       items; nested with a guide line
  *   sidebar-item                                    a row: icon, label, badge
  *
- * The current page is aria-current="page" (or sidebar-item-active): the
+ * The current page is aria-current="page" (or sidebar-active): the
  * selected tint, and inside sidebar-sub a 2px brand rail on the guide line.
  */
 @utility sidebar {
   /* Inline padding of the parts; the shell's gutter when it is in one. */
-  --sidebar-px: var(--_app-shell-gutter, 1rem);
+  --_sidebar-padding-inline: var(--_app-shell-gutter, 1rem);
 
   display: flex;
   flex-direction: column;
@@ -59,7 +59,7 @@
   flex-direction: column;
   gap: 1rem;
   flex: none;
-  padding: var(--sidebar-px, 1rem);
+  padding: var(--_sidebar-padding-inline, 1rem);
 
   /* A search field or a button that fills the panel, without w-full. */
   & > :where(.input, .select, .btn-block) {
@@ -81,7 +81,7 @@
   flex: none;
   margin-block-start: auto;
   padding-block: 0.75rem;
-  padding-inline: var(--sidebar-px, 1rem);
+  padding-inline: var(--_sidebar-padding-inline, 1rem);
   border-block-start: 1px solid var(--color-line);
 }
 
@@ -89,7 +89,7 @@
    padding, so their text lines up with the header's. */
 @utility sidebar-section {
   padding-block: 0.5rem;
-  padding-inline: max(0.5rem, calc(var(--sidebar-px, 1rem) - 0.75rem));
+  padding-inline: max(0.5rem, calc(var(--_sidebar-padding-inline, 1rem) - 0.75rem));
 }
 
 @utility sidebar-title {
@@ -111,7 +111,7 @@
 @utility sidebar-group {
   /* The content sits under the heading's text. Padding on the group, not
      margins on its children, so a list inside keeps its own margins. */
-  padding-inline: var(--sidebar-px, 1rem);
+  padding-inline: var(--_sidebar-padding-inline, 1rem);
   border-block-start: 1px solid var(--color-line);
   transition: padding-block-end 200ms ease;
 
@@ -120,14 +120,14 @@
   }
 
   & > summary {
-    margin-inline: calc(var(--sidebar-px, 1rem) * -1);
+    margin-inline: calc(var(--_sidebar-padding-inline, 1rem) * -1);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
     min-block-size: var(--size-field-xl);
     padding-block: 0.75rem;
-    padding-inline: var(--sidebar-px, 1rem);
+    padding-inline: var(--_sidebar-padding-inline, 1rem);
     font-size: 0.9375rem;
     font-weight: 600;
     line-height: 1.33;

@@ -8,8 +8,8 @@
 
     --color-tooltip: var(--color-neutral);
     --color-on-tooltip: var(--color-on-neutral);
-    --tooltip-content: calc(100% + 0.5rem);
-    --tooltip-tail: calc(100% + 1px + 0.25rem);
+    --_tooltip-content: calc(100% + 0.5rem);
+    --_tooltip-tail: calc(100% + 1px + 0.25rem);
     --radius-tooltip: calc(var(--border-radius) * 2);      /* 0.5rem */
 
     & > .tooltip-content,
@@ -33,8 +33,8 @@
       --tw-content: attr(data-tip);
       content: var(--tw-content);
 
-      transform: translateX(-50%) translateY(var(--tooltip-placement, 0.25rem));
-      inset: auto auto var(--tooltip-content) 50%;
+      transform: translateX(-50%) translateY(var(--_tooltip-placement, 0.25rem));
+      inset: auto auto var(--_tooltip-content) 50%;
     }
 
     &:after {
@@ -48,11 +48,11 @@
       opacity: 0%;
       mask-repeat: no-repeat;
       mask-position: -1px 0;
-      --mask-tooltip: url("data:image/svg+xml,%3Csvg width='10' height='4' viewBox='0 0 8 4' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.500009 1C3.5 1 3.00001 4 5.00001 4C7 4 6.5 1 9.5 1C10 1 10 0.499897 10 0H0C-1.99338e-08 0.5 0 1 0.500009 1Z' fill='black'/%3E%3C/svg%3E%0A");
-      mask-image: var(--mask-tooltip);
+      --_tooltip-mask: url("data:image/svg+xml,%3Csvg width='10' height='4' viewBox='0 0 8 4' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.500009 1C3.5 1 3.00001 4 5.00001 4C7 4 6.5 1 9.5 1C10 1 10 0.499897 10 0H0C-1.99338e-08 0.5 0 1 0.500009 1Z' fill='black'/%3E%3C/svg%3E%0A");
+      mask-image: var(--_tooltip-mask);
 
-      transform: translateX(-50%) translateY(var(--tooltip-placement, 0.25rem));
-      inset: auto auto var(--tooltip-tail) 50%;
+      transform: translateX(-50%) translateY(var(--_tooltip-placement, 0.25rem));
+      inset: auto auto var(--_tooltip-tail) 50%;
     }
 
     @media (prefers-reduced-motion: no-preference) {
@@ -75,7 +75,7 @@
         &[data-tip]:before,
         &:after {
           opacity: 100%;
-          --tooltip-placement: 0rem;
+          --_tooltip-placement: 0rem;
 
           @media (prefers-reduced-motion: no-preference) {
             transition:
@@ -85,4 +85,10 @@
         }
       }
     }
+}
+
+/* Shows the tooltip without hover or focus. The look comes from tooltip; the
+   property only makes the utility exist. */
+@utility tooltip-open {
+  --_tooltip-open: 1;
 }

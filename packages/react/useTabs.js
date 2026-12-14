@@ -1,6 +1,8 @@
 import { useState, useCallback, useId } from 'react'
+import { classNamer } from '../js/classes.js'
 
-export function useTabs(initialIndex = 0) {
+export function useTabs(initialIndex = 0, { prefix } = {}) {
+  const c = classNamer(prefix)
   const uid = useId()
   const [active, setActive] = useState(initialIndex)
 
@@ -34,7 +36,7 @@ export function useTabs(initialIndex = 0) {
     },
     tabProps: (index, count = 0) => ({
       id: tabId(index),
-      className: active === index ? 'tab tab-active' : 'tab',
+      className: active === index ? `${c('tab')} ${c('tab-active')}` : c('tab'),
       onClick: () => activate(index),
       onKeyDown: handleKeyDown(index, count),
       role: 'tab',

@@ -76,6 +76,7 @@ const UTILITIES_OF = {
   "--fill-": ["fill"],
   "--stroke-": ["stroke"],
   "--shadow-": ["shadow"],
+  "--radius-": ["rounded", "rounded-s", "rounded-e", "rounded-t", "rounded-r", "rounded-b", "rounded-l", "rounded-ss", "rounded-se", "rounded-ee", "rounded-es", "rounded-tl", "rounded-tr", "rounded-br", "rounded-bl"],
 }
 
 function themeKeys() {

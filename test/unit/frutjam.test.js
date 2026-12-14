@@ -251,8 +251,8 @@ describe("semantic utilities", () => {
 
 describe("components read the semantic tokens", () => {
   it("input edge is line-strong through its own hook", () => {
-    expect(rule(cssTokens, ".input")).toContain("--color-input-border: var(--color-line-strong)")
-    expect(rule(cssTokens, ".input")).toContain("border-color: var(--color-input-border)")
+    expect(rule(cssTokens, ".input")).toContain("--color-input-line: var(--color-line-strong)")
+    expect(rule(cssTokens, ".input")).toContain("border-color: var(--color-input-line)")
   })
   it("card-outline edge is line", () => expect(rule(cssTokens, ".card-outline")).toContain("border-color: var(--color-line)"))
   it("toggle track is line-strong", () => expect(rule(cssTokens, ".toggle")).toContain("--color-toggle: var(--color-line-strong)"))
@@ -263,7 +263,7 @@ describe("components read the semantic tokens", () => {
     const enabled = colors.find(d => d.chain[0] === "&::placeholder" && d.chain[1] === ".input")
     expect(enabled.value).toBe("var(--color-on-base-subtle)")
     // The disabled color only ever applies under a disabled selector.
-    const disabled = colors.filter(d => d.value === "var(--input-disabled--color)")
+    const disabled = colors.filter(d => d.value === "var(--_input-disabled-color)")
     expect(disabled.length).toBeGreaterThan(0)
     for (const d of disabled) expect(d.chain.join(" ")).toMatch(/disabled/)
   })
@@ -271,7 +271,7 @@ describe("components read the semantic tokens", () => {
 
 describe("semantic tokens with prefix fj", () => {
   it("prefixes components that read them", () => {
-    expect(rule(cssTokensFj, ".fj-input")).toContain("border-color: var(--color-input-border)")
+    expect(rule(cssTokensFj, ".fj-input")).toContain("border-color: var(--color-input-line)")
     expect(rule(cssTokensFj, ".fj-card-outline")).toContain("border-color: var(--color-line)")
   })
   it("leaves the token names alone", () => {
@@ -423,7 +423,7 @@ describe("elevation", () => {
     })
     return out
   }
-  const usesLevel = (body, level) => new RegExp(`(box-shadow|--header-shadow): var\\((--card--shadow, var\\()?--elevation-${level}\\)`).test(body)
+  const usesLevel = (body, level) => new RegExp(`(box-shadow|--_header-shadow): var\\((--_card-shadow, var\\()?--elevation-${level}\\)`).test(body)
 
   it("defines every level with a light and a dark value, in @layer theme", () => {
     for (const l of LEVELS) {
@@ -473,7 +473,7 @@ describe("elevation", () => {
     expect(adHoc).toEqual([])
   })
 
-  it("a dashed card is flat", () => expect(own(css, ".card-dashed")).toContain("--card--shadow: none"))
+  it("a dashed card is flat", () => expect(own(css, ".card-dashed")).toContain("--_card-shadow: none"))
 
   it("floating and overlay surfaces sit on base-raised", () => {
     expect(own(css, ".popover")).toContain("--color-popover: var(--color-base-raised)")
@@ -590,7 +590,7 @@ describe("control sizes and density", () => {
       const def = decls(css, "--radius-field").find(x => x.value.includes("--border-radius"))
       expect(def.value).toBe("calc(var(--border-radius) * 2)")
       expect(def.chain[0]).toMatch(/\[data-theme\]/)
-      for (const [sel, prop] of [[".btn", "--radius-btn"], [".input", "--radius-input"], [".select", "--radius-select"], [".textarea", "--radius-textarea"], [".join", "--join-radius"]]) {
+      for (const [sel, prop] of [[".btn", "--radius-btn"], [".input", "--radius-input"], [".select", "--radius-select"], [".textarea", "--radius-textarea"], [".join", "--_join-radius"]]) {
         expect(own(css, sel), sel).toContain(`${prop}: var(--radius-field);`)
       }
     })
@@ -632,15 +632,15 @@ describe("control sizes and density", () => {
     for (const c of CONTROLS) for (const s of SIZES) {
       it(`${c}-${s} is the ${s} step and nothing else`, () => {
         const body = own(css, `.${c}-${s}`)
-        expect(body).toContain(`--${c}--h: var(--size-field-${s});`)
-        expect(body).toContain(`--${c}--fs: var(--text-field-${s});`)
-        expect(body).not.toMatch(/padding|font-size|line-height|min-height/)
+        expect(body).toContain(`--_${c}-height: var(--size-field-${s});`)
+        expect(body).toContain(`--_${c}-font-size: var(--text-field-${s});`)
+        expect(body).not.toMatch(/(?:^|;\s*)(?:padding[\w-]*|font-size|line-height|min-height):/)
       })
     }
 
     for (const s of SIZES) {
       it(`tabs-${s} sizes its tabs from the ${s} step`, () => {
-        const hit = decls(css, "--tab--h").find(d => d.chain[1] === `.tabs-${s}`)
+        const hit = decls(css, "--_tab-height").find(d => d.chain[1] === `.tabs-${s}`)
         expect(hit?.value).toBe(`var(--size-field-${s})`)
       })
     }
@@ -648,19 +648,19 @@ describe("control sizes and density", () => {
     it("single-line controls set a height from the scale and no block padding", () => {
       for (const c of ["btn", "input", "select"]) {
         const body = own(css, `.${c}`)
-        expect(body, c).toContain(`height: var(--${c}--h, var(--size-field-md));`)
+        expect(body, c).toContain(`height: var(--_${c}-height, var(--size-field-md));`)
         expect(body, c).toContain("padding-block: 0;")
-        expect(body, c).toContain(`font-size: var(--${c}--fs, var(--text-field-md));`)
+        expect(body, c).toContain(`font-size: var(--_${c}-font-size, var(--text-field-md));`)
       }
       const tab = decls(css, "height").find(d => d.chain[1] === ".tab")
-      expect(tab.value).toBe("calc(var(--tab--h, var(--size-field-md)) - var(--tab--inset, 0px))")
+      expect(tab.value).toBe("calc(var(--_tab-height, var(--size-field-md)) - var(--_tab-inset, 0px))")
       expect(tab.chain[0]).toBe("&:where(:not(.btn))")
     })
 
     it("a textarea's block padding is derived from the height, so rows=1 matches", () => {
-      expect(own(css, ".textarea")).toContain("padding-block: calc((var(--textarea--h, var(--size-field-md)) - 1em - 0.375rem) / 2 - 1px);")
+      expect(own(css, ".textarea")).toContain("padding-block: calc((var(--_textarea-height, var(--size-field-md)) - 1em - 0.375rem) / 2 - 1px);")
       const one = decls(css, "min-height").find(d => d.chain[0] === '&[rows="1"]' && d.chain[1] === ".textarea")
-      expect(one?.value).toBe("var(--textarea--h, var(--size-field-md))")
+      expect(one?.value).toBe("var(--_textarea-height, var(--size-field-md))")
     })
 
     it("a multi-row select is exempt from the fixed height", () => {
@@ -668,17 +668,17 @@ describe("control sizes and density", () => {
       expect(auto?.chain[0]).toMatch(/\[multiple\]/)
     })
 
-    it("btn-block is flex, not block", () => expect(own(css, ".btn-block")).toContain("--btn--display: flex;"))
+    it("btn-block is flex, not block", () => expect(own(css, ".btn-block")).toContain("--_btn-display: flex;"))
 
     it("btn-square, btn-circle and input-square are the control height wide", () => {
       for (const sel of [".btn-square", ".btn-circle"]) {
-        expect(own(css, sel)).toContain("--btn--width: var(--btn--h, var(--size-field-md));")
+        expect(own(css, sel)).toContain("--_btn-width: var(--_btn-height, var(--size-field-md));")
         expect(own(css, sel)).not.toContain("aspect-ratio")
       }
-      expect(own(css, ".input-square")).toContain("width: var(--input--h, var(--size-field-md));")
+      expect(own(css, ".input-square")).toContain("width: var(--_input-height, var(--size-field-md));")
     })
 
-    it("input-pill rounds the ends", () => expect(own(css, ".input-pill")).toContain("--input--radius: 9999px;"))
+    it("input-pill rounds the ends", () => expect(own(css, ".input-pill")).toContain("--_input-radius: 9999px;"))
 
     it("icons track the text size", () => {
       for (const c of [".btn", ".input"]) {
@@ -690,8 +690,8 @@ describe("control sizes and density", () => {
 
   describe("with prefix fj", () => {
     it("prefixes the components, their sizes and the density utilities", () => {
-      expect(own(cssFj, ".fj-btn-sm")).toContain("--btn--h: var(--size-field-sm);")
-      expect(own(cssFj, ".fj-input")).toContain("height: var(--input--h, var(--size-field-md));")
+      expect(own(cssFj, ".fj-btn-sm")).toContain("--_btn-height: var(--size-field-sm);")
+      expect(own(cssFj, ".fj-input")).toContain("height: var(--_input-height, var(--size-field-md));")
       expect(own(cssFj, ".fj-density-compact")).toContain("--size-field-md: 2rem;")
       expect(own(cssFj, ".density-compact")).toBe("")
     })
@@ -736,7 +736,7 @@ describe("control sizes and density", () => {
         { from: new URL("../app.css", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") },
       )
       expect(own(out, ".density-compact")).toContain("--size-field-md: 2rem;")
-      expect(own(out, ".btn-sm")).toContain("--btn--h: var(--size-field-sm);")
+      expect(own(out, ".btn-sm")).toContain("--_btn-height: var(--size-field-sm);")
     })
   })
 })
@@ -816,18 +816,18 @@ describe("interaction states", () => {
   describe("buttons", () => {
     it("never give ghost, outline or dashed a fill of their own: hover is the translucent tint", () => {
       for (const s of ["ghost", "outline", "dashed"]) {
-        const own = decls(css, "--btn--bg-hover").find(d => d.chain[0] === `.btn-${s}`)
-        expect(own?.value, s).toBe("var(--btn--tint-hover)")
-        expect(decls(css, "--btn--bg-press").find(d => d.chain[0] === `.btn-${s}`)?.value, s).toBe("var(--btn--tint-press)")
+        const own = decls(css, "--_btn-background-hover").find(d => d.chain[0] === `.btn-${s}`)
+        expect(own?.value, s).toBe("var(--_btn-tint-hover)")
+        expect(decls(css, "--_btn-background-pressed").find(d => d.chain[0] === `.btn-${s}`)?.value, s).toBe("var(--_btn-tint-pressed)")
         expect(decls(css, "background-color").filter(d => d.chain.at(-1) === `.btn-${s}`), s).toEqual([])
       }
     })
     it("darken soft from its own fill, not to the solid role color", () => {
-      expect(decls(css, "--btn--bg-hover").find(d => d.chain[0] === ".btn-soft" && d.value.includes("color-mix"))?.value).toMatch(/color-mix\(in oklab, .* var\(--btn--bg\)\)/)
+      expect(decls(css, "--_btn-background-hover").find(d => d.chain[0] === ".btn-soft" && d.value.includes("color-mix"))?.value).toMatch(/color-mix\(in oklab, .* var\(--_btn-background\)\)/)
     })
     it("give each role a tint color", () => {
       for (const c of ["primary", "secondary", "accent", "neutral", "info", "success", "warning", "error"]) {
-        expect(decls(css, "--btn--tint").find(d => d.chain[0] === `.btn-${c}`)?.value, c).toBe(`var(--color-${c})`)
+        expect(decls(css, "--_btn-tint").find(d => d.chain[0] === `.btn-${c}`)?.value, c).toBe(`var(--color-${c})`)
       }
     })
     it("hover only on a hover-capable pointer, and never when disabled", () => {
@@ -878,9 +878,9 @@ describe("interaction states", () => {
     })
     it("dims a disabled control by --disabled-opacity", () => {
       const bad = decls(css, "opacity")
-        .filter(d => /disabled/.test(d.sel) && d.chain.some(s => s.startsWith(".")) && !/var\(--disabled-opacity\)|var\(--input-disabled--opacity\)/.test(d.value))
+        .filter(d => /disabled/.test(d.sel) && d.chain.some(s => s.startsWith(".")) && !/var\(--disabled-opacity\)|var\(--_input-disabled-opacity\)/.test(d.value))
       expect(bad.map(d => `${d.sel}: ${d.value}`)).toEqual([])
-      expect(decls(css, "--input-disabled--opacity")[0].value).toBe("var(--disabled-opacity)")
+      expect(decls(css, "--_input-disabled-opacity")[0].value).toBe("var(--disabled-opacity)")
     })
     it("treats aria-disabled as disabled wherever it handles :disabled", () => {
       const bad = selectors(css).filter(s => /:disabled/.test(s) && !/aria-disabled/.test(s) && !/option|:not\(:disabled\)/.test(s) && s.startsWith("."))
@@ -954,14 +954,14 @@ describe("interaction states", () => {
       // object keys the second used to replace the first.
       const { utils } = await collect({})
       const supports = utils[".btn"]["@supports (color: color-mix(in lab, red, red))"]
-      expect(supports["--btn--role-hover"]).toMatch(/color-mix\(in oklab, var\(--btn--tint\) 10%, transparent\)/)
-      expect(supports["--btn--role-press"]).toMatch(/color-mix\(in oklab, var\(--btn--tint\) 18%, transparent\)/)
+      expect(supports["--_btn-role-hover"]).toMatch(/color-mix\(in oklab, var\(--_btn-tint\) 10%, transparent\)/)
+      expect(supports["--_btn-role-pressed"]).toMatch(/color-mix\(in oklab, var\(--_btn-tint\) 18%, transparent\)/)
       const soft = utils[".btn-soft"]["@supports (color: color-mix(in lab, red, red))"]
-      expect(Object.keys(soft).sort()).toEqual(["--btn--bg-hover", "--btn--bg-press"])
+      expect(Object.keys(soft).sort()).toEqual(["--_btn-background-hover", "--_btn-background-pressed"])
       // `@apply join-horizontal` adds a second `& .join-item` block to .join.
       const item = JSON.stringify(utils[".join"])
       expect(item).toContain("border-start-start-radius")
-      expect(item).toContain("--join-ss")
+      expect(item).toContain("--_join-start-start")
     })
     it("prefixes the classes in them", async () => {
       const { utils } = await collect({ prefix: "fj" })
@@ -974,7 +974,7 @@ describe("interaction states", () => {
         `@import "tailwindcss";\n@plugin "frutjam" { logs: false; }\n@source inline("btn btn-ghost menu-item menu-active");`,
         { from: new URL("../app.css", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1") },
       )
-      expect(out).toMatch(/\.btn-ghost\s*\{[^}]*--btn--bg-hover: var\(--btn--tint-hover\)/)
+      expect(out).toMatch(/\.btn-ghost\s*\{[^}]*--_btn-background-hover: var\(--_btn-tint-hover\)/)
       expect(out).toMatch(/\.menu-active, \[aria-current\]:not\(\[aria-current="?false"?\]\)/)
     })
   })
@@ -1108,8 +1108,8 @@ describe("app shell and navigation", () => {
     "app-shell", "app-shell-sidebar-full", "app-shell-banner", "app-shell-header", "app-shell-sidebar",
     "app-shell-main", "app-shell-aside", "app-shell-footer", "app-shell-toggle",
     "sidebar", "sidebar-header", "sidebar-nav", "sidebar-footer", "sidebar-section", "sidebar-title",
-    "sidebar-group", "sidebar-list", "sidebar-sub", "sidebar-item", "sidebar-item-end", "sidebar-item-active",
-    "toc", "toc-title", "toc-list", "toc-link", "toc-link-active", "toc-rail", "toc-spy",
+    "sidebar-group", "sidebar-list", "sidebar-sub", "sidebar-item", "sidebar-item-end", "sidebar-active",
+    "toc", "toc-title", "toc-list", "toc-link", "toc-active", "toc-rail", "toc-spy",
     "banner", "banner-content", "banner-actions", "banner-dismiss", "banner-state", "banner-inset",
     ...["primary", "secondary", "accent", "neutral", "info", "success", "warning", "error"].map(c => `banner-${c}`),
     "empty-state", "empty-state-icon", "empty-state-title", "empty-state-description", "empty-state-actions", "empty-state-dashed",
@@ -1154,7 +1154,7 @@ describe("app shell and navigation", () => {
     const all = selectors(cssFj).join("\n")
     expect(all).toContain(":has(> .fj-app-shell-sidebar")
     expect(all).toContain(".fj-banner-state:not([open])")
-    expect(all).toMatch(/:where\(\.fj-sidebar-item\):where\(\[aria-current\]:not\(\[aria-current=("?)false\1\]\), \.fj-sidebar-item-active\)::before/)
+    expect(all).toMatch(/:where\(\.fj-sidebar-item\):where\(\[aria-current\]:not\(\[aria-current=("?)false\1\]\), \.fj-sidebar-active\)::before/)
     expect(all).toContain(".fj-toc-link:target-current")
     expect(has(cssFj, "app-shell")).toBe(false)
     expect(has(cssFj, "sidebar-item")).toBe(false)
@@ -1180,8 +1180,8 @@ describe("app shell and navigation", () => {
   it("the drawer, modal-slide-start/-end and drawer-start/-end flip in RTL", () => {
     const rtl = (prop) => declsWithSelectors(css, prop).filter(d => d.chain.some(s => s.includes(":dir(rtl)"))).map(d => `${d.chain.at(-1)} ${d.value}`)
     expect(rtl("--_app-shell-drawer-from")).toContain(".app-shell 100%")
-    expect(rtl("--modal-slide--translate")).toEqual(expect.arrayContaining([".modal-slide-start -100% 0", ".modal-slide-end 100% 0"]))
-    expect(rtl("--drawer--dir")).toContain(".drawer-content -1")
+    expect(rtl("--_modal-slide-translate")).toEqual(expect.arrayContaining([".modal-slide-start -100% 0", ".modal-slide-end 100% 0"]))
+    expect(rtl("--_drawer-direction")).toContain(".drawer-content -1")
   })
 
   it("the Tailwind JS plugin registers the new classes, prefixed with the prefix option", async () => {

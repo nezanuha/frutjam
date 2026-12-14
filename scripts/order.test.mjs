@@ -30,7 +30,7 @@ const CLASSES = ["btn", "btn-sm", "btn-primary", "input-lg", "card-sm", "badge-o
 const OVERRIDES = `
 @layer utilities {
   .btn { --who: project; letter-spacing: 0.02em; }
-  .btn-sm { --who: project; --btn--padding-inline: 0.5rem; font-size: 11px; }
+  .btn-sm { --who: project; --btn-padding-inline: 0.5rem; font-size: 11px; }
   .btn-primary { --who: project; --color-btn: oklch(0.5 0.2 30); }
   .input-lg { --who: project; font-size: 30px; }
   .card-sm { --who: project; padding: 2px; }

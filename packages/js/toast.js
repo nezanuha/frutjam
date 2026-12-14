@@ -1,10 +1,13 @@
-export function createToastManager(containerEl) {
+import { classNamer } from './classes.js'
+
+export function createToastManager(containerEl, { prefix } = {}) {
+  const c = classNamer(prefix)
   containerEl.setAttribute('aria-live', 'polite')
   containerEl.setAttribute('aria-atomic', 'false')
 
   function show(message, { duration = 3000, type = '' } = {}) {
     const el = document.createElement('div')
-    el.className = ['alert', type && `alert-${type}`].filter(Boolean).join(' ')
+    el.className = [c('alert'), type && c(`alert-${type}`)].filter(Boolean).join(' ')
     el.textContent = message
     if (type === 'error' || type === 'warning') {
       el.setAttribute('role', 'alert')

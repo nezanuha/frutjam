@@ -19,12 +19,12 @@
 /*
  * A nested list with an indentation guide: a 1px line down its inline-start
  * side, 0.75rem in (under the parent item's text). The current item inside
- * draws a 2px brand rail over that line. --sidebar-rail-offset is the distance
+ * draws a 2px brand rail over that line. --_sidebar-rail-offset is the distance
  * from an item's edge back to the line's centre; inset-inline-start mirrors it
  * in RTL.
  */
 @utility sidebar-sub {
-  --sidebar-rail-offset: calc(0.5rem + 1.5px);
+  --_sidebar-rail-offset: calc(0.5rem + 1.5px);
 
   display: flex;
   flex-direction: column;
@@ -41,11 +41,11 @@
     --_sidebar-sub-indent: 0.75rem;
   }
 
-  & :where(.sidebar-item):where([aria-current]:not([aria-current="false"]), .sidebar-item-active)::before {
+  & :where(.sidebar-item):where([aria-current]:not([aria-current="false"]), .sidebar-active)::before {
     content: "";
     position: absolute;
     inset-block: 0.375rem;
-    inset-inline-start: calc(-1 * var(--sidebar-rail-offset));
+    inset-inline-start: calc(-1 * var(--_sidebar-rail-offset));
     inline-size: 2px;
     border-radius: 2px;
     background-color: var(--color-primary);
@@ -108,7 +108,7 @@
 
   /* The current page: the class and aria-current (any value but "false")
      render identically, in the selected tint, as menu-active does. */
-  &:where([aria-current]:not([aria-current="false"]), .sidebar-item-active) {
+  &:where([aria-current]:not([aria-current="false"]), .sidebar-active) {
     background-color: var(--color-base-selected);
     color: var(--color-on-base);
     font-weight: 500;
@@ -151,7 +151,7 @@
   }
 
   /* The path to the current page: the group that holds it reads in on-base. */
-  &:where(details:has(.sidebar-item:where([aria-current]:not([aria-current="false"]), .sidebar-item-active)) > summary) {
+  &:where(details:has(.sidebar-item:where([aria-current]:not([aria-current="false"]), .sidebar-active)) > summary) {
     color: var(--color-on-base);
   }
 
@@ -164,7 +164,7 @@
   }
 
   @media (forced-colors: active) {
-    &:where([aria-current]:not([aria-current="false"]), .sidebar-item-active) {
+    &:where([aria-current]:not([aria-current="false"]), .sidebar-active) {
       outline: 2px solid CanvasText;
       outline-offset: -2px;
     }

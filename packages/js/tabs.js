@@ -1,8 +1,13 @@
+import { classNamer } from './classes.js'
+
 let _tabsIdCounter = 0
 
-export function createTabs(tabsEl, panelsEl) {
+export function createTabs(tabsEl, panelsEl, { prefix } = {}) {
+  const c = classNamer(prefix)
+  const tabSelector = `.${c('tab')}`
+  const activeClass = c('tab-active')
   const uid = ++_tabsIdCounter
-  const getTabs = () => Array.from(tabsEl.querySelectorAll('.tab'))
+  const getTabs = () => Array.from(tabsEl.querySelectorAll(tabSelector))
   const getPanels = () => (panelsEl ? Array.from(panelsEl.children) : [])
 
   if (!tabsEl.getAttribute('role')) tabsEl.setAttribute('role', 'tablist')
@@ -32,7 +37,7 @@ export function createTabs(tabsEl, panelsEl) {
   function activate(index) {
     getTabs().forEach((tab, i) => {
       const active = i === index
-      tab.classList.toggle('tab-active', active)
+      tab.classList.toggle(activeClass, active)
       tab.setAttribute('aria-selected', String(active))
       tab.setAttribute('tabindex', active ? '0' : '-1')
     })
@@ -44,7 +49,7 @@ export function createTabs(tabsEl, panelsEl) {
   initAria()
 
   tabsEl.addEventListener('click', (e) => {
-    const tab = e.target.closest('.tab')
+    const tab = e.target.closest(tabSelector)
     if (tab) activate(getTabs().indexOf(tab))
   })
 
@@ -77,12 +82,12 @@ export function createTabs(tabsEl, panelsEl) {
     activate,
     next() {
       const all = getTabs()
-      const current = all.findIndex((t) => t.classList.contains('tab-active'))
+      const current = all.findIndex((t) => t.getAttribute('aria-selected') === 'true')
       activate((current + 1) % all.length)
     },
     prev() {
       const all = getTabs()
-      const current = all.findIndex((t) => t.classList.contains('tab-active'))
+      const current = all.findIndex((t) => t.getAttribute('aria-selected') === 'true')
       activate((current - 1 + all.length) % all.length)
     },
   }

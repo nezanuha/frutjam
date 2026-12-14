@@ -2,21 +2,23 @@
 @import "./sizes.css";
 
 @utility radial-progress {
-    --radial-progress--size: var(--size, 5rem);
-    --radial-progress--thickness: var(--thickness, calc(var(--radial-progress--size) * 0.1));
-    --radial-progress--value: var(--value, 0);
-    --radial-progress--font-size: 1rem;
+    /* Public knobs: set them on the element (style="--radial-progress-value:70"
+       or [--radial-progress-value:70]). */
+    --radial-progress-size: 5rem;
+    --radial-progress-thickness: calc(var(--radial-progress-size) * 0.1);
+    --radial-progress-value: 0;
+    --_radial-progress-font-size: 1rem;
 
     --color-radial-progress: currentColor;
     --color-radial-progress-track: var(--color-base-soft);
 
-    width: var(--radial-progress--size);
-    height: var(--radial-progress--size);
+    width: var(--radial-progress-size);
+    height: var(--radial-progress-size);
     border-radius: 9999px;
     display: inline-grid;
     place-items: center;
     position: relative;
-    font-size: var(--radial-progress--font-size);
+    font-size: var(--_radial-progress-font-size);
     font-weight: 600;
     color: var(--color-on-base);
     vertical-align: middle;
@@ -25,11 +27,11 @@
     background:
         radial-gradient(
             closest-side,
-            var(--color-base) calc(100% - var(--radial-progress--thickness)),
-            transparent calc(100% - var(--radial-progress--thickness))
+            var(--color-base) calc(100% - var(--radial-progress-thickness)),
+            transparent calc(100% - var(--radial-progress-thickness))
         ),
         conic-gradient(
-            var(--color-radial-progress) calc(var(--radial-progress--value) * 1%),
+            var(--color-radial-progress) calc(var(--radial-progress-value) * 1%),
             var(--color-radial-progress-track) 0
         );
 }

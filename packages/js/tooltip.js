@@ -1,8 +1,11 @@
-export function createTooltip(el) {
+import { classNamer } from './classes.js'
+
+export function createTooltip(el, { prefix } = {}) {
+  const openClass = classNamer(prefix)('tooltip-open')
   return {
-    show: () => el.classList.add('tooltip-open'),
-    hide: () => el.classList.remove('tooltip-open'),
-    toggle: () => el.classList.toggle('tooltip-open'),
-    isOpen: () => el.classList.contains('tooltip-open'),
+    show: () => el.classList.add(openClass),
+    hide: () => el.classList.remove(openClass),
+    toggle: () => el.classList.toggle(openClass),
+    isOpen: () => el.classList.contains(openClass),
   }
 }

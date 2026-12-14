@@ -105,8 +105,8 @@
   }
 }
 
-/* Visible only when collapsible is open. Example: <span class="is-collapsible-open">Collapse</span> */
-@utility is-collapsible-open {
+/* Visible only when the collapsible is open. Example: <span class="collapsible-when-open">Collapse</span> */
+@utility collapsible-when-open {
   display: none;
 
   :is(.collapsible-open, .collapsible:has(> .collapsible-toggle:checked), .collapsible[open], .collapsible:has(> .collapsible-title[aria-expanded="true"])) &,
@@ -118,8 +118,8 @@
   }
 }
 
-/* Visible only when collapsible is closed. Example: <span class="is-collapsible-close">Expand</span> */
-@utility is-collapsible-close {
+/* Visible only when the collapsible is closed. Example: <span class="collapsible-when-closed">Expand</span> */
+@utility collapsible-when-closed {
   display: inline;
 
   :is(.collapsible-open, .collapsible:has(> .collapsible-toggle:checked), .collapsible[open], .collapsible:has(> .collapsible-title[aria-expanded="true"])) &,
@@ -132,17 +132,17 @@
 }
 
 /* Peek variant — shows a clipped preview with a gradient fade + overlay trigger.
-   Override --peek-height to control how much content is visible when collapsed. */
+   Override --collapsible-peek-height to control how much content is visible when collapsed. */
 @utility collapsible-peek {
   & > .collapsible-content {
     grid-template-rows: 1fr;
-    max-height: var(--peek-height, 8rem);
+    max-height: var(--collapsible-peek-height, 8rem);
     mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
     -webkit-mask-image: linear-gradient(to bottom, black 40%, transparent 100%);
   }
 
   &:is(.collapsible-open, :has(> .collapsible-toggle:checked), :has(> .collapsible-title[aria-expanded="true"])) > .collapsible-content {
-    max-height: var(--peek-max-height, 99rem);
+    max-height: var(--collapsible-peek-max-height, 99rem);
     mask-image: none;
     -webkit-mask-image: none;
   }
@@ -166,7 +166,15 @@
 }
 
 /* Wrapper that lets labels/buttons outside .collapsible respond to its open/close state.
-   is-collapsible-open / is-collapsible-close anywhere inside this wrapper will react to state. */
+   collapsible-when-open / collapsible-when-closed anywhere inside this wrapper will react to state. */
 @utility collapsible-group {
   position: relative;
+}
+
+/* Opens the collapsible from script (createCollapsible, useCollapsible), where
+   there is no checked toggle, [open] or aria-expanded="true" to do it. The
+   look comes from collapsible and its parts; the property only makes the
+   utility exist. */
+@utility collapsible-open {
+  --_collapsible-open: 1;
 }

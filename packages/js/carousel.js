@@ -1,5 +1,8 @@
-export function createCarousel(el) {
-  const getItems = () => Array.from(el.querySelectorAll('.carousel-item'))
+import { classNamer } from './classes.js'
+
+export function createCarousel(el, { prefix } = {}) {
+  const itemSelector = `.${classNamer(prefix)('carousel-item')}`
+  const getItems = () => Array.from(el.querySelectorAll(itemSelector))
   let current = 0
 
   function goTo(index) {

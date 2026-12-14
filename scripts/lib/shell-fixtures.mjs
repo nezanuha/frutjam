@@ -54,7 +54,7 @@ export function docsShell({ banner = true, sidebar = true, aside = true, popover
           <li><a class="sidebar-item" href="#overview" data-probe="item">Overview</a></li>
           <li><a class="sidebar-item" href="#resources" aria-current="page" data-probe="current">Resources</a></li>
           <li><a class="sidebar-item" href="#feedback">Feedback</a></li>
-          <li><a class="sidebar-item sidebar-item-active" href="#troubleshooting" data-probe="current-class">Troubleshooting</a></li>
+          <li><a class="sidebar-item sidebar-active" href="#troubleshooting" data-probe="current-class">Troubleshooting</a></li>
           <li><a class="sidebar-item" href="#false" aria-current="false" data-probe="current-false">Not current</a></li>
           ${MANY.map((t) => `<li><a class="sidebar-item" href="#">${t}</a></li>`).join('')}
         </ul>

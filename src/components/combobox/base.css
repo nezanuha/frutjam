@@ -1,3 +1,10 @@
+/* The wrapper around the input and the list. It positions the list, and
+   carries combobox-open and the color (combobox-primary...), which every item
+   inside reads. */
+@utility combobox {
+    position: relative;
+}
+
 @utility combobox-list {
     position: absolute;
     inset-block-start: calc(100% + 0.25rem);
@@ -15,9 +22,9 @@
     overflow-y: auto;
     scrollbar-width: thin;
 
-    opacity: var(--combobox-list--opacity, 0);
-    pointer-events: var(--combobox-list--pointer-events, none);
-    transform: var(--combobox-list--transform, translateY(-0.25rem));
+    opacity: var(--_combobox-list-opacity, 0);
+    pointer-events: var(--_combobox-list-pointer-events, none);
+    transform: var(--_combobox-list-transform, translateY(-0.25rem));
     transition: opacity 150ms ease-in-out, transform 150ms ease-in-out;
 
     @variant motion-reduce {
@@ -32,9 +39,6 @@
 }
 
 @utility combobox-item {
-    --combobox-item-active-bg: var(--color-primary-soft);
-    --combobox-item-active-color: light-dark(var(--color-primary-800), var(--color-primary));
-
     padding-inline: 0.75rem;
     padding-block: 0.5rem;
     font-size: 0.875rem;
@@ -67,51 +71,65 @@
         outline-offset: calc(-1 * var(--focus-ring-width));
     }
 
-    &:is([aria-selected="true"], .combobox-item-active) {
-        background-color: var(--combobox-item-active-bg);
-        color: var(--combobox-item-active-color);
+    /* The highlighted item. The color is read, never set here, so a
+       combobox-{role} on the wrapper reaches every item. */
+    &:is([aria-selected="true"], .combobox-active) {
+        background-color: var(--color-combobox-active, var(--color-primary-soft));
+        color: var(--color-on-combobox-active, var(--color-on-primary-soft));
     }
 }
 
-/* Add to a wrapper element; shows the list */
-@utility combobox-open {
-    --combobox-list--opacity: 1;
-    --combobox-list--pointer-events: auto;
-    --combobox-list--transform: translateY(0);
+/* The highlighted item, for markup that cannot carry aria-selected="true".
+   The look comes from combobox-item; the property only makes the utility
+   exist. */
+@utility combobox-active {
+    --_combobox-active: 1;
 }
 
-/* Color variants — override the active item highlight */
+/* Add to the wrapper; shows the list */
+@utility combobox-open {
+    --_combobox-list-opacity: 1;
+    --_combobox-list-pointer-events: auto;
+    --_combobox-list-transform: translateY(0);
+}
+
+/* The highlighted item's color: on the wrapper (or on one item). */
+@utility combobox-neutral {
+    --color-combobox-active: var(--color-neutral-soft);
+    --color-on-combobox-active: var(--color-on-neutral-soft);
+}
+
 @utility combobox-primary {
-    --combobox-item-active-bg: var(--color-primary-soft);
-    --combobox-item-active-color: light-dark(var(--color-primary-800), var(--color-primary));
+    --color-combobox-active: var(--color-primary-soft);
+    --color-on-combobox-active: var(--color-on-primary-soft);
 }
 
 @utility combobox-secondary {
-    --combobox-item-active-bg: var(--color-secondary-soft);
-    --combobox-item-active-color: light-dark(var(--color-secondary-800), var(--color-secondary));
+    --color-combobox-active: var(--color-secondary-soft);
+    --color-on-combobox-active: var(--color-on-secondary-soft);
 }
 
 @utility combobox-accent {
-    --combobox-item-active-bg: var(--color-accent-soft);
-    --combobox-item-active-color: light-dark(var(--color-accent-800), var(--color-accent));
+    --color-combobox-active: var(--color-accent-soft);
+    --color-on-combobox-active: var(--color-on-accent-soft);
 }
 
 @utility combobox-info {
-    --combobox-item-active-bg: var(--color-info-soft);
-    --combobox-item-active-color: light-dark(var(--color-info-800), var(--color-info));
+    --color-combobox-active: var(--color-info-soft);
+    --color-on-combobox-active: var(--color-on-info-soft);
 }
 
 @utility combobox-success {
-    --combobox-item-active-bg: var(--color-success-soft);
-    --combobox-item-active-color: light-dark(var(--color-success-800), var(--color-success));
+    --color-combobox-active: var(--color-success-soft);
+    --color-on-combobox-active: var(--color-on-success-soft);
 }
 
 @utility combobox-warning {
-    --combobox-item-active-bg: var(--color-warning-soft);
-    --combobox-item-active-color: light-dark(var(--color-warning-800), var(--color-warning));
+    --color-combobox-active: var(--color-warning-soft);
+    --color-on-combobox-active: var(--color-on-warning-soft);
 }
 
 @utility combobox-error {
-    --combobox-item-active-bg: var(--color-error-soft);
-    --combobox-item-active-color: light-dark(var(--color-error-800), var(--color-error));
+    --color-combobox-active: var(--color-error-soft);
+    --color-on-combobox-active: var(--color-on-error-soft);
 }

@@ -499,6 +499,8 @@ const THEME_NAMESPACES = {
   "--stroke-": "stroke",
   // shadow-raised, shadow-floating, shadow-overlay
   "--shadow-": "boxShadow",
+  // rounded-field
+  "--radius-": "borderRadius",
 }
 const THEME_EXTEND = (() => {
   const prefixes = Object.keys(THEME_NAMESPACES).sort((a, b) => b.length - a.length)

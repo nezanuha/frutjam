@@ -1,7 +1,7 @@
 /*
  * Table of contents ("On this page"), on a <nav>. The current link is
  * aria-current (any value but "false"; "location" is the right one for a
- * TOC) or toc-link-active: primary text at weight 500, and with toc-rail a
+ * TOC) or toc-active: primary text at weight 500, and with toc-rail a
  * 2px primary segment on the guide line.
  *
  * toc-spy adds a CSS-only scroll-spy where the browser has scroll-target-group
@@ -38,20 +38,20 @@
   list-style: none;
 
   & :where(.toc-list) .toc-link {
-    padding-inline-start: calc(var(--_toc-link-px) + var(--toc-indent, 0.75rem));
+    padding-inline-start: calc(var(--_toc-link-padding-inline) + var(--toc-indent, 0.75rem));
   }
 
   & :where(.toc-list .toc-list) .toc-link {
-    padding-inline-start: calc(var(--_toc-link-px) + var(--toc-indent, 0.75rem) * 2);
+    padding-inline-start: calc(var(--_toc-link-padding-inline) + var(--toc-indent, 0.75rem) * 2);
   }
 }
 
 @utility toc-link {
-  --_toc-link-px: 0px;
+  --_toc-link-padding-inline: 0px;
 
   display: block;
   padding-block: 0.375rem;
-  padding-inline-start: var(--_toc-link-px);
+  padding-inline-start: var(--_toc-link-padding-inline);
   border-radius: calc(var(--border-radius) * 1);
   color: var(--color-on-base-muted);
   text-decoration: none;
@@ -67,7 +67,7 @@
     outline-offset: var(--focus-ring-offset);
   }
 
-  &:where([aria-current]:not([aria-current="false"]), .toc-link-active) {
+  &:where([aria-current]:not([aria-current="false"]), .toc-active) {
     --_toc-rail-color: var(--color-primary);
     --_toc-rail-width: 2px;
     color: var(--color-primary-text);
@@ -79,7 +79,7 @@
   }
 
   @media (forced-colors: active) {
-    &:where([aria-current]:not([aria-current="false"]), .toc-link-active) {
+    &:where([aria-current]:not([aria-current="false"]), .toc-active) {
       text-decoration: underline;
     }
   }
@@ -87,15 +87,15 @@
 
 /* The current link for markup that cannot carry aria-current. The look comes
    from toc-link; the property only makes the utility exist. */
-@utility toc-link-active {
-  --toc-link--current: 1;
+@utility toc-active {
+  --_toc-link-current: 1;
 }
 
 /* A 1px guide down the inline-start side, 2px and primary beside the current
    link. Each link draws its own piece, so the segment sits exactly beside it. */
 @utility toc-rail {
   & .toc-link {
-    --_toc-link-px: 0.75rem;
+    --_toc-link-padding-inline: 0.75rem;
     border-inline-start: var(--_toc-rail-width, 1px) solid var(--_toc-rail-color, var(--color-line));
     border-start-start-radius: 0;
     border-end-start-radius: 0;
@@ -115,7 +115,7 @@
       font-weight: 500;
     }
 
-    & .toc-link:where([aria-current]:not([aria-current="false"]), .toc-link-active):not(:target-current) {
+    & .toc-link:where([aria-current]:not([aria-current="false"]), .toc-active):not(:target-current) {
       --_toc-rail-color: var(--color-line);
       --_toc-rail-width: 1px;
       color: var(--color-on-base-muted);

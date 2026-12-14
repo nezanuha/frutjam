@@ -27,21 +27,15 @@ const DEFINES = /(--[\w-]+)\s*:/g;
 const matches = (css, re) => new Set([...css.matchAll(re)].map((m) => m[1]));
 
 /**
- * Hooks we read on purpose and never set, so an author can. Empty is the
- * correct value for these until someone supplies one, which is why they are
- * allowed to dangle. Anything not on this list is a token that silently
- * resolves to nothing for whoever imports the file.
+ * Hooks read on purpose and never set, so an author can. Empty is the correct
+ * value for these until someone supplies one, which is why they are allowed
+ * to dangle. There are none in 3.0: a public knob (--{component}-{property})
+ * is set by its component or read with a fallback, and a private one
+ * (--_{component}-{property}) is never left for authors to fill. Anything
+ * read with no fallback and no definition silently resolves to nothing for
+ * whoever imports the file.
  */
-const AUTHOR_HOOKS = new Set([
-  '--alert--height',
-  '--alert--outline-color',
-  '--alert--outline-style',
-  '--alert--outline-width',
-  '--badge--outline-color',
-  '--badge--outline-style',
-  '--badge--outline-width',
-  '--radio--box-shadow',
-]);
+const AUTHOR_HOOKS = new Set([]);
 
 /** Tokens read with no fallback of their own. */
 function readsWithoutFallback(css) {

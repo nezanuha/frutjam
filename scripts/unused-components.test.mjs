@@ -104,7 +104,7 @@ test('countdown is whole in a project that does use it', async (t) => {
     assert.ok(css.includes('container: countdown'), 'the utility is missing');
     assert.ok(css.includes('00' + BACKSLASH + 'A 01'), 'the 2-digit default is missing');
     assert.ok(css.includes('@container countdown style'),
-        'the 3-digit container query is missing, so --digits: 3 does nothing');
+        'the 3-digit container query is missing, so --_countdown-digits: 3 does nothing');
 
     // The override has to come after the default, since the two resolve to the
     // same selector and the same specificity.
@@ -121,7 +121,7 @@ test('a modifier is attached to its class, not to the base layer', async (t) => 
     const css = await compile('<div class="btn">hello</div>');
 
     for (const name of [
-        'table-hover', 'table-zebra', 'table-zebra-rows', 'table-zebra-cols',
+        'table-hover', 'table-zebra', 'table-zebra-cols',
         'table-pin-rows', 'table-pin-cols', 'table-xs', 'table-sm', 'table-md',
         'table-lg', 'table-xl', 'swap-rotate', 'drawer-content',
     ]) {

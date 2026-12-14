@@ -1,12 +1,18 @@
+import { classNamer } from './classes.js'
+
 let _comboboxIdCounter = 0
 
-export function createCombobox(el) {
+export function createCombobox(el, { prefix } = {}) {
+  const c = classNamer(prefix)
+  const openClass = c('combobox-open')
+  const activeClass = c('combobox-active')
+  const optionSelector = `[role="option"], .${c('combobox-item')}`
   const input = el.querySelector('input')
   let activeIndex = -1
 
   const uid = ++_comboboxIdCounter
-  const listbox = el.querySelector('[role="listbox"]') ?? el.querySelector('.combobox-dropdown') ?? (() => {
-    const found = el.querySelector('.combobox-item, [role="option"]')
+  const listbox = el.querySelector('[role="listbox"]') ?? el.querySelector(`.${c('combobox-list')}`) ?? (() => {
+    const found = el.querySelector(optionSelector)
     return found ? found.parentElement : null
   })()
 
@@ -18,22 +24,22 @@ export function createCombobox(el) {
     if (!input.getAttribute('aria-autocomplete')) input.setAttribute('aria-autocomplete', 'list')
   }
 
-  const allOptions = () => Array.from(el.querySelectorAll('[role="option"], .combobox-item'))
+  const allOptions = () => Array.from(el.querySelectorAll(optionSelector))
   const visibleOptions = () => allOptions().filter((o) => !o.hidden)
 
   function open() {
-    el.classList.add('combobox-open')
+    el.classList.add(openClass)
     input?.setAttribute('aria-expanded', 'true')
   }
 
   function close() {
-    el.classList.remove('combobox-open')
+    el.classList.remove(openClass)
     input?.setAttribute('aria-expanded', 'false')
     highlight(-1)
   }
 
   function toggle() {
-    el.classList.contains('combobox-open') ? close() : open()
+    el.classList.contains(openClass) ? close() : open()
   }
 
   function filter(query) {
@@ -46,11 +52,13 @@ export function createCombobox(el) {
   function highlight(index) {
     const opts = visibleOptions()
     opts.forEach((o, i) => {
-      o.classList.remove('combobox-item-active')
+      o.classList.remove(activeClass)
+      o.removeAttribute('aria-selected')
       if (!o.id) o.id = `fj-combobox-option-${uid}-${i}`
     })
     if (index >= 0 && opts[index]) {
-      opts[index].classList.add('combobox-item-active')
+      opts[index].classList.add(activeClass)
+      opts[index].setAttribute('aria-selected', 'true')
       opts[index].scrollIntoView({ block: 'nearest' })
       input?.setAttribute('aria-activedescendant', opts[index].id)
     } else {
@@ -74,7 +82,7 @@ export function createCombobox(el) {
     const opts = visibleOptions()
     if (e.key === 'ArrowDown') {
       e.preventDefault()
-      if (!el.classList.contains('combobox-open')) { open(); return }
+      if (!el.classList.contains(openClass)) { open(); return }
       highlight(Math.min(activeIndex + 1, opts.length - 1))
     } else if (e.key === 'ArrowUp') {
       e.preventDefault()
@@ -88,7 +96,7 @@ export function createCombobox(el) {
   })
 
   el.addEventListener('click', (e) => {
-    const opt = e.target.closest('[role="option"], .combobox-item')
+    const opt = e.target.closest(optionSelector)
     if (opt) { select(opt); return }
     if (e.target === input) open()
   })

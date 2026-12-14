@@ -747,7 +747,7 @@ const CONTRAST = `(() => {
     if (a) text('banner ' + el.dataset.banner + ' link', a, 4.5);
   }
   // The rail and the toc segment against the surface they sit on.
-  for (const el of document.querySelectorAll('.sidebar-sub .sidebar-item[aria-current="page"], .sidebar-sub .sidebar-item-active')) {
+  for (const el of document.querySelectorAll('.sidebar-sub .sidebar-item[aria-current="page"], .sidebar-sub .sidebar-active')) {
     fill('rail ' + el.textContent.trim(), getComputedStyle(el, '::before').backgroundColor, backdrop(el.closest('.sidebar-sub')), 3);
   }
   const cur = document.querySelector('.toc-rail .toc-link[aria-current]');
@@ -796,7 +796,7 @@ test('nav, toc, banner and empty-state text ≥ 4.5:1, the rails ≥ 3:1, in eve
 
 // ── Behavior ───────────────────────────────────────────────────────────────
 
-test('aria-current and sidebar-item-active look the same, aria-current="false" does not, and the rail sits on the guide', { timeout: 300000 }, async (t) => {
+test('aria-current and sidebar-active look the same, aria-current="false" does not, and the rail sits on the guide', { timeout: 300000 }, async (t) => {
   if (skipWithoutBuild(t)) return;
   await eachEngine(t, async (t, b) => {
     const failures = [];
@@ -822,7 +822,7 @@ test('aria-current and sidebar-item-active look the same, aria-current="false" d
           return { item: look('item'), current: look('current'), cls: look('current-class'), no: look('current-false'), railCenter, guideCenter, railW };
         });
         const at = `${build} ${dir}:`;
-        if (JSON.stringify(m.current) !== JSON.stringify(m.cls)) failures.push(`${at} sidebar-item-active ${JSON.stringify(m.cls)} differs from aria-current ${JSON.stringify(m.current)}`);
+        if (JSON.stringify(m.current) !== JSON.stringify(m.cls)) failures.push(`${at} sidebar-active ${JSON.stringify(m.cls)} differs from aria-current ${JSON.stringify(m.current)}`);
         if (JSON.stringify(m.no) !== JSON.stringify(m.item)) failures.push(`${at} aria-current="false" ${JSON.stringify(m.no)} is not the resting look ${JSON.stringify(m.item)}`);
         if (m.current.bg === m.item.bg || m.current.rail === 'none') failures.push(`${at} the current item has no fill or no rail`);
         if (m.railW !== 2 || Math.abs(m.railCenter - m.guideCenter) > 0.5) failures.push(`${at} the rail (${m.railW}px at ${m.railCenter}) is not on the guide line (${m.guideCenter})`);
@@ -983,7 +983,7 @@ test('modal-slide-start/-end, drawer-start/-end and the breadcrumb separator mir
         const { ctx, page } = await open(b, shellPage(css, RTL_FIXTURE, { dir }), { width: 800 });
         const m = await page.evaluate(() => {
           const vw = document.documentElement.clientWidth;
-          const modal = Object.fromEntries([...document.querySelectorAll('[data-m]')].map((el) => [el.dataset.m, getComputedStyle(el).getPropertyValue('--modal-slide--translate').trim()]));
+          const modal = Object.fromEntries([...document.querySelectorAll('[data-m]')].map((el) => [el.dataset.m, getComputedStyle(el).getPropertyValue('--_modal-slide-translate').trim()]));
           const drawer = Object.fromEntries([...document.querySelectorAll('[data-d]')].map((el) => {
             const r = el.querySelector('.drawer-content').getBoundingClientRect();
             return [el.dataset.d, r.right <= 1 ? 'off-left' : r.left >= vw - 1 ? 'off-right' : `in view ${Math.round(r.left)}..${Math.round(r.right)}`];
