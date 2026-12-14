@@ -172,7 +172,7 @@ async function initializeSearch() {
       // own escaped HTML with <mark> around the matched words.
       resultsDiv.innerHTML = rows
         .map((row) => `
-                    <a href="${escapeHtml(row.url)}" class="flex flex-col p-3 rounded-lg hover:surface-2 group transition-colors" onclick="searchModal.close()">
+                    <a href="${escapeHtml(row.url)}" class="flex flex-col p-3 rounded-lg hover:surface-strong group transition-colors" onclick="searchModal.close()">
                         <div class="font-medium group-hover:text-primary">${escapeHtml(row.title)}</div>
                         <div class="text-xs opacity-60"><span class="uppercase">${escapeHtml(row.category)}</span> • ${row.excerpt}</div>
                     </a>

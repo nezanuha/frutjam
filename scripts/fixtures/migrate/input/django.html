@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<nav class="sidebar">
+  {% for item in items %}
+  <a href="{{ item.url }}" class="sidebar-item {% if item.active %}sidebar-item-active{% endif %}">{{ item.label }}</a>
+  {% endfor %}
+</nav>
+<div class="rating">
+  {% for i in stars %}
+  <input type="radio" name="stars" class="rate rate-{{ color }} mask mask-star" aria-label="{{ i }}">
+  {% endfor %}
+</div>
+<div class="surface-{{ level }} {{ extra_classes }}"></div>
+<div class="collapsible {% if open %}is-collapsible-open{% else %}is-collapsible-close{% endif %}">
+  {# <div class="surface-1"> in a comment stays #}
+  {% include "card.html" with classes="surface-2 card" %}
+  <p class="{{ 'surface-1' if raised else '' }} text-on-base-muted">{{ "surface-1" }}</p>
+</div>
+{% endblock %}

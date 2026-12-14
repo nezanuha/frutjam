@@ -67,7 +67,7 @@ The trigger names itself:
 
 ```css
 @utility popover-toggle {
-  anchor-name: var(--popover--anchor-name);
+  anchor-name: var(--_popover-anchor-name);
 }
 ```
 
@@ -75,9 +75,9 @@ The panel anchors to that name and picks an area:
 
 ```css
 @utility popover-content {
-  position-anchor: var(--popover--anchor-name);
-  position-area: var(--popover--position-area, block-end span-inline-end);
-  position-try-fallbacks: var(--popover--position-try, none);
+  position-anchor: var(--_popover-anchor-name);
+  position-area: var(--_popover-position-area, block-end span-inline-end);
+  position-try-fallbacks: var(--_popover-position-try, none);
 }
 ```
 
@@ -85,7 +85,7 @@ And each placement class sets the variables:
 
 ```css
 @utility popover-top-start {
-  --popover--position-area: block-start span-inline-start;
+  --_popover-position-area: block-start span-inline-start;
 }
 ```
 

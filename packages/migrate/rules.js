@@ -1,0 +1,33 @@
+/**
+ * The lookup tables one run uses, built from rename-map.json and the run's
+ * options: which families are skipped (--skip, or a 3.x project), and the
+ * plugin prefix that class-type names carry.
+ */
+import { expandMap, loadMap } from "./map.js"
+
+export class UsageError extends Error {}
+
+export const normalizePrefix = (prefix) => (!prefix ? "" : prefix.endsWith("-") ? prefix : `${prefix}-`)
+
+export function buildRules({ map = loadMap(), from2x = false, prefix = "", skip = [] } = {}) {
+  const ids = map.families.map((f) => f.id)
+  const unknown = skip.filter((s) => !ids.includes(s))
+  if (unknown.length) throw new UsageError(`unknown family ${unknown.join(", ")}. Families: ${ids.join(", ")}`)
+
+  const classes = new Map()
+  const utilities = new Map()
+  const vars = new Map()
+  // Families (or single entries) left out because the project is not on 2.x.
+  const versionSkipped = new Map()
+  for (const entry of expandMap(map)) {
+    if (skip.includes(entry.family) || entry.action === "internal") continue
+    if (entry.onlyFrom2x && !from2x) {
+      const names = versionSkipped.get(entry.family) ?? []
+      versionSkipped.set(entry.family, [...names, entry.old])
+      continue
+    }
+    const table = entry.type === "class" ? classes : entry.type === "utility" ? utilities : vars
+    table.set(entry.old, entry)
+  }
+  return { classes, utilities, vars, prefix: normalizePrefix(prefix), versionSkipped, skip, map }
+}
