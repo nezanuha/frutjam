@@ -1,0 +1,46 @@
+name: Test
+
+# npm test is the fast suite (browser checks in Chromium only); test:full is
+# the WCAG 2.2 AA sweep of every documented example and the app-shell suite
+# in Chromium, Firefox and WebKit. A doc page may claim AA only while the
+# sweep passes, so it runs on every change to the CSS or the docs.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The Vitest suite in test/ has its own dependencies.
+      - name: Install test dependencies
+        run: npm ci
+        working-directory: test
+
+      # Chromium is the runner's Google Chrome; Playwright brings the others.
+      - name: Install Firefox and WebKit
+        run: npx playwright install --with-deps firefox webkit
+
+      - name: Build
+        run: npm run build
+
+      - name: Test
+        run: npm test
+
+      - name: Test in three engines
+        run: npm run test:full

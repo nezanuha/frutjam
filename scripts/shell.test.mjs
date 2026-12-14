@@ -4,7 +4,8 @@
  * Playwright drives Chromium (the installed Chrome), Firefox and WebKit over
  * the fixtures in lib/shell-fixtures.mjs, with the CDN bundle and with the
  * Tailwind plugin build. An engine that is not installed is skipped
- * (`npx playwright install firefox webkit`). In every engine the layout, the
+ * (`npx playwright install firefox webkit`), except under npm run test:full.
+ * npm test runs Chromium only. In every engine the layout, the
  * drawer, the groups and the table of contents must work; only the
  * enhancements may be missing (`interactivity: inert`, ::details-content
  * animation, the CSS scroll-spy), and the last test lists what each lacks.
@@ -28,6 +29,10 @@ let pw = null;
 try { pw = await import('playwright'); } catch {}
 
 // SHELL_ENGINES=chromium (comma-separated) limits a run to some engines.
+// TEST_FULL=1 (npm run test:full) fails on a missing engine or build instead
+// of skipping it.
+const FULL = process.env.TEST_FULL === '1';
+const skip = (t, why) => (FULL ? assert.fail(why) : t.skip(why));
 const ENGINES = process.env.SHELL_ENGINES?.split(',').map((e) => e.trim()) ?? ['chromium', 'firefox', 'webkit'];
 const THEMES = ['light', 'dark', 'snowberry', 'darkberry'];
 const WIDTHS = [375, 768, 1024, 1280, 1440];
@@ -65,7 +70,7 @@ async function eachEngine(t, fn, engines = ENGINES) {
   for (const engine of engines) {
     await t.test(engine, async (t) => {
       const b = await browser(engine);
-      if (!b) return t.skip(pw ? `${engine} is not installed: npx playwright install ${engine}` : 'playwright is not installed');
+      if (!b) return skip(t, pw ? `${engine} is not installed: npx playwright install ${engine}` : 'playwright is not installed');
       await fn(t, b, engine);
     });
   }
@@ -119,7 +124,7 @@ const report = (title, failures) =>
 
 const skipWithoutBuild = (t) => {
   if (existsSync(CSS)) return false;
-  t.skip('dist/frutjam.min.css is missing: run npm run build first');
+  skip(t, 'dist/frutjam.min.css is missing: run npm run build first');
   return true;
 };
 
@@ -753,7 +758,7 @@ const CONTRAST = `(() => {
 test('nav, toc, banner and empty-state text ≥ 4.5:1, the rails ≥ 3:1, in every theme and both builds', { timeout: 300000 }, async (t) => {
   if (skipWithoutBuild(t)) return;
   const b = await browser('chromium');
-  if (!b) return t.skip('Chromium is not available');
+  if (!b) return skip(t, 'Chromium is not available');
   const failures = [];
   let count = 0;
   for (const [build, css] of await builds()) {

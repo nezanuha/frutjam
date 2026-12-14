@@ -37,11 +37,16 @@
  * reason is written down here, and such a component may still claim AA.
  *
  * Playwright drives the engines (`npx playwright install firefox webkit`);
- * Chromium is the installed Chrome. An engine that cannot start is skipped.
- * WCAG_ENGINES=chromium limits a run; WCAG_REPORT=<file> writes every
- * finding as JSON.
+ * Chromium is the installed Chrome. An engine that cannot start is skipped,
+ * except under TEST_FULL=1, where it fails. WCAG_ENGINES=chromium limits a
+ * run; WCAG_COMPONENTS=tag,chip sweeps only those pages; WCAG_REPORT=<file>
+ * writes every finding as JSON.
  *
- * Run: npm test   (after npm run build)
+ * Run (after npm run build):
+ *   npm run test:full   the sweep in three engines (TEST_FULL=1)
+ *   npm test            Chromium only and no sweep: the planted failures and
+ *                       the doc-page claims
+ *   WCAG_COMPONENTS=tag node --test scripts/wcag.test.mjs   one page
  */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,6 +61,10 @@ import { ROOT, COLOR_JS, findChrome } from './lib/chrome.mjs';
 let pw = null;
 try { pw = await import('playwright'); } catch {}
 
+/** npm run test:full: the full sweep, and an engine or build that is missing fails. */
+const FULL = process.env.TEST_FULL === '1';
+const SWEEP = FULL || !!process.env.WCAG_COMPONENTS;
+const skip = (t, why) => (FULL ? assert.fail(why) : t.skip(why));
 const ENGINES = process.env.WCAG_ENGINES?.split(',').map((e) => e.trim()) ?? ['chromium', 'firefox', 'webkit'];
 const THEMES = ['light', 'dark', 'snowberry', 'darkberry'];
 const DIRS = ['ltr', 'rtl'];
@@ -684,6 +693,7 @@ function results(t) {
       }
     }));
     if (!ran.length) return { skip: 'no browser engine could be started' };
+    if (FULL && ran.length < ENGINES.length) return { skip: `${ENGINES.filter((e) => !ran.includes(e)).join(', ')} could not be started: npx playwright install --with-deps firefox webkit` };
     if (process.env.WCAG_REPORT) writeFileSync(process.env.WCAG_REPORT, JSON.stringify({ engines: ran, measured, findings: out }, null, 1));
     return { engines: ran, measured, findings: out };
   })());
@@ -702,9 +712,9 @@ function failures(findings) {
   return out;
 }
 
-test('every documented example meets the WCAG 2.2 AA criteria we test, in every engine, theme and direction', { timeout: 3600000 }, async (t) => {
+test('every documented example meets the WCAG 2.2 AA criteria we test, in every engine, theme and direction', { timeout: 3600000, skip: !SWEEP && 'the sweep runs in npm run test:full (or set WCAG_COMPONENTS)' }, async (t) => {
   const r = await results(t);
-  if (r.skip) return t.skip(r.skip);
+  if (r.skip) return skip(t, r.skip);
   const lines = [];
   for (const name of COMPONENTS) {
     const entry = KNOWN[name] ?? {};
@@ -739,12 +749,12 @@ const PLANTED = `
 
 test('the sweep reports a planted failure of every kind, in every engine', { timeout: 300000 }, async (t) => {
   const css = await stylesheet();
-  if (!css) return t.skip('dist/plugin.js is missing: run npm run build first');
-  if (!pw) return t.skip('playwright is not installed');
+  if (!css) return skip(t, 'dist/plugin.js is missing: run npm run build first');
+  if (!pw) return skip(t, 'playwright is not installed');
   for (const engine of ENGINES) {
     await t.test(engine, async (t) => {
       const b = await browser(engine);
-      if (!b) return t.skip(`${engine} is not installed: npx playwright install ${engine}`);
+      if (!b) return skip(t, `${engine} is not installed: npx playwright install ${engine}`);
       const html = (theme, dir) => `<!doctype html><html lang="en" dir="${dir}" data-theme="${theme}"><head><meta charset="utf-8"><style>${css}</style>
 <style>.plant-no-ring:focus-visible { outline: none !important; box-shadow: none !important; }</style></head>
 <body class="bg-base text-on-base"><section data-example="1" style="padding:2rem">${PLANTED}</section></body></html>`;

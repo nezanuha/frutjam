@@ -31,8 +31,13 @@ jobs:
         run: npm ci
         working-directory: test
 
+      # test:full sweeps every documented example in three engines; the
+      # WCAG 2.2 AA claims on the doc pages depend on it.
+      - name: Install Firefox and WebKit
+        run: npx playwright install --with-deps firefox webkit
+
       - name: Build and test
-        run: npm run build && npm test
+        run: npm run build && npm test && npm run test:full
 
       - name: Publish to npm
         run: NODE_AUTH_TOKEN="" npm publish
