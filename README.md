@@ -252,7 +252,8 @@ Frutjam is built with accessibility in mind:
 - **Keyboard navigation**: all interactive components are fully keyboard accessible
 - **Screen reader support**: ARIA attributes included where native semantics are insufficient
 - **Focus and motion**: visible focus rings on buttons and form controls; the carousel, marquee, progress, toast and tooltip animations respect `prefers-reduced-motion`
-- **Known gaps in 2.x**: in the default themes, form-control borders and the menu item focus state are lighter than the 3:1 non-text contrast WCAG AA asks for, and the loading and skeleton animations ignore `prefers-reduced-motion`. Check these against your design.
+- **Verified by automated tests**: `scripts/wcag.test.mjs` renders every documented example in Chromium, Firefox and WebKit, in the four built-in themes, left to right and right to left, and checks text and non-text contrast (1.4.3, 1.4.11), focus visibility and focus not obscured (2.4.7, 2.4.11) and target size (2.5.8). A component page says "Meets WCAG 2.2 AA" only when its component passes all five.
+- **Known gaps**: chat, collapsible, combobox, diff, hero, input, radio, range, select, skeleton, stat, swap, tag, textarea and toggle do not pass yet, mostly for the `-warning`, `-soft` and `-ghost` field edges, the toggle thumb in the dark themes, and the focus ring of a few hidden-input patterns; `KNOWN` in `scripts/wcag.test.mjs` gives the reason for each. The loading and skeleton animations ignore `prefers-reduced-motion`. Check these against your design.
 
 ---
 
