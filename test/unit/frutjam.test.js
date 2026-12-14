@@ -81,11 +81,24 @@ const ROLE_TEXT = ["neutral", "primary", "secondary", "accent", "info", "success
 const TOKENS = [...SEMANTIC, ...ROLE_TEXT]
 
 const UTILITIES = [
-  "bg-canvas", "bg-base-raised", "bg-base-sunken", "bg-base-hover", "bg-base-selected",
-  "text-on-base-muted", "text-on-base-subtle",
-  "border-line", "border-line-strong", "divide-line", "ring-ring", "outline-ring",
+  "bg-canvas", "bg-raised", "bg-sunken", "bg-base-hover", "bg-base-selected",
+  "text-muted", "text-subtle",
+  "border-line", "border-strong", "divide-line", "divide-strong", "ring-ring", "outline-ring",
   "text-primary-text", "bg-base", "bg-base-500",
+  // the 2.x-style long names, which must not exist
+  "text-on-base-muted", "text-on-base-subtle", "bg-base-raised", "bg-base-sunken", "border-line-strong",
+  "bg-muted", "text-raised", "text-strong",
 ]
+/** Tokens that are plain colors (--color-*); the short ones below are per utility. */
+const COLOR_TOKENS = TOKENS.filter(t => !["base-raised", "base-sunken", "on-base-muted", "on-base-subtle", "line-strong"].includes(t))
+/** Short utility → the one declaration it makes. */
+const SHORT = {
+  "text-muted": "color: var(--color-on-base-muted)",
+  "text-subtle": "color: var(--color-on-base-subtle)",
+  "bg-raised": "background-color: var(--color-base-raised)",
+  "bg-sunken": "background-color: var(--color-base-sunken)",
+  "border-strong": "border-color: var(--color-line-strong)",
+}
 
 async function buildWith(options, html) {
   const result = await postcss([frutjam({ logs: false, ...options }), tailwindcss()])
@@ -138,6 +151,18 @@ describe("semantic tokens", () => {
       expect(real.join(" ")).toMatch(/color-mix|light-dark|var\(--color-(primary|on-base|base|[a-z]+-[0-9]+)\)/)
     })
   }
+
+  it("text-muted, text-subtle, bg-raised, bg-sunken and border-strong each set only their own property", () => {
+    for (const [cls, decl] of Object.entries(SHORT)) expect(rule(cssTokens, `.${cls}`)?.trim(), cls).toBe(`${decl};`)
+    const divide = declsWithSelectors(cssTokens, "border-color").filter(d => d.chain.some(s => s.includes("divide-strong")))
+    expect(divide.map(d => d.value)).toEqual(["var(--color-line-strong)"])
+  })
+
+  it("has no long names and no stray utilities on the short keys", () => {
+    for (const cls of ["text-on-base-muted", "text-on-base-subtle", "bg-base-raised", "bg-base-sunken", "border-line-strong", "bg-muted", "text-raised", "text-strong"]) {
+      expect(rule(cssTokens, `.${cls}`), cls).toBeNull()
+    }
+  })
 
   it("line-strong is a fixed share of on-base, the 3:1 control edge", () => {
     expect(definitions(cssTokens, "--color-line-strong")).toContain("color-mix(in oklch, var(--color-on-base) 50%, var(--color-base))")
@@ -197,14 +222,14 @@ describe("base scale", () => {
 describe("semantic utilities", () => {
   const expectations = {
     ".bg-canvas": "background-color: var(--color-canvas)",
-    ".bg-base-raised": "background-color: var(--color-base-raised)",
-    ".bg-base-sunken": "background-color: var(--color-base-sunken)",
+    ".bg-raised": "background-color: var(--color-base-raised)",
+    ".bg-sunken": "background-color: var(--color-base-sunken)",
     ".bg-base-hover": "background-color: var(--color-base-hover)",
     ".bg-base-selected": "background-color: var(--color-base-selected)",
-    ".text-on-base-muted": "color: var(--color-on-base-muted)",
-    ".text-on-base-subtle": "color: var(--color-on-base-subtle)",
+    ".text-muted": "color: var(--color-on-base-muted)",
+    ".text-subtle": "color: var(--color-on-base-subtle)",
     ".border-line": "border-color: var(--color-line)",
-    ".border-line-strong": "border-color: var(--color-line-strong)",
+    ".border-strong": "border-color: var(--color-line-strong)",
     ".text-primary-text": "color: var(--color-primary-text)",
   }
   for (const [sel, decl] of Object.entries(expectations)) {
@@ -247,7 +272,7 @@ describe("semantic tokens with prefix fj", () => {
   })
   it("leaves theme utilities unprefixed", () => {
     expect(rule(cssTokensFj, ".bg-canvas")).toContain("background-color: var(--color-canvas)")
-    expect(rule(cssTokensFj, ".text-on-base-muted")).toContain("color: var(--color-on-base-muted)")
+    expect(rule(cssTokensFj, ".text-muted")).toContain("color: var(--color-on-base-muted)")
     expect(cssTokensFj).not.toContain(".fj-bg-canvas")
   })
 })
@@ -258,7 +283,10 @@ describe("Tailwind JS plugin (dist/plugin.js)", () => {
 
   it("registers every semantic color for utilities", () => {
     const { extend } = plugin({}).config.theme
-    for (const t of TOKENS) expect(extend.colors[t], t).toBe(`var(--color-${t})`)
+    for (const t of COLOR_TOKENS) expect(extend.colors[t], t).toBe(`var(--color-${t})`)
+    expect(extend.textColor).toMatchObject({ muted: "var(--color-on-base-muted)", subtle: "var(--color-on-base-subtle)" })
+    expect(extend.backgroundColor).toMatchObject({ raised: "var(--color-base-raised)", sunken: "var(--color-base-sunken)" })
+    expect(extend.borderColor).toMatchObject({ strong: "var(--color-line-strong)" })
     // The bare base key is per utility, never a color: a colors.base would
     // make text-base, Tailwind's font size, a color.
     expect(extend.colors.base).toBeUndefined()
