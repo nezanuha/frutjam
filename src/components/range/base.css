@@ -10,7 +10,9 @@
 
     appearance: none;
     width: 100%;
-    height: var(--range--thumb-size);
+    /* Room for the focus ring round the thumb: WebKit clips what a range
+       paints outside its own box, and cut the ring off at the top and bottom. */
+    height: calc(var(--range--thumb-size) + 2 * (var(--focus-ring-offset) + var(--focus-ring-width)));
     border-radius: var(--radius-range);
     background-color: transparent;
     cursor: pointer;
@@ -19,7 +21,8 @@
 
     &::-webkit-slider-thumb {
         appearance: none;
-        border: none;
+        box-sizing: border-box;
+        border: 2px solid var(--color-range-edge, var(--color-range));
         width: var(--range--thumb-size);
         height: var(--range--thumb-size);
         border-radius: 9999px;
@@ -38,7 +41,8 @@
         height: var(--range--thumb-size);
         border-radius: 9999px;
         background-color: var(--color-range);
-        border: none;
+        box-sizing: border-box;
+        border: 2px solid var(--color-range-edge, var(--color-range));
         cursor: pointer;
         transition: transform 150ms ease-in-out;
     }

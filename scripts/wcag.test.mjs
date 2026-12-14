@@ -75,14 +75,12 @@ const KNOWN = {
     '1.4.11': 'a focusable diff draws no focus ring of its own; the browser default is not verified',
     '2.4.7': 'diff-resizer (role=slider) shows no focus indicator',
   },
-  hero: { '1.4.3': 'the overlay example puts text-on-neutral on a half-transparent overlay over a light surface: about 3.5:1' },
-  range: {
-    '1.4.11': 'colored tracks about 1.3:1; range-warning thumb on its track 1.7:1; the thumb ring is thin in pixels',
-    '2.4.7': 'WebKit shows no ring on some range thumbs',
-  },
-  skeleton: { '1.4.3': 'skeleton-text paints its text with a gradient, which cannot be measured' },
+  hero: { '1.4.3': 'the overlay example puts text-on-neutral on a half-transparent overlay over a light surface: about 3.5:1' },
+
+  skeleton: { '1.4.3': 'skeleton-text paints its text with a gradient, which cannot be measured' },
   swap: { '2.4.7': 'a swap that is also a badge loses its ring: the badge sets outline-style and swap\'s ring is in :where()' },
-  tag: { '1.4.3': 'tag-remove × on a colored tag 3.5–4.5:1', '1.4.11': 'the tag-remove ring on a colored tag about 1.2:1' },
+  tag: { '1.4.3': 'tag-remove × on a colored tag 3.5–4.5:1', '1.4.11': 'the tag-remove ring on a colored tag about 1.2:1' },
+
 };
 
 // ── The examples ──────────────────────────────────────────────────────────
@@ -336,6 +334,13 @@ const PAGE_JS = `(() => {
       const thumb = parse(cs.getPropertyValue('--color-range'));
       if (!track || !thumb) { out.push({ what: describe(el), unmeasured: 'range colors not readable' }); continue; }
       const t = over(track, bg);
+      // A colored range rims its thumb in the track's color: the rim is what
+      // shows the thumb against the page.
+      const edge = parse(cs.getPropertyValue('--color-range-edge'));
+      if (edge && edge.a > 0) {
+        n++;
+        if (ratio(over(edge, bg), bg) < 3) out.push({ what: describe(el) + ' thumb rim', fail: ratio(over(edge, bg), bg).toFixed(2) + ':1, needs 3:1' });
+      }
       if (ratio(t, bg) < 3) out.push({ what: describe(el) + ' track', fail: ratio(t, bg).toFixed(2) + ':1, needs 3:1' });
       n++;
       if (ratio(over(thumb, t), t) < 3) out.push({ what: describe(el) + ' thumb on track', fail: ratio(over(thumb, t), t).toFixed(2) + ':1, needs 3:1' });
@@ -534,6 +539,8 @@ async function pixelRing(page, id) {
   const el = page.locator(`[data-wcag-id="${id}"]`);
   const clip = await el.evaluate((n) => {
     n.focus();
+    // As Tab would: WebKit's focus() does not scroll.
+    n.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     const rs = [n, ...(n.labels ?? []), n.parentElement].filter((m) => m && m.checkVisibility()).map((m) => m.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
     if (!rs.length) return null;
     const x = Math.max(0, Math.min(...rs.map((r) => r.left)) - 8), y = Math.max(0, Math.min(...rs.map((r) => r.top)) - 8);
