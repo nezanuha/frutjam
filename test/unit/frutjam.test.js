@@ -1056,7 +1056,7 @@ describe("app shell and navigation", () => {
     "sidebar", "sidebar-header", "sidebar-nav", "sidebar-footer", "sidebar-section", "sidebar-title",
     "sidebar-group", "sidebar-list", "sidebar-sub", "sidebar-item", "sidebar-item-end", "sidebar-item-active",
     "toc", "toc-title", "toc-list", "toc-link", "toc-link-active", "toc-rail", "toc-spy",
-    "banner", "banner-content", "banner-actions", "banner-dismiss", "banner-inset",
+    "banner", "banner-content", "banner-actions", "banner-dismiss", "banner-state", "banner-inset",
     ...["primary", "secondary", "accent", "neutral", "info", "success", "warning", "error"].map(c => `banner-${c}`),
     "empty-state", "empty-state-icon", "empty-state-title", "empty-state-description", "empty-state-actions", "empty-state-dashed",
     "modal", "modal-content", "modal-slide-start", "modal-slide-end", "drawer", "drawer-content", "drawer-start", "drawer-end", "btn",
@@ -1099,7 +1099,7 @@ describe("app shell and navigation", () => {
     for (const c of CLASSES) expect(has(cssFj, `fj-${c}`), `fj-${c}`).toBe(true)
     const all = selectors(cssFj).join("\n")
     expect(all).toContain(":has(> .fj-app-shell-sidebar")
-    expect(all).toContain(".fj-banner-dismiss :checked")
+    expect(all).toContain(".fj-banner-state:not([open])")
     expect(all).toMatch(/:where\(\.fj-sidebar-item\):where\(\[aria-current\]:not\(\[aria-current=("?)false\1\]\), \.fj-sidebar-item-active\)::before/)
     expect(all).toContain(".fj-toc-link:target-current")
     expect(has(cssFj, "app-shell")).toBe(false)

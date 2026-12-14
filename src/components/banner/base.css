@@ -3,13 +3,15 @@
  * content with banner-inset. A row of an optional 20px icon, the text
  * (banner-content), actions (banner-actions) and a dismiss control.
  *
- * Dismissing needs no script: banner-dismiss is a <label> drawn as a small
- * round icon button around a transparent checkbox that fills it. The checkbox
- * carries role="button" and aria-label="Dismiss", so it is announced as a
- * button named Dismiss; the label draws its focus ring. Checking it hides the
- * banner. That lasts until the page is loaded again: to keep a banner
- * dismissed, make banner-dismiss a <button> in a <form method="post"> and
- * stop rendering the banner on the server.
+ * Dismissing needs no script. banner-dismiss is a real <button> with
+ * aria-label="Dismiss", so Enter and Space both work and screen readers hear a
+ * button named Dismiss. It submits, through its form attribute, an empty
+ * <form method="dialog"> inside a banner-state: a <dialog open> that is never
+ * shown and only holds the state. Submitting closes that dialog, and a banner
+ * whose banner-state is closed is hidden. The button sits outside the dialog,
+ * so nothing announces a dialog. The dismissal lasts until the page is loaded
+ * again: to keep a banner dismissed, point the same button at a
+ * <form method="post"> and stop rendering the banner on the server.
  *
  * The colors are the roles' soft pairs. The fill and text are --banner-bg and
  * --banner-fg, which only the color classes set, so a color always wins over
@@ -42,9 +44,16 @@
     text-underline-offset: 2px;
   }
 
-  &:has(.banner-dismiss :checked) {
+  &:has(> .banner-state:not([open])) {
     display: none;
   }
+}
+
+/* <dialog class="banner-state" open><form method="dialog" id="…"></form></dialog>
+   as a direct child of the banner: the banner's shown or dismissed state.
+   Never rendered, so it is not in the accessibility tree either. */
+@utility banner-state {
+  display: none;
 }
 
 /* Usually a <p>: it keeps the banner's size and color, where the reboot would
@@ -65,10 +74,9 @@
   gap: 0.5rem;
 }
 
-/* A <label> around <input type="checkbox" role="button" aria-label="Dismiss">
-   and an icon, or a <button>. 32px round, a tint on hover, the focus ring. */
+/* <button type="submit" form="…" aria-label="Dismiss"> with an icon.
+   32px round, a tint on hover, the focus ring. */
 @utility banner-dismiss {
-  position: relative;
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -91,20 +99,6 @@
     pointer-events: none;
   }
 
-  /* The checkbox fills the control, invisible: it takes the click, the
-     focus and the accessible name. */
-  & > :where(input) {
-    position: absolute;
-    inset: 0;
-    inline-size: 100%;
-    block-size: 100%;
-    margin: 0;
-    border-radius: inherit;
-    opacity: 0;
-    appearance: none;
-    cursor: pointer;
-  }
-
   @variant hover-enabled {
     background-color: var(--color-tint-hover);
   }
@@ -113,7 +107,7 @@
     background-color: var(--color-tint-pressed);
   }
 
-  &:where(:focus-visible, :has(:focus-visible)) {
+  &:focus-visible {
     outline: var(--focus-ring-width) solid var(--color-ring);
     outline-offset: var(--focus-ring-offset);
   }

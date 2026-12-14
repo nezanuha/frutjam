@@ -81,7 +81,7 @@ const RTL_FIXTURE = `
 const BANNER_COLORS = ['', 'primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error'];
 const BANNERS = BANNER_COLORS.map((c) => `
 <div class="banner${c ? ` banner-${c}` : ''}" data-banner="${c || 'base'}"><p class="banner-content">Version 3 is out. <a href="#">Read the guide</a>.</p>
-<label class="banner-dismiss"><input type="checkbox" role="button" aria-label="Dismiss"></label></div>`).join('')
+<button type="button" class="banner-dismiss" aria-label="Dismiss"></button></div>`).join('')
   + `<div class="banner banner-inset" data-banner="inset"><p class="banner-content">Inset</p></div>
 <div class="banner banner-inset banner-info" data-banner="inset-info"><p class="banner-content">Inset info</p></div>`;
 
@@ -827,7 +827,7 @@ test('toc: the server\'s aria-current is lit; toc-spy follows the scroll where t
   });
 });
 
-test('banner: dismiss is a button named Dismiss, hides the banner by click and Space, and its ring shows', { timeout: 300000 }, async (t) => {
+test('banner: dismiss is a button named Dismiss, hides the banner by click, Enter and Space with no script, and its ring shows', { timeout: 300000 }, async (t) => {
   if (skipWithoutBuild(t)) return;
   await eachEngine(t, async (t, b, engine) => {
     const failures = [];
@@ -837,28 +837,30 @@ test('banner: dismiss is a button named Dismiss, hides the banner by click and S
       if (engine === 'chromium') {
         const ax = await axNode(page, '[data-dismiss]');
         if (ax.role !== 'button' || ax.name !== 'Dismiss') failures.push(`${at} dismiss is ${ax.role} "${ax.name}" in the accessibility tree`);
-        if ('checked' in ax) failures.push(`${at} dismiss still exposes a checked state (${ax.checked})`);
+        for (const k of ['checked', 'expanded', 'pressed', 'haspopup']) if (k in ax) failures.push(`${at} dismiss exposes a ${k} state (${ax[k]})`);
         t.diagnostic(`${build} accessibility node: ${JSON.stringify(ax)}`);
-      } else {
-        const snap = await page.locator('[data-part=banner]').ariaSnapshot();
-        if (!/button "Dismiss"/.test(snap) || /checkbox/.test(snap)) failures.push(`${at} ARIA snapshot: ${snap.replace(/\n/g, ' | ')}`);
       }
+      // The state dialog is never rendered, so no engine puts a dialog in the tree.
+      const snap = await page.locator('[data-part=banner]').ariaSnapshot();
+      if (!/button "Dismiss"/.test(snap) || /checkbox|dialog/.test(snap)) failures.push(`${at} ARIA snapshot: ${snap.replace(/\n/g, ' | ')}`);
+      const state = await page.evaluate(() => { const r = document.querySelector('[data-banner-state]').getBoundingClientRect(); return r.width + r.height; });
+      if (state !== 0) failures.push(`${at} the banner-state dialog takes up space (${state})`);
       const shown = () => page.evaluate(() => getComputedStyle(document.querySelector('[data-part=banner]')).display !== 'none');
+      const url = page.url();
 
-      await page.click('[data-probe=dismiss]');
-      if (await shown()) failures.push(`${at} a click on dismiss does not hide the banner`);
-
-      await page.setContent(shellPage(css, docsShell()));
-      await page.focus('[data-dismiss]');
-      await page.keyboard.press('Enter');
-      t.diagnostic(`${build}: Enter on the dismiss ${(await shown()) ? 'does nothing (a checkbox takes Space)' : 'hides the banner'}`);
+      for (const how of ['click', 'Enter', 'Space']) {
+        await page.setContent(shellPage(css, docsShell()));
+        if (how === 'click') await page.click('[data-probe=dismiss]');
+        else { await page.focus('[data-dismiss]'); await page.keyboard.press(how); }
+        if (await shown()) failures.push(`${at} ${how} on dismiss does not hide the banner`);
+        if (page.url() !== url) failures.push(`${at} ${how} on dismiss navigated to ${page.url()}`);
+        if (!(await page.evaluate(() => getComputedStyle(document.querySelector('[data-part=banner-inset]')).display !== 'none'))) failures.push(`${at} ${how} on one dismiss also hid the other banner`);
+      }
       await page.setContent(shellPage(css, docsShell()));
       await page.evaluate(() => document.activeElement?.blur());
       for (let i = 0; i < 3 && !(await page.evaluate(() => document.activeElement?.matches('[data-dismiss]'))); i++) await page.keyboard.press('Tab');
       const ring = await page.evaluate(RING);
       if (!ring || ring.style === 'none' || ring.width < 2) failures.push(`${at} no focus ring on the dismiss (${JSON.stringify(ring)})`);
-      await page.keyboard.press('Space');
-      if (await shown()) failures.push(`${at} Space on dismiss does not hide the banner`);
       await ctx.close();
     }
     report('banner failures', failures);

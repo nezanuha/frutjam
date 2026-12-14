@@ -83,9 +83,10 @@ export function docsShell({ banner = true, sidebar = true, aside = true, popover
 <div class="app-shell" data-shell>
   ${banner ? `<div class="app-shell-banner" data-slot="banner">
     <div class="banner banner-primary" role="region" aria-label="Announcement" data-part="banner">
+      <dialog class="banner-state" open data-banner-state><form method="dialog" id="banner-v3"></form></dialog>
       ${ICON.info}
       <p class="banner-content">Version 3 is out. <a href="#">Read the migration guide</a>.</p>
-      <label class="banner-dismiss" data-probe="dismiss"><input type="checkbox" role="button" aria-label="Dismiss" data-dismiss>${ICON.close}</label>
+      <button type="submit" form="banner-v3" class="banner-dismiss" aria-label="Dismiss" data-probe="dismiss" data-dismiss>${ICON.close}</button>
     </div>
   </div>` : ''}
   <header class="app-shell-header" data-slot="header">
@@ -103,10 +104,11 @@ export function docsShell({ banner = true, sidebar = true, aside = true, popover
     <a href="#access" data-main-link>Jump to the first section</a>
     ${SECTIONS.map(([id, label]) => `<section style="min-block-size:70vh"><h2 class="heading-2" id="${id}">${label}</h2><p class="para-md">${lorem}</p>${id === 'manage' ? `<h3 class="heading-3" id="rotate">Rotate a key</h3><p class="para-md">${lorem}</p>` : ''}</section>`).join('')}
     <div class="banner banner-inset" role="region" aria-label="New features" data-part="banner-inset">
+      <dialog class="banner-state" open><form method="dialog" id="banner-features"></form></dialog>
       ${ICON.info}
       <p class="banner-content">Learn about our new features, updated daily.</p>
       <div class="banner-actions"><a href="#" class="btn btn-neutral btn-sm btn-pill">Learn more</a></div>
-      <label class="banner-dismiss"><input type="checkbox" role="button" aria-label="Dismiss">${ICON.close}</label>
+      <button type="submit" form="banner-features" class="banner-dismiss" aria-label="Dismiss">${ICON.close}</button>
     </div>
   </main>
   ${aside ? toc : ''}
