@@ -3,16 +3,22 @@
 
 @utility rating {
   display: inline-flex;
-  /* WCAG 2.5.8: a target under 24px needs its neighbours 24px from its
-     centre, so the gap grows as the stars shrink: 8px at xs, 4px at sm. */
-  gap: max(0.125rem, calc(1.5rem - var(--_rating-size, 1.5rem)));
+  gap: var(--_rating-gap, 0.125rem);
   align-items: center;
 
+  /* An interactive rating (radio inputs) is a set of pointer targets. WCAG
+     2.5.8: a target under 24px needs its neighbours 24px from its centre, so
+     the gap grows as the stars shrink: 8px at xs, 4px at sm. A rating that
+     is only read is no target and keeps its spacing at every size. */
+  &:has(input) {
+    --_rating-gap: max(0.125rem, calc(1.5rem - var(--_rating-size, 1.5rem)));
+  }
+
   /* Hover preview: fill all stars, then un-fill those after the hovered one */
-  &:hover .rating-item {
+  &:has(input):hover .rating-item {
     --_rating-fill: var(--color-rating, var(--color-warning));
   }
-  &:hover .rating-item:hover ~ .rating-item {
+  &:has(input):hover .rating-item:hover ~ .rating-item {
     --_rating-fill: var(--color-rating-empty, var(--color-base-soft));
   }
 
@@ -30,14 +36,18 @@
    odd items show the left half of the shape, even items the right.
    No extra classes needed on individual items — just add the shape
    mask class (e.g. mask mask-shape-star) to every rating-item.
-   Two halves always touch, so the spacing that keeps small stars
-   apart cannot help: each half has to be a 24px target itself (WCAG
-   2.5.8), and a half rating draws its stars at least 3rem.
+   In an interactive rating two halves always touch, so the spacing
+   that keeps small stars apart cannot help: each half has to be a 24px
+   target itself (WCAG 2.5.8), and the stars are at least 3rem. A half
+   rating that is only read keeps its size.
 ─────────────────────────────────────────────────────────────────── */
 @utility rating-half {
   gap: 0;
-  --_rating-height: max(3rem, var(--_rating-size, 1.5rem));
-  --_rating-width: calc(var(--_rating-height) / 2);
+  --_rating-width: calc(var(--_rating-height, var(--_rating-size, 1.5rem)) / 2);
+
+  &:has(input) {
+    --_rating-height: max(3rem, var(--_rating-size, 1.5rem));
+  }
   --_rating-mask-size: 200%;
   --_rating-mask-position: left;
 
@@ -60,7 +70,6 @@
 
   appearance: none;
   border: none;
-  cursor: pointer;
   width: var(--_rating-width, var(--_rating-size, 1.5rem));
   height: var(--_rating-height, var(--_rating-size, 1.5rem));
   display: inline-block;
@@ -86,8 +95,14 @@
     --_rating-fill: var(--color-rating, var(--color-warning));
   }
 
+  /* Only a radio input is a control: a star that is only read takes no
+     pointer and no hover. */
+  &:is(input) {
+    cursor: pointer;
+  }
+
   /* Hover fill for this item (standalone use without .rating wrapper) */
-  &:hover {
+  &:is(input):hover {
     --_rating-fill: var(--color-rating, var(--color-warning));
   }
 
