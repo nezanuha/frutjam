@@ -12,7 +12,9 @@
  *
  * The CLI tests run it on throwaway projects: dry run, check, write, a second
  * run, the version gate (a 3.x project keeps the names 3.0 reuses), version
- * detection from every lockfile, prefix detection and the options.
+ * detection from every lockfile, prefix detection and the options. The last
+ * test fails while the tables scripts/docs-from-map.mjs writes into the
+ * migration guide and the shapes page are older than the map.
  */
 import { execFileSync } from "node:child_process"
 import { test } from "node:test"
@@ -323,4 +325,12 @@ test("the package exposes the codemod as the frutjam bin", () => {
   assert.equal(pkg.bin?.frutjam, "packages/migrate/cli.js")
   assert.ok(pkg.files.includes("packages/"))
   assert.match(read(join(ROOT, "packages", "migrate", "cli.js")), /^#!\/usr\/bin\/env node\n/)
+})
+
+test("the migration guide and the shapes page match rename-map.json", async () => {
+  const { PAGES, regions, fill } = await import(pathToFileURL(join(ROOT, "scripts", "docs-from-map.mjs")).href)
+  for (const [page, parts] of Object.entries(regions())) {
+    const text = read(PAGES[page]).replace(/\r\n/g, "\n")
+    assert.ok(fill(text, parts, page) === text, `${page}: the generated tables are stale; run node scripts/docs-from-map.mjs`)
+  }
 })

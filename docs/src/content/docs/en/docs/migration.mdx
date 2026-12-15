@@ -1,0 +1,530 @@
+---
+name: "Migrating to 3.0"
+heading: "Migrating from Frutjam 2.x to 3.0"
+description: "Move a Frutjam 2.x project to 3.0 with one command: npx frutjam migrate rewrites renamed classes, utilities and CSS variables in HTML, templates, JSX, Vue, Svelte, Astro and CSS."
+metaTitle: "Migrating from 2.x to 3.0 - Upgrade Guide | Frutjam"
+metaDescription: "Upgrade Frutjam from 2.x to 3.0: run npx frutjam migrate, check what it reports, and see every renamed class, utility and CSS variable."
+order: 1
+status: "new"
+related:
+  - "docs/installation"
+  - "docs/shapes"
+  - "docs/colors"
+createdAt: "2026-12-15T00:00:00+00:00"
+updatedAt: "2026-12-15T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+Move a Frutjam 2.x project to 3.0 with one command: npx frutjam migrate rewrites renamed classes, utilities and CSS variables in HTML, templates, JSX, Vue, Svelte, Astro and CSS.
+
+3.0 is a clean break: a 2.x name that changed has no alias that keeps it working. Every rename is in one file that ships with the package, `rename-map.json`, and the codemod and the tables on this page are both made from it, so they cannot disagree. Changes to how components look, such as the new control sizes and palette, are not renames: they are listed in the [changelog](https://github.com/nezanuha/frutjam/blob/main/CHANGELOG.md).
+
+## Upgrade in Four Steps
+
+1. Commit your work, so the codemod's changes are one diff to review.
+2. Run the codemod from 3.0 while the project still has 2.x installed. With `--dry-run` it shows the changes as a diff and writes nothing; without it, it rewrites the files.
+3. Install 3.0.
+4. Read what the codemod left for you, change it by hand, and add the check to CI so no 2.x name comes back.
+
+<Snippet view="code">
+
+```bash
+npx frutjam@3 migrate --dry-run   # see the changes
+npx frutjam@3 migrate             # write them
+npm install frutjam@3
+npx frutjam migrate --check       # in CI: fails while a 2.x name is left
+```
+
+</Snippet>
+
+Run it before you install 3.0: the codemod reads the installed version from your lockfile (npm, pnpm, Yarn or Bun), `node_modules` or `package.json`. On a 3.x project it skips the names that 3.0 reuses with another meaning (below), so a second run never touches 3.0 code. If you have already installed 3.0, run it once with `--from 2`.
+
+## What It Rewrites
+
+It reads every HTML, Django, Jinja, Twig, Blade, ERB, JSX, TSX, JavaScript, TypeScript, Vue, Svelte, Astro, CSS, Markdown and MDX file under the paths you give it (the current directory by default). It skips `node_modules`, build output and the files git ignores.
+
+A name is rewritten only where it is certainly a Frutjam class or variable: `class` and `className` attributes, Vue's `:class`, Astro's `class:list`, Svelte's `class:name`, string literals in template tags inside a class attribute, `clsx`, `cn`, `cva` and similar helpers, `classList` calls, selectors passed to `querySelector`, CSS selectors, `@apply`, `var()` and custom properties, and fenced code in Markdown. With the plugin's `prefix`, read from your stylesheet, it rewrites `fj-rate` as well as `rate`.
+
+Nothing is guessed. The codemod leaves these as they are and lists them, with the file and line:
+
+- a class name built at run time, such as `rate-{{ color }}` or `` `alert-${type}` ``;
+- a string in code that may be a class list, such as `const tone = "surface-1"`, or a comparison with a 2.x name;
+- a class in a CSS module, which is a local name;
+- a rating whose items have different colors, as the color now goes on the rating;
+- a name in prose: inline code and table cells in Markdown.
+
+## Options
+
+<DocTable wrapper="overflow-x-auto" table="table table-sm not-prose">
+
+| Option | What it does |
+| --- | --- |
+| `--dry-run` | Prints the changes as a unified diff and writes nothing |
+| `--check` | Lists the 2.x names left with file, line and column, and exits with 1 if there are any |
+| `--from 2` | Treats the project as 2.x whatever is installed; `--from 3` as 3.x |
+| `--prefix fj` | The plugin's prefix, when it cannot be read from `@plugin "frutjam" { prefix: … }`; `--no-prefix` for none |
+| `--skip family` | Leaves a family of names alone; repeat it or separate families with commas |
+| `--ignore "glob"` | Skips matching paths, for example `--ignore "legacy/**"` |
+| `--families` | Lists the families, for `--skip` |
+| `--verbose` | Also lists the 2.x names found in prose |
+
+</DocTable>
+
+## Names 3.0 Reuses
+
+These 2.x names are also valid in 3.0, with another meaning, so they are rewritten only when the project is on 2.x or `--from 2` is given. `text-base` is Tailwind's 1rem font size again (use `text-on-base` for the default text color), the `neutral-{step}` utilities are Tailwind's gray palette (the themed grays are `base-{step}`, see [Colors](/docs/colors#base-steps-and-tailwinds-grays)), and the `-rounded` shapes mean the same on every component (see [Shapes](/docs/shapes)).
+
+{/* generated:reused-names: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
+
+| 2.x name | In a 2.x project | Why |
+| --- | --- | --- |
+| `text-base` | reported for you to check | Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke it. In 3.0 it is Tailwind's again, so which one was meant cannot be known. |
+| `{colorUtility}-neutral-{step}` | `{colorUtility}-base-{step}` | Tailwind owns the neutral palette; Frutjam's neutral is a role only (bg-neutral, btn-neutral, text-on-neutral, neutral-soft). The themed grays are base-50…950. Not value-identical: base-N follows the theme's base and on-base, neutral-N followed the neutral role color. |
+| `--color-neutral-{step}` | `--color-base-{step}` | Tailwind defines these for its palette; Frutjam no longer sets them (in 2.x it set them in @layer base, which overrode Tailwind's at runtime). |
+| `mask-circle` | `mask-shape-circle` | Tailwind's mask-circle sets the radial mask shape. The whole shape family moves to mask-shape-*, which Tailwind does not use (checked against 4.3.5). |
+| `alert-rounded` | `alert-pill` | In 2.x it was fully round, identical to alert-pill. In 3.0 alert-rounded means what -rounded means everywhere: softer corners, never fully round. |
+| `badge-rounded` | `badge-pill` | In 2.x it was fully round, identical to badge-pill. In 3.0 it is softer corners, never fully round. |
+| `btn-rounded` | reported for you to check | Had no effect in 2.x (it set the default radius). In 3.0 it does what it says: 12px corners instead of 8px. |
+
+{/* /generated:reused-names */}
+
+## Renamed and Removed
+
+Every 2.x name that changed, by family. `npx frutjam migrate --families` lists the family names for `--skip`.
+
+{/* generated:renames: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
+
+### Tailwind clash: text-base
+
+Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke it. In 3.0 it is Tailwind's again, so which one was meant cannot be known.
+
+| 2.x | 3.0 | Notes |
+| --- | --- | --- |
+| `text-base` | reported for you to check |  |
+
+### Tailwind clash: neutral-\{step\}
+
+| 2.x | 3.0 | Notes |
+| --- | --- | --- |
+| `{colorUtility}-neutral-{step}` | `{colorUtility}-base-{step}` | With `dark:` it is reported, not rewritten. Tailwind owns the neutral palette; Frutjam's neutral is a role only (bg-neutral, btn-neutral, text-on-neutral, neutral-soft). The themed grays are base-50…950. Not value-identical: base-N follows the theme's base and on-base, neutral-N followed the neutral role color. |
+| `--color-neutral-{step}` | `--color-base-{step}` | Tailwind defines these for its palette; Frutjam no longer sets them (in 2.x it set them in @layer base, which overrode Tailwind's at runtime). |
+
+`{colorUtility}`: bg, text, border, border-x, border-y, border-s, border-e, border-t, border-r, border-b, border-l, divide, outline, ring, ring-offset, inset-ring, shadow, inset-shadow, drop-shadow, text-shadow, fill, stroke, from, via, to, decoration, caret, accent, placeholder. `{step}`: 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950.
+
+### Tailwind clash: mask shapes
+
+| 2.x | 3.0 | Notes |
+| --- | --- | --- |
+| `mask-circle` | `mask-shape-circle` | Only next to `mask`; on its own it is Tailwind's and is reported; rewritten only in a 2.x project (see above). Tailwind's mask-circle sets the radial mask shape. The whole shape family moves to mask-shape-*, which Tailwind does not use (checked against 4.3.5). |
+| `mask-diamond` | `mask-shape-diamond` | One shape family, named apart from Tailwind's mask-* utilities. |
+| `mask-heart` | `mask-shape-heart` | One shape family, named apart from Tailwind's mask-* utilities. |
+| `mask-hexagon` | `mask-shape-hexagon` | One shape family, named apart from Tailwind's mask-* utilities. |
+| `mask-pentagon` | `mask-shape-pentagon` | One shape family, named apart from Tailwind's mask-* utilities. |
+| `mask-squircle` | `mask-shape-squircle` | One shape family, named apart from Tailwind's mask-* utilities. |
+| `mask-star` | `mask-shape-star` | One shape family, named apart from Tailwind's mask-* utilities. |
+| `mask-star-2` | `mask-shape-star-2` | One shape family, named apart from Tailwind's mask-* utilities. |
+| `mask-triangle` | `mask-shape-triangle` | One shape family, named apart from Tailwind's mask-* utilities. |
+
+### Shape modifiers
+
+| 2.x | 3.0 | Notes |
+| --- | --- | --- |
+| `alert-rounded` | `alert-pill` | Rewritten only in a 2.x project (see above). In 2.x it was fully round, identical to alert-pill. In 3.0 alert-rounded means what -rounded means everywhere: softer corners, never fully round. |
+| `badge-rounded` | `badge-pill` | Rewritten only in a 2.x project (see above). In 2.x it was fully round, identical to badge-pill. In 3.0 it is softer corners, never fully round. |
+| `checkbox-rounded` | `checkbox-circle` | Identical to checkbox-circle. A checkbox is too small (12–32px) for a corner between the default and a circle, so 3.0 has no checkbox-rounded. |
+| `radio-rounded` | `radio-circle` | Its 16px radius is a full circle at every radio size (12–32px); the radio is a circle by default in 3.0. |
+| `tag-square` | `tag-rounded` | Soft corners on a pill-shaped default, not a square. |
+| `btn-rounded` | reported for you to check | Reported only in a 2.x project (see above). Had no effect in 2.x (it set the default radius). In 3.0 it does what it says: 12px corners instead of 8px. |
+
+### Rating
+
+| 2.x | 3.0 | Notes |
+| --- | --- | --- |
+| `rate` | `rating-item` | Container and item pattern (rating, rating-item), like menu and menu-item. |
+| `rate-{role}` | `rating-{role}`, set once on the `rating` | The color is set once on .rating. Hoisted to the nearest .rating when every item there has the same color; renamed in place on an item with no .rating ancestor; flagged when the items differ. |
+| `--color-rate` | `--color-rating` | Follows the class rename; theme slot pattern `--color-{component}`. |
+| `--color-rate-empty` | `--color-rating-empty` | Follows the class rename. |
+
+`{role}`: primary, secondary, accent, neutral, info, success, warning, error.
+
+### Duplicates, no-ops and stray names
+
+| 2.x | 3.0 | Notes |
+| --- | --- | --- |
+| `input-outline` | removed: the codemod deletes it | No-op: border-style: solid, which input already has (renders identically). |
+| `table-zebra-rows` | `table-zebra` | Exact duplicate of table-zebra. |
+| `surface-1` | `surface-soft` | Numbered names break the named-variant pattern; same fill as the soft style (`--color-base-soft`). |
+| `surface-2` | `surface-strong` | Same; the stronger fill (`--color-base-active`). |
+| `para-{displaySize}` | reported for you to check | Display sizes on a body-text class; unused. para-xs…xl stay. |
+| `combobox-item-active` | `combobox-active` | The active state is `{component}-active`, like menu-active and tab-active. |
+| `is-collapsible-open` | `collapsible-when-open` | The only is- prefix in the library; family-prefixed so typing collapsible- finds it. |
+| `is-collapsible-close` | `collapsible-when-closed` | Same, and "closed". |
+
+`{displaySize}`: 2xl, 3xl, 4xl, 5xl, 6xl, 7xl, 8xl, 9xl.
+
+### CSS variables: public knobs (--\{component\}-\{property\})
+
+| 2.x | 3.0 | Notes |
+| --- | --- | --- |
+| `--radial-progress--value` | `--radial-progress-value` | Public knob: `--{component}-{property}`. |
+| `--radial-progress--thickness` | `--radial-progress-thickness` | Public knob: `--{component}-{property}`. |
+| `--radial-progress--size` | `--radial-progress-size` | Public knob: `--{component}-{property}`. |
+| `--marquee--gap` | `--marquee-gap` | Public knob: `--{component}-{property}`. |
+| `--marquee--duration` | `--marquee-duration` | Public knob: `--{component}-{property}`. |
+| `--toast--width` | `--toast-width` | Public knob: `--{component}-{property}`. |
+| `--btn--padding-inline` | `--btn-padding-inline` | Public knob: `--{component}-{property}`. |
+| `--surface--padding` | `--surface-padding` | Public knob: `--{component}-{property}`. |
+| `--card-content-padding` | `--card-padding` | Public knob, named for what it pads: the card. |
+| `--peek-height` | `--collapsible-peek-height` | Public knob: `--{component}-{property}`. |
+| `--peek-max-height` | `--collapsible-peek-max-height` | Public knob: `--{component}-{property}`. |
+| `--carousel--gap` | `--carousel-gap` | Public knob: `--{component}-{property}`. |
+| `--value` | `--radial-progress-value` | Only on an element that also has `radial-progress`. A generic, unscoped name read by radial-progress; dropped for the scoped name. |
+| `--thickness` | `--radial-progress-thickness` | Only on an element that also has `radial-progress`. Same. |
+| `--size` | `--radial-progress-size` | Only on an element that also has `radial-progress`. Same. |
+
+### CSS variables: color slots (--color-\{component\}[-part], --color-on-\{component\})
+
+Every other component takes its colors through `--color-{component}` and `--color-on-{component}` slots; edges are -line, like `--color-btn-line`.
+
+| 2.x | 3.0 | Notes |
+| --- | --- | --- |
+| `--avatar-bg` | `--color-avatar` |  |
+| `--avatar-color` | `--color-on-avatar` |  |
+| `--avatar-ring-color` | `--color-avatar-ring` |  |
+| `--avatar-status-color` | `--color-avatar-status` |  |
+| `--chat-bubble-bg` | `--color-chat-bubble` |  |
+| `--chat-bubble-color` | `--color-on-chat-bubble` |  |
+| `--header-bg` | `--color-header` |  |
+| `--header-border-color` | `--color-header-line` |  |
+| `--link--color` | `--color-link` |  |
+| `--surface--bg-color` | `--color-surface` |  |
+| `--surface--color` | `--color-on-surface` |  |
+| `--timeline-line-color` | `--color-timeline-line` |  |
+| `--combobox-item-active-bg` | `--color-combobox-active` |  |
+| `--combobox-item-active-color` | `--color-on-combobox-active` |  |
+| `--color-popover-border` | `--color-popover-line` |  |
+
+### CSS variables: private plumbing (--_\{component\}-\{property\})
+
+Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working.
+
+| 2.x | 3.0 | Notes |
+| --- | --- | --- |
+| `--accordion-flush--border-width` | `--_accordion-flush-border-width` |  |
+| `--accordion-flush--padding-inline` | `--_accordion-flush-padding-inline` |  |
+| `--alert--font-size` | `--_alert-font-size` |  |
+| `--alert--height` | `--_alert-height` |  |
+| `--alert--line-height` | `--_alert-line-height` |  |
+| `--alert--outline-color` | `--_alert-outline-color` |  |
+| `--alert--outline-style` | `--_alert-outline-style` |  |
+| `--alert--outline-width` | `--_alert-outline-width` |  |
+| `--alert--padding-block` | `--_alert-padding-block` |  |
+| `--alert--padding-inline` | `--_alert-padding-inline` |  |
+| `--alert--radius` | `--_alert-radius` |  |
+| `--alert--width` | `--_alert-width` |  |
+| `--alert-variant-text` | `--_alert-variant-text` |  |
+| `--avatar-font-size` | `--_avatar-font-size` |  |
+| `--avatar-radius` | `--_avatar-radius` |  |
+| `--avatar-ring-offset` | `--_avatar-ring-offset` |  |
+| `--avatar-ring-width` | `--_avatar-ring-width` |  |
+| `--avatar-status-offset` | `--_avatar-status-offset` |  |
+| `--avatar-status-size` | `--_avatar-status-size` |  |
+| `--avatar-status-visible` | `--_avatar-status-visible` |  |
+| `--badge--font-size` | `--_badge-font-size` |  |
+| `--badge--height` | `--_badge-height` |  |
+| `--badge--line-height` | `--_badge-line-height` |  |
+| `--badge--outline-color` | `--_badge-outline-color` |  |
+| `--badge--outline-style` | `--_badge-outline-style` |  |
+| `--badge--outline-width` | `--_badge-outline-width` |  |
+| `--badge--padding-block` | `--_badge-padding-block` |  |
+| `--badge--padding-inline` | `--_badge-padding-inline` |  |
+| `--badge--radius` | `--_badge-radius` |  |
+| `--badge--width` | `--_badge-width` |  |
+| `--badge-circle--padding-block` | `--_badge-circle-padding-block` |  |
+| `--badge-square--padding-block` | `--_badge-square-padding-block` |  |
+| `--badge-variant-text` | `--_badge-variant-text` |  |
+| `--btn--border-color` | `--_btn-border-color` |  |
+| `--btn--border-style` | `--_btn-border-style` |  |
+| `--btn--border-width` | `--_btn-border-width` |  |
+| `--btn--display` | `--_btn-display` |  |
+| `--btn--max-width` | `--_btn-max-width` |  |
+| `--btn--radius` | `--_btn-radius` |  |
+| `--btn--shape-padding-inline` | `--_btn-shape-padding-inline` |  |
+| `--btn--width` | `--_btn-width` |  |
+| `--btn-variant-text` | `--_btn-variant-text` |  |
+| `--card--border-width` | `--_card-border-width` |  |
+| `--card-content-font-size` | `--_card-content-font-size` |  |
+| `--card-title-font-size` | `--_card-title-font-size` |  |
+| `--carousel-item--snap` | `--_carousel-item-snap` |  |
+| `--chat-bubble-font-size` | `--_chat-bubble-font-size` |  |
+| `--chat-bubble-padding-block` | `--_chat-bubble-padding-block` |  |
+| `--chat-bubble-padding-inline` | `--_chat-bubble-padding-inline` |  |
+| `--checkbox--aspect-ratio` | `--_checkbox-aspect-ratio` |  |
+| `--checkbox--bg-color` | `--_checkbox-background` |  |
+| `--checkbox--box-shadow` | `--_checkbox-box-shadow` |  |
+| `--checkbox--height` | `--_checkbox-height` |  |
+| `--checkbox--padding` | `--_checkbox-padding` |  |
+| `--checkbox--radius` | `--_checkbox-radius` |  |
+| `--checkbox--width` | `--_checkbox-width` |  |
+| `--combobox-list--opacity` | `--_combobox-list-opacity` |  |
+| `--combobox-list--pointer-events` | `--_combobox-list-pointer-events` |  |
+| `--combobox-list--transform` | `--_combobox-list-transform` |  |
+| `--divider--flex-direction` | `--_divider-flex-direction` |  |
+| `--divider--height` | `--_divider-height` |  |
+| `--divider--margin` | `--_divider-margin` |  |
+| `--divider--width` | `--_divider-width` |  |
+| `--divider-dash-length` | `--_divider-dash-length` |  |
+| `--divider-direction` | `--_divider-direction` |  |
+| `--divider-gap-length` | `--_divider-gap-length` |  |
+| `--header-blur` | `--_header-blur` |  |
+| `--header-padding-block` | `--_header-padding-block` |  |
+| `--header-position` | `--_header-position` |  |
+| `--header-shadow` | `--_header-shadow` |  |
+| `--indicator-tx` | `--_indicator-translate-x` |  |
+| `--indicator-ty` | `--_indicator-translate-y` |  |
+| `--input-disabled--bg-color` | `--_input-disabled-background` |  |
+| `--input-disabled--border-color` | `--_input-disabled-border-color` |  |
+| `--input-disabled--color` | `--_input-disabled-color` |  |
+| `--input-disabled--cursor` | `--_input-disabled-cursor` |  |
+| `--input-disabled--opacity` | `--_input-disabled-opacity` |  |
+| `--input-disabled--pointer-events` | `--_input-disabled-pointer-events` |  |
+| `--input-disabled--user-select` | `--_input-disabled-user-select` |  |
+| `--join-ee` | `--_join-end-end` |  |
+| `--join-es` | `--_join-end-start` |  |
+| `--join-radius` | `--_join-radius` |  |
+| `--join-se` | `--_join-start-end` |  |
+| `--join-ss` | `--_join-start-start` |  |
+| `--kbd--font-size` | `--_kbd-font-size` |  |
+| `--kbd--padding-block` | `--_kbd-padding-block` |  |
+| `--kbd--padding-inline` | `--_kbd-padding-inline` |  |
+| `--link-text-size` | `--_link-text-size` |  |
+| `--loading--color` | `--_loading-color` |  |
+| `--loading--size` | `--_loading-size` |  |
+| `--loading--thickness` | `--_loading-thickness` |  |
+| `--marquee--axis` | `--_marquee-axis` |  |
+| `--marquee--direction` | `--_marquee-direction` |  |
+| `--marquee--play-state` | `--_marquee-play-state` |  |
+| `--menu-horizontal--padding-inline-end` | `--_menu-horizontal-padding-inline-end` |  |
+| `--menu-title--padding-block` | `--_menu-title-padding-block` |  |
+| `--modal-content--opacity` | `--_modal-content-opacity` |  |
+| `--modal-content--scale` | `--_modal-content-scale` |  |
+| `--modal-content--translate` | `--_modal-content-translate` |  |
+| `--modal-slide--scale` | `--_modal-slide-scale` |  |
+| `--modal-slide--translate` | `--_modal-slide-translate` |  |
+| `--popover--anchor-name` | `--_popover-anchor-name` |  |
+| `--popover--position-area` | `--_popover-position-area` |  |
+| `--popover--position-try` | `--_popover-position-try` |  |
+| `--popover-hover--opacity` | `--_popover-hover-opacity` |  |
+| `--popover-hover--transition-delay` | `--_popover-hover-transition-delay` |  |
+| `--popover-hover--visibility` | `--_popover-hover-visibility` |  |
+| `--popover-placement--mb` | `--_popover-placement-margin-bottom` |  |
+| `--popover-placement--me` | `--_popover-placement-margin-inline-end` |  |
+| `--popover-placement--ms` | `--_popover-placement-margin-inline-start` |  |
+| `--popover-placement--mt` | `--_popover-placement-margin-top` |  |
+| `--radial-progress--font-size` | `--_radial-progress-font-size` |  |
+| `--radio--box-shadow` | `--_radio-box-shadow` |  |
+| `--radio--height` | `--_radio-height` |  |
+| `--radio--padding` | `--_radio-padding` |  |
+| `--radio--radius` | `--_radio-radius` |  |
+| `--radio--width` | `--_radio-width` |  |
+| `--range--height` | `--_range-height` |  |
+| `--range--thumb-size` | `--_range-thumb-size` |  |
+| `--rate--fill` | `--_rating-fill` |  |
+| `--rate--mask-position` | `--_rating-mask-position` |  |
+| `--rate--mask-size` | `--_rating-mask-size` |  |
+| `--rate--size` | `--_rating-size` |  |
+| `--rate--width` | `--_rating-width` |  |
+| `--status--size` | `--_status-size` |  |
+| `--step--font-size` | `--_step-font-size` |  |
+| `--step--size` | `--_step-size` |  |
+| `--tabs--display` | `--_tabs-display` |  |
+| `--tag--font-size` | `--_tag-font-size` |  |
+| `--tag--padding-block` | `--_tag-padding-block` |  |
+| `--tag--padding-inline` | `--_tag-padding-inline` |  |
+| `--tag-variant-text` | `--_tag-variant-text` |  |
+| `--textarea--min-height` | `--_textarea-min-height` |  |
+| `--timeline-after--start` | `--_timeline-after-start` |  |
+| `--timeline-after--transform` | `--_timeline-after-transform` |  |
+| `--timeline-item--cols` | `--_timeline-item-columns` |  |
+| `--toast-slide--translate` | `--_toast-slide-translate` |  |
+| `--toggle--height` | `--_toggle-height` |  |
+| `--toggle--thumb-size` | `--_toggle-thumb-size` |  |
+| `--toggle--width` | `--_toggle-width` |  |
+| `--tooltip-content` | `--_tooltip-content` |  |
+| `--tooltip-placement` | `--_tooltip-placement` |  |
+| `--tooltip-tail` | `--_tooltip-tail` |  |
+
+{/* /generated:renames */}
+
+## Public CSS Variables
+
+{/* generated:public-variables: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
+
+A variable is public if someone would reasonably set it on one element; it is then `--{component}-{property}`, documented, and stable. Theme slots (`--color-{component}`…, `--radius-{component}`) and theme tokens are public for theme authors. Everything else is `--_{component}-{property}`: private, may change in any release.
+
+| Variable | What it sets |
+| --- | --- |
+| `--countdown-value` | The number a countdown digit shows. |
+| `--radial-progress-value` | Progress, 0–100. |
+| `--radial-progress-thickness` | Ring thickness. |
+| `--radial-progress-size` | Diameter, for a dial outside the size scale. |
+| `--marquee-gap` | Space between repeated items. |
+| `--marquee-duration` | Time for one loop. |
+| `--toast-width` | Width of a toast. |
+| `--btn-padding-inline` | Horizontal padding of one button. |
+| `--surface-padding` | Padding of a surface. |
+| `--card-padding` | Padding of the card body. |
+| `--collapsible-peek-height` | Height shown while a peek collapsible is closed. |
+| `--collapsible-peek-max-height` | Height it opens to. |
+| `--carousel-gap` | Space between slides. |
+| `--avatar-size` | Width and height of an avatar outside the size scale. |
+| `--header-height` | Height of a header. |
+| `--chat-bubble-radius` | Corner radius of a chat bubble. |
+| `--toc-indent` | Indent per table-of-contents level. |
+| `--app-shell-sidebar` | Sidebar column width. |
+| `--app-shell-aside` | Aside column width. |
+| `--app-shell-header` | Header row height. |
+| `--app-shell-gutter` | Page gutter. |
+
+For theme authors: `--border-radius`, `--radius-field`, `--size-field-*`, `--text-field-*`, `--color-*`, `--elevation-*`, `--focus-ring-width`, `--focus-ring-offset`, `--disabled-opacity`, `--scheme-color`, `--heading-*`, `--body-size`, `--body-leading`, `--helper-size`, `--helper-leading`, `--caption-size`, `--caption-leading`.
+
+{/* /generated:public-variables */}
+
+## New Names
+
+{/* generated:additions: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
+
+- `border-{role}-strong`, `divide-{role}-strong`: opt-in 3:1 edge in a role color (`--color-{role}-line`).
+- `text-muted`, `text-subtle`, `bg-raised`, `bg-sunken`, `border-strong`, `divide-strong`: short token utilities.
+- `rating-{role}`: the color, set once on the `rating` (or on a standalone `rating-item`).
+- `mask-shape-{shape}`: the renamed shape family.
+- `alert-rounded`, `badge-rounded`: redefined: softer corners, never fully round (the codemod rewrites the 2.x names to -pill first).
+- `input-rounded`, `tag-pill`: complete the shape set.
+- `surface-soft`, `surface-strong`: replace `surface-1` and `surface-2`.
+- `combobox`, `combobox-neutral`: root class, to carry `combobox-open` and the color; neutral completes the roles.
+- `rounded-field`: the theme's control radius (`--radius-field`), for use with rounded-* overrides.
+- `collapsible-open`, `drawer-open`, `swap-on`, `swap-off`, `swap-active`, `swap-indeterminate`, `tooltip-open`, `combobox-open`, `combobox-active`: state classes that were only selectors are now utilities: editors suggest them and they take the prefix.
+
+{/* /generated:additions */}
+
+## Not Renamed
+
+These keep their names, though they may look as if they should have changed:
+
+{/* generated:unchanged: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
+
+- `mask`, `mask-half-1`, `mask-half-2` (not shapes, and no clash with Tailwind)
+- `--color-body` (paragraph and list color; only its `text-base` utility goes)
+- `base-50` … `base-950` (the themed gray scale)
+- `{role}-50` … `{role}-950` for the seven roles other than neutral
+- `bg-neutral`, `btn-neutral`, `text-on-neutral`, `neutral-soft` and every other neutral role class
+- `border-{role}` (the role color)
+- `bg-canvas`, `bg-base-hover`, `bg-base-pressed`, `bg-base-selected`, `border-line`, `ring-ring` and the `--color-tint-*` tokens
+- every `--color-{component}`… and `--radius-{component}` slot not listed
+- `empty-state-description`, `stat-desc` (`stat-desc` shipped in 2.x and is a common name for it)
+- `--color-toggle-checked` (`--color-checkbox-active` is an edge color, not the same thing)
+
+{/* /generated:unchanged */}
+
+## Pre-release Names
+
+Names that only existed on the 3.0 development branch, never in a release. The codemod rewrites them too, for projects that tried a pre-release.
+
+{/* generated:pre-release-renames: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
+
+### Short token utilities (CSS variables unchanged)
+
+| Pre-release | 3.0 | Notes |
+| --- | --- | --- |
+| `text-on-base-muted` | `text-muted` | Shorter name; it sets only `color: var(--color-on-base-muted)`. Tailwind has no utility of that name. |
+| `text-on-base-subtle` | `text-subtle` | Shorter name; it sets only `color: var(--color-on-base-subtle)`. |
+| `bg-base-raised` | `bg-raised` | Shorter name; it sets only `background-color: var(--color-base-raised)`. |
+| `bg-base-sunken` | `bg-sunken` | Shorter name; it sets only `background-color: var(--color-base-sunken)`. |
+| `{borderUtility}-line-strong` | `{borderUtility}-strong` | Shorter name; it sets only `border-color: var(--color-line-strong)`. border-line stays. |
+| `{colorUtility}-on-base-muted` | reported for you to check | `{colorUtility}` here is every value but `text`. Only the text utility is kept for this token. |
+| `{colorUtility}-on-base-subtle` | reported for you to check | `{colorUtility}` here is every value but `text`. Only the text utility is kept for this token. |
+| `{colorUtility}-base-raised` | reported for you to check | `{colorUtility}` here is every value but `bg`. Only the background utility is kept for this token. |
+| `{colorUtility}-base-sunken` | reported for you to check | `{colorUtility}` here is every value but `bg`. Only the background utility is kept for this token. |
+| `{colorUtility}-line-strong` | reported for you to check | `{colorUtility}` here is every value but `border`, `border-x`, `border-y`, `border-s`, `border-e`, `border-t`, `border-r`, `border-b`, `border-l`, `divide`. Only the border and divide utilities are kept for this token. |
+
+`{borderUtility}`: border, border-x, border-y, border-s, border-e, border-t, border-r, border-b, border-l, divide. `{colorUtility}`: bg, text, border, border-x, border-y, border-s, border-e, border-t, border-r, border-b, border-l, divide, outline, ring, ring-offset, inset-ring, shadow, inset-shadow, drop-shadow, text-shadow, fill, stroke, from, via, to, decoration, caret, accent, placeholder.
+
+### Role text and edge utilities
+
+| Pre-release | 3.0 | Notes |
+| --- | --- | --- |
+| `{borderUtility}-{role}-line` | `{borderUtility}-{role}-strong` | `border-{role}` stays the role color, like `bg-{role}`. The 3:1 edge color is the opt-in `border-{role}-strong` (variable `--color-{role}-line`, unchanged). Form controls use it internally. |
+| `text-{role}-text` | `text-{role}` | Redundant: `text-{role}` already is the contrast-safe `--color-{role}-text`. |
+| `{colorUtility}-{role}-line` | reported for you to check | `{colorUtility}` here is every value but `border`, `border-x`, `border-y`, `border-s`, `border-e`, `border-t`, `border-r`, `border-b`, `border-l`, `divide`. -line is no longer a color key; only `border-{role}-strong` and `divide-{role}-strong` use it. |
+| `{colorUtility}-{role}-text` | reported for you to check | `{colorUtility}` here is every value but `text`. -text is no longer a color key; `text-{role}` is the text color. |
+
+`{borderUtility}`: border, border-x, border-y, border-s, border-e, border-t, border-r, border-b, border-l, divide. `{role}`: primary, secondary, accent, neutral, info, success, warning, error. `{colorUtility}`: bg, text, border, border-x, border-y, border-s, border-e, border-t, border-r, border-b, border-l, divide, outline, ring, ring-offset, inset-ring, shadow, inset-shadow, drop-shadow, text-shadow, fill, stroke, from, via, to, decoration, caret, accent, placeholder.
+
+### Duplicates, no-ops and stray names
+
+The active state is `{component}-active`, like menu-active and tab-active.
+
+| Pre-release | 3.0 | Notes |
+| --- | --- | --- |
+| `sidebar-item-active` | `sidebar-active` |  |
+| `toc-link-active` | `toc-active` |  |
+
+### CSS variables: color slots (--color-\{component\}[-part], --color-on-\{component\})
+
+Every other component takes its colors through `--color-{component}` and `--color-on-{component}` slots; edges are -line, like `--color-btn-line`.
+
+| Pre-release | 3.0 | Notes |
+| --- | --- | --- |
+| `--banner-bg` | `--color-banner` |  |
+| `--banner-fg` | `--color-on-banner` |  |
+| `--color-input-border` | `--color-input-line` |  |
+
+### CSS variables: private plumbing (--_\{component\}-\{property\})
+
+Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working.
+
+| Pre-release | 3.0 | Notes |
+| --- | --- | --- |
+| `--_app-shell-aside-col` | `--_app-shell-aside-column` |  |
+| `--_app-shell-sidebar-col` | `--_app-shell-sidebar-column` |  |
+| `--_banner-bg` | `--_banner-background` |  |
+| `--_banner-px` | `--_banner-padding-inline` |  |
+| `--_banner-py` | `--_banner-padding-block` |  |
+| `--_toc-link-px` | `--_toc-link-padding-inline` |  |
+| `--btn--bg` | `--_btn-background` |  |
+| `--btn--bg-hover` | `--_btn-background-hover` |  |
+| `--btn--bg-press` | `--_btn-background-pressed` |  |
+| `--btn--fg` | `--_btn-foreground` |  |
+| `--btn--fs` | `--_btn-font-size` |  |
+| `--btn--h` | `--_btn-height` |  |
+| `--btn--role-hover` | `--_btn-role-hover` |  |
+| `--btn--role-press` | `--_btn-role-pressed` |  |
+| `--btn--selected` | `--_btn-selected` |  |
+| `--btn--tint` | `--_btn-tint` |  |
+| `--btn--tint-hover` | `--_btn-tint-hover` |  |
+| `--btn--tint-press` | `--_btn-tint-pressed` |  |
+| `--card--shadow` | `--_card-shadow` |  |
+| `--drawer--dir` | `--_drawer-direction` |  |
+| `--drawer--from-x` | `--_drawer-from-x` |  |
+| `--drawer--from-y` | `--_drawer-from-y` |  |
+| `--input--fs` | `--_input-font-size` |  |
+| `--input--h` | `--_input-height` |  |
+| `--input--radius` | `--_input-radius` |  |
+| `--menu--selected` | `--_menu-selected` |  |
+| `--select--fs` | `--_select-font-size` |  |
+| `--select--h` | `--_select-height` |  |
+| `--sidebar-item--current` | `--_sidebar-item-current` |  |
+| `--sidebar-px` | `--_sidebar-padding-inline` |  |
+| `--sidebar-rail-offset` | `--_sidebar-rail-offset` |  |
+| `--tab--fs` | `--_tab-font-size` |  |
+| `--tab--h` | `--_tab-height` |  |
+| `--tab--inset` | `--_tab-inset` |  |
+| `--tag--ring` | `--_tag-ring` |  |
+| `--textarea--fs` | `--_textarea-font-size` |  |
+| `--textarea--h` | `--_textarea-height` |  |
+| `--toc-link--current` | `--_toc-link-current` |  |
+
+{/* /generated:pre-release-renames */}

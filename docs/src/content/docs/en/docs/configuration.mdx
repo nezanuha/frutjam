@@ -12,7 +12,7 @@ related:
 image: "https://cdn.frutjam.com/media/docs/configuration.webp"
 imageAlt: "Configuration - Frutjam"
 createdAt: "2025-09-05T16:12:35.826367+00:00"
-updatedAt: "2026-12-11T00:00:00+00:00"
+updatedAt: "2026-12-15T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -82,7 +82,7 @@ How prefix behaves depends on whether you also use Tailwind's `prefix()` option:
 
 #### Frutjam prefix only
 
-Frutjam class names are prefixed. Use them directly in HTML.
+Frutjam class names are prefixed. Use them directly in HTML. Utilities made from theme colors, such as `bg-primary`, `text-muted` and `border-strong`, are not: they are Tailwind's utilities. The JavaScript helpers and React hooks take the same prefix in their options (see [Installation](/docs/installation#with-a-class-prefix)), and `npx frutjam migrate` reads it from this block.
 
 <Snippet view="code">
 
@@ -276,7 +276,7 @@ Adds the deprecated `frutjam-classic` and `frutjam-classic-dark` themes: the 2.x
 
 ## Override a component
 
-To change a Frutjam class across your project, write a plain rule for it inside `@layer utilities`, after `@plugin "frutjam"`. Tailwind puts the utilities it generates, Frutjam's among them, where `@import "tailwindcss"` is, so your block comes after them and your declarations win. Most components read their spacing, sizes and colors from custom properties (such as `--btn--padding-inline`), so setting one of those is usually enough.
+To change a Frutjam class across your project, write a plain rule for it inside `@layer utilities`, after `@plugin "frutjam"`. Tailwind puts the utilities it generates, Frutjam's among them, where `@import "tailwindcss"` is, so your block comes after them and your declarations win. Most components read their spacing, sizes and colors from custom properties, so setting one of those is usually enough. The ones meant for you are documented on each component's page and keep their names: sizes and spacing as `--{component}-{property}` (`--btn-padding-inline`, `--card-padding`, `--avatar-size`), colors as `--color-{component}` and `--color-on-{component}`. Names that start with `--_` are Frutjam's own plumbing and can change in any release.
 
 <Snippet view="code">
 

@@ -12,7 +12,7 @@ related:
 image: "https://cdn.frutjam.com/media/docs/installation.webp"
 imageAlt: "Installation - Frutjam"
 createdAt: "2025-09-05T16:02:19.231238+00:00"
-updatedAt: "2026-12-11T00:00:00+00:00"
+updatedAt: "2026-12-15T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -253,6 +253,23 @@ export default function App() {
 </Snippet>
 
 Available for: `useModal`, `useDrawer`, `useCollapsible`, `useTooltip`, `useTabs`, `useToast`, `useCarousel`, `useCombobox`.
+
+### With a class prefix
+
+If you set the plugin's [`prefix`](/docs/configuration#prefix), give the helpers and hooks that add classes the same prefix, so they write `fj-tab-active` rather than `tab-active`. It goes in the options object, the last argument: `createCollapsible`, `createTooltip`, `createCarousel`, `createTabs`, `createToastManager` and `createCombobox`, and `useCollapsible`, `useTooltip`, `useCarousel`, `useTabs` and `useCombobox`. `classNamer(prefix)` returns the function they use to build a name, for your own scripts.
+
+<Snippet view="code">
+
+```js
+import { createTabs, classNamer } from 'frutjam/js'
+
+createTabs(document.querySelector('.fj-tabs'), document.querySelector('#panels'), { prefix: 'fj' })
+
+const c = classNamer('fj')
+el.classList.add(c('collapsible-open'))   // fj-collapsible-open
+```
+
+</Snippet>
 
 
 ## Next Steps

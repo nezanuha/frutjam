@@ -11,7 +11,7 @@ related:
 image: "https://cdn.frutjam.com/media/components/combobox_rPhtDO2.webp"
 imageAlt: "Combobox by Frutjam"
 createdAt: "2026-04-19T15:56:34.839959+00:00"
-updatedAt: "2026-12-11T00:00:00+00:00"
+updatedAt: "2026-12-15T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -28,12 +28,15 @@ The layout and the open list are CSS-only. Filtering as the user types and keybo
 
 | Class | Type | Description |
 | --- | --- | --- |
-| combobox-list | <span class="badge badge-xs">Base</span> | Dropdown list container for combobox options |
+| combobox | <span class="badge badge-xs">Base</span> | Wrapper of the input and the list; carries the open state and the color |
+| combobox-list | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Dropdown list container for combobox options |
 | combobox-item | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Individual option inside the dropdown list |
 | combobox-open | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Shows the dropdown list when applied to the wrapper |
+| combobox-active | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The highlighted option; `aria-selected="true"` looks the same |
 | combobox-primary | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Primary theme color highlight for items |
 | combobox-secondary | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Secondary theme color highlight for items |
 | combobox-accent | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Accent theme color highlight for items |
+| combobox-neutral | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Neutral theme color highlight for items |
 | combobox-info | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Info semantic color highlight |
 | combobox-success | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Success semantic color highlight |
 | combobox-warning | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Warning semantic color highlight |
@@ -43,12 +46,12 @@ The layout and the open list are CSS-only. Filtering as the user types and keybo
 
 ## Basic Usage
 
-Wrap an `input` and a `combobox-list` in a `relative` container. Add `combobox-open` to the wrapper to show the list: toggle it via JS or `:focus-within`.
+Wrap an `input` and a `combobox-list` in a `combobox`. Add `combobox-open` to it to show the list: toggle it via JS or `:focus-within`. The highlighted option is `combobox-active`, or `aria-selected="true"`, which the helpers set.
 
 <Snippet>
 
 ```html
-<div class="relative w-64 combobox-open">
+<div class="combobox w-64 combobox-open">
   <input type="text" class="input w-full" placeholder="Search or select...">
   <ul class="combobox-list">
     <li class="combobox-item">React</li>
@@ -67,11 +70,11 @@ const frameworks = ['React', 'Vue', 'Angular', 'Svelte']
 export default function ComboboxDemo() {
   const combo = useCombobox({ items: frameworks })
   return (
-    <div {...combo.containerProps} className="relative w-64">
+    <div className={`${combo.containerProps.className} w-64`}>
       <input {...combo.inputProps} className="input w-full" placeholder="Search or select..." />
-      <ul className="combobox-list" role="listbox">
+      <ul {...combo.listboxProps} className="combobox-list">
         {combo.filtered.map((item, i) => (
-          <li key={item} {...combo.optionProps(item, i)} className="combobox-item">{item}</li>
+          <li key={item} {...combo.optionProps(item, i)}>{item}</li>
         ))}
       </ul>
     </div>
@@ -88,7 +91,7 @@ Use `focus-within:combobox-open` on the wrapper to open the list when the input 
 <Snippet>
 
 ```html
-<div class="relative w-64 focus-within:combobox-open">
+<div class="combobox w-64 focus-within:combobox-open">
   <input type="text" class="input w-full" placeholder="Focus to open...">
   <ul class="combobox-list">
     <li class="combobox-item">React</li>
@@ -108,7 +111,7 @@ Use `input-sm`, `input-lg`, etc. on the input field. The dropdown adapts natural
 <Snippet>
 
 ```html
-<div class="relative w-64 combobox-open">
+<div class="combobox w-64 combobox-open">
   <input type="text" class="input input-sm w-full" placeholder="Small">
   <ul class="combobox-list">
     <li class="combobox-item">Banana</li>
@@ -116,7 +119,7 @@ Use `input-sm`, `input-lg`, etc. on the input field. The dropdown adapts natural
     <li class="combobox-item">Papaya</li>
   </ul>
 </div>
-<div class="relative w-64 combobox-open">
+<div class="combobox w-64 combobox-open">
   <input type="text" class="input input-lg w-full" placeholder="Large">
   <ul class="combobox-list">
     <li class="combobox-item">Banana</li>
@@ -135,7 +138,7 @@ Use `input-primary` etc. on the input for the field color. Add the matching `com
 <Snippet>
 
 ```html
-<div class="relative w-64 combobox-open combobox-primary">
+<div class="combobox w-64 combobox-open combobox-primary">
   <input type="text" class="input input-primary w-full" placeholder="Primary">
   <ul class="combobox-list">
     <li class="combobox-item">React</li>
@@ -143,7 +146,7 @@ Use `input-primary` etc. on the input for the field color. Add the matching `com
     <li class="combobox-item">Angular</li>
   </ul>
 </div>
-<div class="relative w-64 combobox-open combobox-error">
+<div class="combobox w-64 combobox-open combobox-error">
   <input type="text" class="input input-error w-full" placeholder="Error">
   <ul class="combobox-list">
     <li class="combobox-item">React</li>
@@ -160,7 +163,7 @@ Use `input-primary` etc. on the input for the field color. Add the matching `com
 <Snippet>
 
 ```html
-<div class="relative w-64">
+<div class="combobox w-64">
   <input type="text" class="input w-full" placeholder="Disabled" disabled>
 </div>
 ```
@@ -174,7 +177,7 @@ Compose with `join` to attach a search icon or trigger button.
 <Snippet>
 
 ```html
-<div class="relative w-64 combobox-open">
+<div class="combobox w-64 combobox-open">
   <div class="join w-full">
     <span class="join-item btn btn-soft">🔍</span>
     <input type="text" class="input join-item" placeholder="Search...">
@@ -197,7 +200,7 @@ Compose with `join` to attach a search icon or trigger button.
 <Snippet>
 
 ```html
-<div class="relative w-64 combobox-open">
+<div class="combobox w-64 combobox-open">
   <input type="text" class="input w-full" placeholder="Search pages...">
   <ul class="combobox-list">
     <a href="#" class="combobox-item">Home</a>
@@ -211,12 +214,12 @@ Compose with `join` to attach a search icon or trigger button.
 
 ## JS & React Helper
 
-Use `createCombobox` from `frutjam/js` or `useCombobox` from `frutjam/react` to get filtering, keyboard navigation (↑ ↓ Enter Escape), and full `aria-*` wiring out of the box. Listen for the `fj:select` event to handle selection.
+Use `createCombobox` from `frutjam/js` or `useCombobox` from `frutjam/react` to get filtering, keyboard navigation (↑ ↓ Enter Escape), and full `aria-*` wiring out of the box. Listen for the `fj:select` event to handle selection. The hook's `containerProps.className` and `optionProps` carry the open and highlighted classes: add your own classes to them, as below, rather than replacing them with a `className` of your own.
 
 <Snippet>
 
 ```html
-<div class="relative w-64" id="js-combobox">
+<div class="combobox w-64" id="js-combobox">
   <input type="text" class="input w-full" placeholder="Search frameworks...">
   <ul class="combobox-list">
     <li class="combobox-item" data-value="react">React</li>
@@ -247,7 +250,7 @@ const frameworks = [
 export default function ComboboxDemo() {
   const combo = useCombobox({ items: frameworks })
   return (
-    <div {...combo.containerProps} className="relative w-64">
+    <div className={`${combo.containerProps.className} w-64`}>
       <input {...combo.inputProps} className="input w-full" placeholder="Search frameworks..." />
       <ul {...combo.listboxProps} className="combobox-list">
         {combo.filtered.map((item, i) => (

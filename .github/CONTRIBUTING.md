@@ -91,8 +91,8 @@ so it is the entry point, and anything else in the folder is pulled in from it:
   display: inline-flex;
   align-items: center;
   border-radius: var(--border-radius);
-  background: var(--tag-bg, var(--color-base-soft));
-  color: var(--tag-color, var(--color-on-base));
+  background: var(--color-tag, var(--color-base-soft));
+  color: var(--color-on-tag, var(--color-on-base));
 }
 ```
 
@@ -120,6 +120,18 @@ utility class.
 
 **Every `on-` pair must pass WCAG AA at 4.5:1.** That guarantee is the reason
 the library exists.
+
+#### Names
+
+Frutjam 3.0 settled on one vocabulary. A new class or variable follows it, and an existing public name changes only through `packages/migrate/rename-map.json` (see the end of this section).
+
+- **Classes.** The base class is the component's name. Then `{component}-{part}` for a child part (`card-content`), `{component}-{color}` for the eight roles, `{component}-{size}` on the size scale, and `{component}-{style}` for `soft`, `outline`, `dashed` and `ghost`. Use full words: `description`, not `desc` (`stat-desc` is the one shipped exception).
+- **Shapes.** Only `-square`, `-circle`, `-pill` and `-rounded`, with the meanings on the [Shapes](https://frutjam.com/docs/shapes) page: `-square` makes a component with a natural width 1:1, and gives a component that is 1:1 already (avatar, checkbox) its smallest corners; `-circle` is 1:1 and fully round; `-pill` is fully round ends at the natural width; `-rounded` is softer corners than the default, never fully round. Offer the whole set wherever it makes sense, and add the component to `shapes` in rename-map.json, which writes the tables on that page.
+- **States.** The active item of a group is `{component}-active` (`menu-active`, `tab-active`, `sidebar-active`). A state set from outside is `{component}-open`, and content shown in one state only is `{component}-when-open` or `{component}-when-closed`. No `is-` prefix. Define a state class with `@utility` even when it only serves as a selector, so editors suggest it and the prefix applies to it.
+- **CSS variables.** A variable is public when someone would reasonably set it on one element. It is then `--{component}-{property}` in full words (`--card-padding`, `--avatar-size`) and documented on the component's page. Colors are slots a theme or an element may set: `--color-{component}`, `--color-on-{component}` and `--color-{component}-{part}`, with `-line` for an edge (`--color-btn-line`); radii are `--radius-{component}`. Everything else is private: `--_{component}-{property}`, still in full words (`--_btn-background`, not `--btn--bg`), and free to change in any release.
+- **Tailwind's names are Tailwind's.** Never define a class Tailwind already has: `text-base`, `mask-circle` and `neutral-500` were all 2.x mistakes. Check a new name against the Tailwind version in `package.json`.
+
+**Renaming or removing a public name.** Add an entry to `packages/migrate/rename-map.json` in the same change, with the old name, the new one, the action (`rewrite`, `remove`, `flag` when it needs a person to decide), the release it shipped in and the reason. The map drives `npx frutjam migrate`, the tables of the [migration guide](https://frutjam.com/docs/migration) and the check that the docs use no old name. After editing it, run `node scripts/docs-from-map.mjs`; `npm test` fails while the guide's tables are older than the map.
 
 ### 2. The documentation page
 
@@ -530,12 +542,12 @@ CSS custom properties inherit naturally down the DOM tree — no descendant sele
 ```css
 /* ❌ Wrong — .card-xs .card-content = (0,2,0) */
 @utility card-xs {
-    & .card-content { --card-content-padding: 0.5rem; }
+    & .card-content { --card-padding: 0.5rem; }
 }
 
 /* ✅ Correct — var set on .card-xs, inherits to .card-content child */
 @utility card-xs {
-    --card-content-padding: 0.5rem;
+    --card-padding: 0.5rem;
 }
 ```
 
@@ -551,10 +563,10 @@ When a modifier needs to override a property already set by the base utility, ad
 
 /* ✅ Correct — chat-bubble reads the var, chat-end sets it */
 @utility chat-bubble {
-    background-color: var(--chat-bubble-bg, var(--color-base-soft));
+    background-color: var(--color-chat-bubble, var(--color-base-soft));
 }
 @utility chat-end {
-    --chat-bubble-bg: var(--color-primary);
+    --color-chat-bubble: var(--color-primary);
 }
 ```
 

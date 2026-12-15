@@ -11,7 +11,7 @@ related:
 image: "https://cdn.frutjam.com/media/docs/colors.webp"
 imageAlt: "Color System - Frutjam"
 createdAt: "2026-04-21T19:28:17.544865+00:00"
-updatedAt: "2026-12-11T00:00:00+00:00"
+updatedAt: "2026-12-15T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -34,7 +34,7 @@ Frutjam defines the following semantic color roles. Each color has a matching `o
 | Color | Token | Purpose |
 | --- | --- | --- |
 | <span class="badge badge-sm bg-base border">base</span> | `--color-base` | Page background |
-| <span class="badge badge-sm bg-neutral text-on-neutral">neutral</span> | `--color-neutral` | Surfaces, sidebars, overlays |
+| <span class="badge badge-sm bg-neutral text-on-neutral">neutral</span> | `--color-neutral` | Dark or inverted surfaces, sidebars, overlays (a role, with no 50–950 steps) |
 | <span class="badge badge-sm badge-primary">primary</span> | `--color-primary` | Primary brand color |
 | <span class="badge badge-sm badge-secondary">secondary</span> | `--color-secondary` | Secondary brand color |
 | <span class="badge badge-sm badge-accent">accent</span> | `--color-accent` | Accent / highlight color |
@@ -47,7 +47,7 @@ Frutjam defines the following semantic color roles. Each color has a matching `o
 
 ## Color Scale (50–950)
 
-Every color generates an 11-step scale, computed from your root theme variables with `color-mix()` in OKLCH rather than at build time. Set a brand color and all eleven steps follow from it, so you never set them by hand.
+Base and every role but neutral generate an 11-step scale, computed from your root theme variables with `color-mix()` in OKLCH rather than at build time. Set a brand color and all eleven steps follow from it, so you never set them by hand. Neutral is a role only: `bg-neutral`, `btn-neutral` and `text-on-neutral` are Frutjam's, while `neutral-50` to `neutral-950` are Tailwind's gray palette (see [Base Steps and Tailwind's Grays](#base-steps-and-tailwinds-grays)).
 
 Each step is a CSS variable and a Tailwind utility at once: use `var(--color-primary-700)` in your own CSS, or `bg-primary-700` in markup. Hover a swatch to see both names.
 
@@ -85,17 +85,39 @@ Because the steps are computed from your theme rather than hard-coded, this grid
 
 </DocTable>
 
+The base steps are mixed differently: from `--color-base` toward `--color-on-base`, 4% of the text color at `base-50` up to 92% at `base-950`. So `base-50` is always the step nearest the page and `base-950` the one nearest the text, in a light theme and a dark one alike.
+
+## Base Steps and Tailwind's Grays
+
+Frutjam's gray scale is `base-50` to `base-950`. It is mixed from your theme's page and text colors, so it follows the theme: change `--color-base` or switch to a dark theme and every step moves with it. Tailwind's grays (`gray-*`, `slate-*`, `zinc-*`, `neutral-*`, `stone-*`) are fixed colors, the same in every theme. Use `base-*` for anything that should match the theme, and a Tailwind gray only where you want one exact color whatever the theme.
+
+<Snippet>
+
+```html
+<div class="bg-base-100 text-on-base border border-base-300 p-4 rounded">Follows the theme</div>
+<div class="bg-gray-100 text-gray-900 border border-gray-300 p-4 rounded">Tailwind's gray, the same in every theme</div>
+```
+
+```jsx
+<div className="bg-base-100 text-on-base border border-base-300 p-4 rounded">Follows the theme</div>
+<div className="bg-gray-100 text-gray-900 border border-gray-300 p-4 rounded">Tailwind's gray, the same in every theme</div>
+```
+
+</Snippet>
+
+In Frutjam 2.x, `neutral-50` to `neutral-950` were redefined as steps of the neutral role color, which replaced Tailwind's neutral palette. In 3.0 they are Tailwind's again, and the themed steps are `base-*`. A 2.x project's `bg-neutral-200` becomes `bg-base-200` when you run `npx frutjam migrate`; the two are close, not identical, since base steps follow the page and text colors and the old neutral steps followed the neutral color. See the [migration guide](/docs/migration).
+
 ## Color Utility Classes
 
-All Frutjam colors work with any Tailwind CSS color utility. Replace `{color}` with any color name from the table above, optionally followed by a step from the 50-950 scale: `bg-primary`, `bg-primary-100`, `text-error-900`, `border-success-300`.
+All Frutjam colors work with any Tailwind CSS color utility. Replace `{color}` with any color name from the table above, optionally followed by a step from the 50-950 scale (every color but neutral has one): `bg-primary`, `bg-primary-100`, `text-error-900`, `border-success-300`.
 
 <DocTable wrapper="overflow-x-auto" table="table table-sm">
 
 | Class | Description |
 | --- | --- |
 | `bg-{color}` | Background color |
-| `text-{color}` | Text color |
-| `border-{color}` | Border color |
+| `text-{color}` | Text color. For a role it is the shade that is safe for text on any surface, not the role color itself: see [Semantic Tokens](#semantic-tokens) |
+| `border-{color}` | Border color, the role color itself |
 | `ring-{color}` | Ring color |
 | `outline-{color}` | Outline color |
 | `shadow-{color}` | Shadow color |
@@ -119,6 +141,8 @@ All Frutjam colors work with any Tailwind CSS color utility. Replace `{color}` w
 
 </Snippet>
 
+Base is the one exception to the pattern: `text-base` is Tailwind's 1rem font size, not a color. See [text-on-base, Not text-base](#text-on-base-not-text-base).
+
 #### Opacity Modifier
 
 Control color opacity with the `/{value}` modifier, just like any Tailwind color.
@@ -129,6 +153,126 @@ Control color opacity with the `/{value}` modifier, just like any Tailwind color
 <div class="bg-primary/10 text-primary p-4 rounded">10% primary background</div>
 <div class="bg-primary/20 text-primary p-4 rounded">20% primary background</div>
 <div class="text-on-base/60 p-4">60% opacity text</div>
+```
+
+</Snippet>
+
+## text-on-base, Not text-base
+
+The default text color is `text-on-base`: the theme's `--color-on-base`, the color every built-in theme pairs with its page. `text-base` is a Tailwind font size (1rem, with a 1.5 line height) and sets no color. For quieter text use `text-muted` or `text-subtle`, described below.
+
+<Snippet>
+
+```html
+<p class="text-on-base">The default text color</p>
+<p class="text-base">Tailwind's 1rem font size; the color is inherited</p>
+<p class="text-sm text-muted">Secondary text</p>
+```
+
+```jsx
+<p className="text-on-base">The default text color</p>
+<p className="text-base">Tailwind's 1rem font size; the color is inherited</p>
+<p className="text-sm text-muted">Secondary text</p>
+```
+
+</Snippet>
+
+Frutjam 2.x redefined `text-base` as a color (`--color-body`), which broke Tailwind's font size of the same name. 3.0 gives the name back to Tailwind. The codemod cannot tell which one a 2.x project meant, so `npx frutjam migrate` lists every `text-base` for you to check: where it was meant as a color, write `text-on-base`.
+
+## Semantic Tokens
+
+Beyond the role colors, every theme gets a set of tokens for the parts of an interface: the canvas behind the page, surfaces above and below it, two quieter text tiers, two border strengths, interaction fills and the focus ring. They are derived from the theme's own colors, so a theme that sets only `--color-base`, `--color-on-base` and `--color-primary` still gets all of them, and a theme can set any of them directly. Each has a short utility.
+
+<DocTable wrapper="overflow-x-auto" table="table table-sm">
+
+| Class | Token | Use |
+| --- | --- | --- |
+| `bg-canvas` | `--color-canvas` | The backdrop behind raised surfaces, such as an app shell or a dashboard |
+| `bg-raised` | `--color-base-raised` | Surfaces that sit on the page: cards, panels, popovers |
+| `bg-sunken` | `--color-base-sunken` | Wells set into a surface: code blocks, inset areas |
+| `text-muted` | `--color-on-base-muted` | Secondary text |
+| `text-subtle` | `--color-on-base-subtle` | Captions, timestamps, helper and placeholder text |
+| `border-line` | `--color-line` | Decorative edges: dividers, card borders |
+| `border-strong` `divide-strong` | `--color-line-strong` | Edges a user must see to operate a control |
+| `text-{color}` | `--color-{color}-text` | A role color safe for text on any surface |
+| `border-{color}-strong` `divide-{color}-strong` | `--color-{color}-line` | A role-colored edge for a control or a mark that identifies one |
+| `bg-base-hover` `bg-base-pressed` | `--color-base-hover` `--color-base-pressed` | Hover and pressed fills on a base surface |
+| `bg-base-selected` | `--color-base-selected` | A selected row or item, tinted with primary |
+| `ring-ring` | `--color-ring` | The focus ring color, primary by default |
+| `shadow-raised` `shadow-floating` `shadow-overlay` | `--elevation-raised` … | Three elevation levels: on the page, anchored to a control, above the page |
+
+</DocTable>
+
+In the built-in themes, automated tests measure these on the page, the canvas, and raised and sunken surfaces: `text-muted`, `text-subtle` and each `text-{color}` reach 4.5:1, and `--color-line-strong` and each `--color-{color}-line` reach 3:1. `--color-line` is decorative and may stay under 3:1, so do not use it for the edge of a control. Two more tokens have no utility: `--color-tint-hover` and `--color-tint-pressed`, the same hover and pressed steps as translucent tints, for controls with no fill of their own.
+
+#### Surfaces and Text Tiers
+
+<Snippet>
+
+```html
+<div class="bg-canvas p-6 rounded-lg">
+  <div class="bg-raised shadow-raised border border-line rounded-lg p-4">
+    <h3 class="text-on-base font-semibold">Invoice #1024</h3>
+    <p class="text-muted">Paid by card on 12 March.</p>
+    <p class="text-subtle text-sm">Updated 2 minutes ago</p>
+    <pre class="bg-sunken rounded p-3 mt-3 text-sm">total: 48.00</pre>
+  </div>
+</div>
+```
+
+```jsx
+<div className="bg-canvas p-6 rounded-lg">
+  <div className="bg-raised shadow-raised border border-line rounded-lg p-4">
+    <h3 className="text-on-base font-semibold">Invoice #1024</h3>
+    <p className="text-muted">Paid by card on 12 March.</p>
+    <p className="text-subtle text-sm">Updated 2 minutes ago</p>
+    <pre className="bg-sunken rounded p-3 mt-3 text-sm">total: 48.00</pre>
+  </div>
+</div>
+```
+
+</Snippet>
+
+#### Role Text and Edges
+
+`text-{color}` is not the role color: it is a darker shade of it in a light theme and a lighter one in a dark theme, chosen so text stays readable on the page, the canvas, and raised and sunken surfaces. `border-{color}` stays the role color itself, like `bg-{color}`; `border-{color}-strong` is the shade that reaches 3:1, the one form controls use for their edges.
+
+<Snippet>
+
+```html
+<p class="text-error">Error text, readable on any surface</p>
+<p class="text-success">Saved</p>
+<div class="border-2 border-primary-strong rounded p-3">A primary edge at 3:1</div>
+<div class="border border-strong rounded p-3">A neutral edge at 3:1</div>
+```
+
+```jsx
+<p className="text-error">Error text, readable on any surface</p>
+<p className="text-success">Saved</p>
+<div className="border-2 border-primary-strong rounded p-3">A primary edge at 3:1</div>
+<div className="border border-strong rounded p-3">A neutral edge at 3:1</div>
+```
+
+</Snippet>
+
+#### Interaction Fills and the Focus Ring
+
+<Snippet>
+
+```html
+<nav class="w-64 flex flex-col gap-1">
+  <a href="#" class="rounded px-3 py-2 hover:bg-base-hover active:bg-base-pressed focus-visible:outline-none focus-visible:ring-2 ring-ring">Inbox</a>
+  <a href="#" class="rounded px-3 py-2 bg-base-selected" aria-current="page">Drafts</a>
+  <a href="#" class="rounded px-3 py-2 hover:bg-base-hover active:bg-base-pressed focus-visible:outline-none focus-visible:ring-2 ring-ring">Sent</a>
+</nav>
+```
+
+```jsx
+<nav className="w-64 flex flex-col gap-1">
+  <a href="#" className="rounded px-3 py-2 hover:bg-base-hover active:bg-base-pressed focus-visible:outline-none focus-visible:ring-2 ring-ring">Inbox</a>
+  <a href="#" className="rounded px-3 py-2 bg-base-selected" aria-current="page">Drafts</a>
+  <a href="#" className="rounded px-3 py-2 hover:bg-base-hover active:bg-base-pressed focus-visible:outline-none focus-visible:ring-2 ring-ring">Sent</a>
+</nav>
 ```
 
 </Snippet>
@@ -150,7 +294,7 @@ State-aware variants for interactive elements, automatically adapting to light a
 
 ## Theme CSS Variables
 
-These are the root tokens you define when creating a custom theme. All other color tokens are computed automatically from these.
+These are the root tokens you define when creating a custom theme. All other color tokens, the scales and the semantic tokens above included, are computed automatically from these; set one of them in your theme to override it.
 
 <DocTable wrapper="overflow-x-auto" table="table table-sm">
 

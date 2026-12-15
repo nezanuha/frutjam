@@ -13,6 +13,12 @@
  *
  * A placeholder in backticks (`btn-{color}`, `heading-{number}`) is checked
  * through a sample value, so a documented pattern has to work too.
+ *
+ * A 2.x name that 3.0 renamed (packages/migrate/rename-map.json) fails like
+ * any other in English pages, the blog and the site's components. A translated
+ * page may keep one until it is translated again: in its prose, or in code
+ * when the page no longer lines up with English, so npm run i18n:sync cannot
+ * copy the code over. Those pages are stale and are listed, not failed.
  */
 import { test } from "node:test"
 import assert from "node:assert/strict"
@@ -36,7 +42,9 @@ const FAMILIES = [
   "rate", "tab", "step", "stats", "heading", "para", "wrapper", "prose-frutjam",
 ]
 const COLORS = ["base", "on-base", "neutral", "on-neutral", "primary", "on-primary", "secondary", "on-secondary",
-  "accent", "on-accent", "info", "on-info", "success", "on-success", "warning", "on-warning", "error", "on-error", "body"]
+  "accent", "on-accent", "info", "on-info", "success", "on-success", "warning", "on-warning", "error", "on-error", "body",
+  // the semantic tokens: bg-canvas, text-muted, border-strong, ring-ring …
+  "canvas", "raised", "sunken", "muted", "subtle", "line", "strong", "ring"]
 const familyRe = new RegExp(`^(${FAMILIES.join("|")})(-[a-z0-9-]+)?$`)
 const colorRe = new RegExp(`^(text|bg|border|ring|fill|stroke|outline|divide|accent|caret|decoration|from|via|to)-(${COLORS.join("|")})(-[a-z0-9]+)?(\\/\\d+)?$`)
 const isFrutjam = (cls) => familyRe.test(cls) || colorRe.test(cls)
@@ -69,19 +77,29 @@ function tokensOf(file, text) {
   return out
 }
 
+const { expandMap, loadMap } = await import(pathToFileURL(join(ROOT, "packages", "migrate", "map.js")).href)
+const map = loadMap()
+
 // Classes that are not Frutjam's, quoted on purpose, by file.
 const NOT_FRUTJAM = {
   // the daisyUI markup this post compares Frutjam's against
   "docs/src/content/blog/daisyui-css-only-alternative-tailwind-components.md": ["modal-box", "modal-action"],
+  // the shape modifiers a component does not offer, and why
+  "docs/src/content/docs/en/docs/shapes.mdx": Object.keys(map.shapes.notOffered).flatMap(k => k.split(/,\s*/)),
 }
 
 const escapeClass = (cls) => cls.replace(/[^\w-]/g, ch => "\\" + ch)
 
-// 2.x names the 3.0 codemod rewrites (packages/migrate/rename-map.json). Until
-// `frutjam migrate` has run over the docs, they are reported, not failed.
-// TODO(3.0): remove once the docs are migrated.
-const { expandMap } = await import(pathToFileURL(join(ROOT, "packages", "migrate", "map.js")).href)
-const PENDING = new Set(expandMap().filter(e => e.type !== "css-variable" && e.action !== "internal").map(e => e.old))
+// Names 3.0 renamed or removed (packages/migrate/rename-map.json).
+const OLD = new Set(expandMap().filter(e => e.type !== "css-variable" && e.action !== "internal").map(e => e.old))
+// The migration guide quotes every one of them.
+const MIGRATION_GUIDE = "docs/src/content/docs/en/docs/migration.mdx"
+// Translations that are stale (docs/scripts/i18n-status.mjs): the English page
+// changed after they were made, or no longer lines up with them.
+const { i18nStatus } = await import(pathToFileURL(join(ROOT, "docs", "scripts", "i18n-status.mjs")).href)
+const STALE = new Set(i18nStatus().rows.flatMap(({ page, states }) => Object.entries(states)
+  .filter(([, state]) => state.endsWith("stale")).map(([lang]) => `docs/src/content/docs/${lang}/${page}.mdx`)))
+const staleTranslation = (path) => STALE.has(path)
 
 test("the docs use only Frutjam classes that the build defines", async () => {
   const files = walk(DOCS).filter(f => /\.(mdx|md|astro)$/.test(f))
@@ -90,6 +108,7 @@ test("the docs use only Frutjam classes that the build defines", async () => {
     const path = relative(ROOT, file).split(sep).join("/")
     for (const { cls } of tokensOf(file, readFileSync(file, "utf8"))) {
       if (NOT_FRUTJAM[path]?.includes(cls)) continue
+      if (path === MIGRATION_GUIDE && OLD.has(cls)) continue
       if (!uses.has(cls)) uses.set(cls, new Set())
       uses.get(cls).add(path)
     }
@@ -104,10 +123,13 @@ test("the docs use only Frutjam classes that the build defines", async () => {
     for (const m of rule.selector.matchAll(/\.((?:\\.|[\w-])+)/g)) selectors.add(m[1])
   })
 
-  const pending = [...uses.keys()].filter(cls => PENDING.has(cls) && !selectors.has(escapeClass(cls)))
-  if (pending.length) console.log(`# ${pending.length} 2.x names in the docs, pending frutjam migrate: ${pending.sort().join(" ")}`)
-  const missing = [...uses].filter(([cls]) => !selectors.has(escapeClass(cls)) && !PENDING.has(cls))
+  const undefinedNames = [...uses].filter(([cls]) => !selectors.has(escapeClass(cls)))
+  // A stale translation still quoting a 2.x name is listed, not failed.
+  const stale = undefinedNames.filter(([cls, where]) => OLD.has(cls) && [...where].every(staleTranslation))
+  if (stale.length) console.log(`# ${stale.length} 2.x names left in stale translated pages, until they are translated again: ${stale.map(([cls]) => cls).sort().join(" ")}`)
+  const missing = undefinedNames.filter(([cls, where]) => !(OLD.has(cls) && [...where].every(staleTranslation)))
     .map(([cls, where]) => {
+      where = [...where].filter(path => !OLD.has(cls) || !staleTranslation(path))
       const list = [...where]
       return `${cls}  (${list.length} file${list.length > 1 ? "s" : ""}: ${list.slice(0, 3).join(", ")}${list.length > 3 ? ", …" : ""})`
     })

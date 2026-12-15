@@ -1,0 +1,113 @@
+---
+name: "Shapes"
+heading: "Shape Modifiers"
+description: "One shape vocabulary for every Frutjam component: -square, -circle, -pill and -rounded mean the same on buttons, inputs, badges, alerts, tags, avatars, checkboxes and radios."
+metaTitle: "Shapes - Square, Circle, Pill and Rounded Modifiers | Frutjam"
+metaDescription: "Frutjam shape modifiers: -square, -circle, -pill and -rounded mean the same on every component. Values, defaults and the shapes each component offers."
+order: 4
+status: "new"
+related:
+  - "components/button"
+  - "components/badge"
+  - "docs/themes"
+createdAt: "2026-12-15T00:00:00+00:00"
+updatedAt: "2026-12-15T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+One shape vocabulary for every Frutjam component: -square, -circle, -pill and -rounded mean the same on buttons, inputs, badges, alerts, tags, avatars, checkboxes and radios.
+
+A shape is a suffix on the component's own class: `btn-pill`, `badge-rounded`, `avatar-square`. Learn the four once and they work wherever they make sense. Corners follow the theme's radius, so a theme with larger corners scales every shape with it, except the pill and the circle, which are always fully round.
+
+## The Four Shapes
+
+{/* generated:shape-meaning: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
+
+| Modifier | Means |
+| --- | --- |
+| `-square` | Looks like a square. On components with a natural width (btn, badge, input) it makes them 1:1 at every size, with the default corners. On 1:1 components (avatar, checkbox, radio) it gives the smallest corners, the theme's `--border-radius`. |
+| `-circle` | A circle: 1:1 and fully round. |
+| `-pill` | Fully round ends at the natural width. |
+| `-rounded` | Rounded corners, never fully round: 1.5× the component's default radius, at most 40% of its single-line height, never less than the default. On tag, whose default is the pill, it is the one shape with corners. |
+
+{/* /generated:shape-meaning */}
+
+<Snippet>
+
+```html
+<button class="btn btn-primary">Default</button>
+<button class="btn btn-primary btn-rounded">Rounded</button>
+<button class="btn btn-primary btn-pill">Pill</button>
+<button class="btn btn-primary btn-square" aria-label="Add">+</button>
+<button class="btn btn-primary btn-circle" aria-label="Add">+</button>
+```
+
+```jsx
+<button className="btn btn-primary">Default</button>
+<button className="btn btn-primary btn-rounded">Rounded</button>
+<button className="btn btn-primary btn-pill">Pill</button>
+<button className="btn btn-primary btn-square" aria-label="Add">+</button>
+<button className="btn btn-primary btn-circle" aria-label="Add">+</button>
+```
+
+</Snippet>
+
+## By Component
+
+Values are for the default theme. A dash means the component does not offer that shape.
+
+{/* generated:shape-components: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
+
+| Component | Default | -square | -circle | -pill | -rounded |
+| --- | --- | --- | --- | --- | --- |
+| `btn` | 8px | `btn-square`: 1:1, 8px | `btn-circle`: 1:1, round | `btn-pill`: round ends | `btn-rounded`: 12px; 11.2px at xs |
+| `input` | 8px | `input-square`: 1:1, 8px | — | `input-pill`: round ends | `input-rounded`: 12px; 11.2px at xs |
+| `badge` | 8px | `badge-square`: 1:1, 8px | `badge-circle`: 1:1, round | `badge-pill`: round ends | `badge-rounded`: 8px at xs, 9.4px at sm, 12px from md |
+| `alert` | 8px | — | — | `alert-pill`: round ends | `alert-rounded`: 10.4px at xs, 11.8px at sm, 12px from md |
+| `tag` | round ends | — | — | `tag-pill`: round ends | `tag-rounded`: 6px |
+| `avatar` | circle | `avatar-square`: 4px | `avatar-circle`: circle | — | `avatar-rounded`: 12px |
+| `checkbox` | 6px | `checkbox-square`: 4px | `checkbox-circle`: round | — | — |
+| `radio` | circle | `radio-square`: 4px | `radio-circle`: round | — | — |
+| `surface` | 0 | — | — | — | `surface-rounded`: 8px |
+| `skeleton` | 8px | — | `skeleton-circle`: 1:1, round | — | — |
+
+Default theme: `--border-radius` 4px, `--radius-field` 8px. Every value scales with the theme radius except the pill and the circle.
+
+{/* /generated:shape-components */}
+
+## Shapes That Are Not Offered
+
+Some combinations are left out on purpose:
+
+{/* generated:shape-not-offered: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
+
+- `alert-square`, `alert-circle`: an alert is a block of text.
+- `input-circle`: no use for a round text field.
+- `checkbox-rounded`, `radio-rounded`: at 12–32px nothing fits between the default and a circle.
+- `tag-square`, `tag-circle`: a tag holds text.
+- `avatar-pill`: an avatar is 1:1.
+
+{/* /generated:shape-not-offered */}
+
+## Any Other Radius
+
+Tailwind's `rounded-*` utilities override the radius of any component, and `rounded-field` is the theme's control radius, the one buttons, inputs and selects start from. Use it to match a custom element to the controls beside it.
+
+<Snippet>
+
+```html
+<button class="btn btn-primary rounded-none">No corners</button>
+<button class="btn btn-primary rounded-2xl">Larger corners</button>
+<div class="surface surface-soft rounded-field p-3">Corners like a button</div>
+```
+
+```jsx
+<button className="btn btn-primary rounded-none">No corners</button>
+<button className="btn btn-primary rounded-2xl">Larger corners</button>
+<div className="surface surface-soft rounded-field p-3">Corners like a button</div>
+```
+
+</Snippet>

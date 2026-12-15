@@ -71,6 +71,8 @@ export function toPlainMarkdown(body: string): string {
     .replace(/^<Snippet\b([^>\n]*)>[ \t]*\r?\n([\s\S]*?)^<\/Snippet>[ \t]*$/gm, (_, attrs, inner) => snippetToMarkdown(snippetBlockProps(attrs, inner)))
     .replace(/^<RawHtml\b(.*)\/>\s*$/gm, (_, props) => rawHtmlToMarkdown(props))
     .replace(/^<DocTable\b[^>]*>\s*$|^<\/DocTable>\s*$/gm, '')
+    // a line that is only an MDX comment, such as the markers around generated tables
+    .replace(/^\{\/\*[\s\S]*?\*\/\}[ \t]*\r?$/gm, '')
     .replace(/<span class="badge[^"]*">([^<]*)<\/span>/g, '$1')
     .replace(/\\([\\`*_{}[\]()#+\-.!|>])/g, '$1')
     .replace(/&lt;/g, '<')

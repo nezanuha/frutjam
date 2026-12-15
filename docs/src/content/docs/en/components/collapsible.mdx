@@ -11,7 +11,7 @@ related:
 image: "https://cdn.frutjam.com/media/components/collapsible_pOIxxIe.webp"
 imageAlt: "Collapsible by Frutjam"
 createdAt: "2026-04-19T15:56:32.406115+00:00"
-updatedAt: "2026-07-13T09:43:01.618283+00:00"
+updatedAt: "2026-12-15T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -36,8 +36,9 @@ CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, L
 | collapsible-group | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Wrapper for accordion-style grouped collapsibles |
 | collapsible-overlay | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Overlay variant for drawer-style collapsibles |
 | collapsible-peek | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Shows a glimpse of content when collapsed |
-| is-collapsible-open | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | JS-applied class to force open state |
-| is-collapsible-close | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | JS-applied class to force closed state |
+| collapsible-open | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Opens the collapsible, for a script or the server to set |
+| collapsible-when-open | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Shown only while its collapsible is open, for a label such as "Collapse" |
+| collapsible-when-closed | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Shown only while its collapsible is closed |
 
 </DocTable>
 
@@ -195,7 +196,7 @@ Toggle `collapsible-open` on the wrapper element instead of using a checkbox: us
 
 ## Peek Variant
 
-`collapsible-peek` shows a clipped preview with a gradient fade and an overlay trigger. Override `--peek-height` to control how much content is visible when collapsed.
+`collapsible-peek` shows a clipped preview with a gradient fade and an overlay trigger. Set `--collapsible-peek-height` (8rem by default) for how much content shows while it is closed, and `--collapsible-peek-max-height` for the height it opens to.
 
 <Snippet>
 
@@ -265,7 +266,7 @@ export default function CollapsibleDemo() {
 
 ## External Trigger with collapsible-group
 
-Wrap a trigger and a collapsible in `collapsible-group` to let labels outside `.collapsible` respond to its open/close state via `is-collapsible-open` and `is-collapsible-close`.
+Wrap a trigger and a collapsible in `collapsible-group` to let labels outside `.collapsible` respond to its open/close state via `collapsible-when-open` and `collapsible-when-closed`.
 
 <Snippet>
 
