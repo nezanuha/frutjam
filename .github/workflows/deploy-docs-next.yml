@@ -1,0 +1,154 @@
+name: Deploy preview site
+
+# next.frutjam.com: the docs of the next major (3.0) while frutjam.com documents
+# the version on npm's latest. Built from the v3/docs branch against the
+# library in this repo (docs/package.json has "frutjam": "file:.."), so it shows
+# the CSS of the branch, released or not. Every page is noindex
+# (src/lib/site-url.mjs) and carries a banner saying which docs these are.
+on:
+  push:
+    branches: [v3/docs]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-docs-next
+  cancel-in-progress: true
+
+env:
+  # Any origin but frutjam.com builds a preview. A repository variable can
+  # move it without editing this file.
+  SITE_URL: ${{ vars.NEXT_SITE_URL || 'https://next.frutjam.com' }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            docs/package-lock.json
+
+      # The site links the package in the repo root: its dist/ has to exist
+      # before the docs can import it.
+      - name: Build the library
+        run: npm ci && npm run build
+
+      - name: Install site dependencies
+        run: npm ci
+        working-directory: docs
+
+      - name: Test
+        run: npm test
+        working-directory: docs
+
+      - name: Build
+        run: npm run build
+        working-directory: docs
+
+      - name: Check the build is a preview of the local package
+        run: |
+          cd docs/dist
+          test -f index.html             || { echo "no home page"; exit 1; }
+          test -f .htaccess              || { echo "no .htaccess"; exit 1; }
+          test -f components/button.html || { echo "no component pages"; exit 1; }
+          for lang in zh-hans zh-hant ja ko pt-br es de tr pl id vi fr; do
+            test -f "$lang/components/button.html" || { echo "no $lang pages"; exit 1; }
+          done
+          test -f pagefind/pagefind.js || { echo "no search index"; exit 1; }
+          # Out of search engines: meta tag, header, and no sitemap offered.
+          grep -q '<meta name="robots" content="noindex, nofollow"' components/button.html || { echo "pages are not noindex"; exit 1; }
+          grep -q 'X-Robots-Tag "noindex, nofollow"' .htaccess || { echo ".htaccess sets no X-Robots-Tag"; exit 1; }
+          ! grep -qi '^sitemap:' robots.txt || { echo "robots.txt offers a sitemap"; exit 1; }
+          grep -q 'frutjam@next' components/button.html || { echo "no beta banner"; exit 1; }
+          grep -q "<link rel=\"canonical\" href=\"$SITE_URL/components/button\"" components/button.html || { echo "canonical is not $SITE_URL"; exit 1; }
+          # Built against the repo's package, not the one on npm.
+          want=$(node -p "require('../../package.json').version")
+          grep -q "$want" components/button.html || { echo "pages do not show version $want"; exit 1; }
+          echo "pages: $(find . -name '*.html' | wc -l), version $want, site $SITE_URL"
+
+      - name: Confirm the deploy secrets are present
+        env:
+          HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          PATH_REMOTE: ${{ secrets.HOSTINGER_NEXT_REMOTE_PATH }}
+          PATH_PRODUCTION: ${{ secrets.HOSTINGER_REMOTE_PATH }}
+          KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+        run: |
+          missing=""
+          [ -n "$HOST" ]        || missing="$missing HOSTINGER_SSH_HOST"
+          [ -n "$USER" ]        || missing="$missing HOSTINGER_SSH_USER"
+          [ -n "$PATH_REMOTE" ] || missing="$missing HOSTINGER_NEXT_REMOTE_PATH"
+          [ -n "$KEY" ]         || missing="$missing HOSTINGER_SSH_KEY"
+          if [ -n "$missing" ]; then
+            echo "Missing repository secrets:$missing"
+            exit 1
+          fi
+          # rsync --delete into frutjam.com's root would replace the 2.x site.
+          if [ "${PATH_REMOTE%/}" = "${PATH_PRODUCTION%/}" ]; then
+            echo "HOSTINGER_NEXT_REMOTE_PATH is frutjam.com's document root; refusing to deploy a preview over it."
+            exit 1
+          fi
+
+      - name: Set up the SSH key
+        env:
+          KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
+          HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null || { echo "HOSTINGER_SSH_KEY is not a usable private key."; exit 1; }
+          ssh-keyscan -T 15 -p "${PORT:-22}" -H "$HOST" >> ~/.ssh/known_hosts \
+            || { echo "Could not read a host key from ${HOST}:${PORT:-22}."; exit 1; }
+
+      - name: Check the destination exists
+        env:
+          HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          REMOTE: ${{ secrets.HOSTINGER_NEXT_REMOTE_PATH }}
+        run: |
+          ssh_do() { ssh -i ~/.ssh/deploy_key -p "${PORT:-22}" "$USER@$HOST" "$@"; }
+          if ssh_do "test -d \"$REMOTE\""; then echo "destination exists"; exit 0; fi
+          # Not created here: a typo would publish to a directory nothing serves.
+          echo "HOSTINGER_NEXT_REMOTE_PATH does not exist on the server. Create the subdomain in hPanel first."
+          echo "Document roots on this account:"
+          ssh_do 'ls -d ~/domains/*/public_html ~/domains/*/public_html/*/ 2>/dev/null || true'
+          exit 1
+
+      - name: Upload
+        env:
+          HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          REMOTE: ${{ secrets.HOSTINGER_NEXT_REMOTE_PATH }}
+        run: |
+          rsync -az --delete --omit-dir-times --no-perms \
+            -e "ssh -i ~/.ssh/deploy_key -p ${PORT:-22} -o StrictHostKeyChecking=yes" \
+            docs/dist/ "$USER@$HOST:$REMOTE/"
+
+      # No IndexNow: nothing here should be submitted to a search engine.
+      - name: Verify the preview answers, and is noindex
+        run: |
+          fail=0
+          check() { # path, expected status, description
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$SITE_URL$1" || true)
+            echo "  $1 -> $code (want $2) $3"
+            [ "$code" = "$2" ] || fail=1
+          }
+          echo "checking $SITE_URL"
+          check /components/button 200 "component page"
+          check /docs/migration 200 "3.0 page"
+          check /ja/components/button 200 "translated page"
+          check /robots.txt 200 "robots"
+          check /nope-not-a-page 404 "unknown URL"
+          robots=$(curl -sI "$SITE_URL/components/button" | tr -d '\r' | grep -i '^x-robots-tag:.*noindex' || true)
+          echo "  page header -> ${robots:-no noindex X-Robots-Tag}"
+          [ -n "$robots" ] || fail=1
+          exit $fail

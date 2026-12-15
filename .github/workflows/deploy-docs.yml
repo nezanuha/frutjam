@@ -28,7 +28,14 @@ jobs:
         with:
           node-version: '22'
           cache: npm
-          cache-dependency-path: docs/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            docs/package-lock.json
+
+      # The site links the package in the repo root (docs/package.json has
+      # "frutjam": "file:.."): its dist/ has to exist before the docs import it.
+      - name: Build the library
+        run: npm ci && npm run build
 
       - name: Install dependencies
         run: npm ci
