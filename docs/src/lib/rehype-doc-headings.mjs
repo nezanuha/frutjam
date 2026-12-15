@@ -8,7 +8,8 @@
  *   `remarkPluginFrontmatter.toc`.
  */
 
-const SITE = 'https://frutjam.com';
+import { SITE } from './site-url.mjs';
+
 const EXCLUDE = new Set(['snippet-container', 'sidebar', 'ignore-toc', 'card']);
 const EMOJI = /[\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F1E0}-\u{1F1FF}]+/gu;
 

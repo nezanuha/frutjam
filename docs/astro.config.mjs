@@ -1,4 +1,4 @@
-import { cpSync, readFileSync } from 'node:fs';
+import { appendFileSync, cpSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
@@ -9,11 +9,11 @@ import tailwindcss from '@tailwindcss/vite';
 import rehypeDocHeadings from './src/lib/rehype-doc-headings.mjs';
 import remarkSnippetFences from './src/lib/remark-snippet-fences.mjs';
 import imageVariants from './src/lib/image-variants.mjs';
+import { PREVIEW, SITE } from './src/lib/site-url.mjs';
 import { i18nStatus, isProtected, needsTranslation } from './scripts/i18n-status.mjs';
 import { checkStructure } from './scripts/i18n-structure.mjs';
 import { syncAll } from './scripts/i18n-sync.mjs';
 
-const SITE = 'https://frutjam.com';
 const FRUTJAM_VERSION = JSON.parse(
   readFileSync(new URL('./node_modules/frutjam/package.json', import.meta.url), 'utf8')
 ).version;
@@ -102,6 +102,46 @@ function translationStatus() {
 }
 
 /**
+ * A preview build (SITE_URL other than frutjam.com, see src/lib/site-url.mjs)
+ * stays out of search engines and serves its own images. Base.astro adds the
+ * noindex meta tag and the banner; this does the files. Runs after the image
+ * variants are written, which match cdn.frutjam.com URLs only.
+ */
+function preview() {
+  return {
+    name: 'preview',
+    hooks: {
+      'astro:build:done': ({ dir, logger }) => {
+        if (!PREVIEW) return;
+        const dist = fileURLToPath(dir);
+        // Pages carry noindex; crawlers have to be allowed in to read it, and
+        // the preview has no sitemap to offer.
+        writeFileSync(join(dist, 'robots.txt'), `# ${SITE} is a preview: every page is noindex.\nUser-agent: *\nAllow: /\n`);
+        appendFileSync(join(dist, '.htaccess'), `\n# A preview build of ${SITE}: no page of it belongs in search results.\n<IfModule mod_headers.c>\n    Header set X-Robots-Tag "noindex, nofollow"\n</IfModule>\n`);
+        // cdn.frutjam.com serves frutjam.com's document root, which lacks the
+        // images only this build has. Code samples keep the URL readers copy.
+        // One pass: a code block matches first and is put back as it was.
+        const urls = /<(pre|code|textarea)\b[\s\S]*?<\/\1>|https:\/\/cdn\.frutjam\.com\//gi;
+        let pages = 0;
+        const walk = (d) => {
+          for (const name of readdirSync(d)) {
+            const file = join(d, name);
+            if (statSync(file).isDirectory()) walk(file);
+            else if (name.endsWith('.html')) {
+              const html = readFileSync(file, 'utf8');
+              const out = html.replace(urls, (match) => (match.startsWith('<') ? match : `${SITE}/`));
+              if (out !== html) { writeFileSync(file, out); pages++; }
+            }
+          }
+        };
+        walk(dist);
+        logger.info(`preview of ${SITE}: noindex, and cdn.frutjam.com images served from the preview on ${pages} pages`);
+      },
+    },
+  };
+}
+
+/**
  * Full-text search, built from the finished HTML (the search modal reads it).
  * Pagefind indexes whatever carries `data-pagefind-body` — doc and category
  * pages — and splits the index by each page's <html lang>, so every language
@@ -155,6 +195,7 @@ export default defineConfig({
     frutjamJs(),
     mdx(),
     imageVariants(),
+    preview(),
     translationStatus(),
     search(),
   ],

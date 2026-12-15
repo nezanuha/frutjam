@@ -5,7 +5,7 @@ import { DEFAULT_LANG, isEnglishOnlyPath, langUrl, splitLang } from './i18n';
 declare const __FRUTJAM_VERSION__: string;
 declare const __MTE_VERSION__: string;
 
-export const SITE = 'https://frutjam.com';
+export { SITE, PREVIEW, PRODUCTION } from './site-url.mjs';
 export const FRUTJAM_VERSION = __FRUTJAM_VERSION__;
 /** The markdown editor version installed here, shown on its plugin page. */
 export const MTE_VERSION = __MTE_VERSION__;
