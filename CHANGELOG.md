@@ -7,7 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [3.0.0-beta.1] - 2026-12-15
+
 Frutjam 3.0. Every change that can break a 2.x project is listed under **Breaking changes**, with the details in the sections after it.
+
+**This is a beta.** It is published to the npm dist-tag `next`, so `npm install frutjam` still installs 2.x. Install it with `npm install frutjam@next`, and run the codemod as `npx frutjam@next migrate`: a range such as `frutjam@3` matches no prerelease, so the `@3` commands below work only once 3.0.0 is out. The 3.0 documentation is at https://next.frutjam.com during the beta; frutjam.com documents 2.x until 3.0.0.
 
 ### Upgrading from 2.x
 
@@ -24,7 +28,7 @@ It rewrites class names, utilities and CSS variables in HTML, Django, Jinja, Twi
 
 What the codemod cannot change is how things look: smaller controls, the new palette, card shadows, the sidebar. Each entry below says how to get the 2.x look back.
 
-**2.x support**: Frutjam 2.x gets bug fixes only, and no new features, until TODO(date). After that it gets no further releases.
+**2.x support**: Frutjam 2.x gets bug fixes only, and no new features, until a date announced with the 3.0.0 release. After that it gets no further releases.
 
 ### Breaking changes
 
@@ -840,7 +844,8 @@ A fix release. It is a minor version rather than a patch because some of the fix
 
 ---
 
-[Unreleased]: https://github.com/nezanuha/frutjam/compare/v2.5.2...HEAD
+[Unreleased]: https://github.com/nezanuha/frutjam/compare/v3.0.0-beta.1...HEAD
+[3.0.0-beta.1]: https://github.com/nezanuha/frutjam/compare/v2.5.2...v3.0.0-beta.1
 [2.5.2]: https://github.com/nezanuha/frutjam/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/nezanuha/frutjam/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/nezanuha/frutjam/compare/v2.4.3...v2.5.0
