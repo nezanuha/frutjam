@@ -17,7 +17,7 @@
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fingerprint, parseMdx } from './i18n-hash.mjs';
+import { fingerprint, parseMdx, skeleton } from './i18n-hash.mjs';
 
 const DEFAULT_DOCS = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content', 'docs');
 const DEFAULT_LANG = 'en';
@@ -216,7 +216,12 @@ export function fixInline(DOCS = DEFAULT_DOCS) {
       const file = join(DOCS, lang, `${page}.mdx`);
       const source = readFileSync(file, 'utf8');
       const { fields, body } = parseMdx(source);
-      const { body: fixed, changed, unresolved } = repairInline(parseMdx(readFileSync(englishFile, 'utf8')).body, body);
+      const englishBody = parseMdx(readFileSync(englishFile, 'utf8')).body;
+      // Spans are matched by position: on a page that no longer lines up
+      // with English (a code block added or removed) they pair with the
+      // wrong ones, so it waits for a new translation instead.
+      if (skeleton(body) !== skeleton(englishBody)) continue;
+      const { body: fixed, changed, unresolved } = repairInline(englishBody, body);
       if (unresolved) manual.push(`${lang}/${page} (${unresolved})`);
       if (!changed) continue;
 
@@ -227,9 +232,14 @@ export function fixInline(DOCS = DEFAULT_DOCS) {
         handEdited.push(`${lang}/${page} (${changed})`);
         continue;
       }
-      let output = source.replace(body, fixed);
+      // parseMdx hands back the body with \n line ends: match it against the
+      // file the same way, and write the file back with the ends it had.
+      const crlf = source.includes('\r\n');
+      let output = source.replace(/\r\n/g, '\n');
+      if (!output.includes(body)) throw new Error(`${lang}/${page}: could not locate the body to repair`);
+      output = output.replace(body, () => fixed); // fixed may hold a literal $&
       output = output.replace(/^translationHash: ".*"$/m, `translationHash: ${JSON.stringify(fingerprint(fields, fixed))}`);
-      writeFileSync(file, output);
+      writeFileSync(file, crlf ? output.replace(/\n/g, '\r\n') : output);
       files++;
       spans += changed;
     }

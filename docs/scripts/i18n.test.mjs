@@ -12,11 +12,11 @@ import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wr
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { after, before, describe, test } from 'node:test';
+import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 
 import { fingerprint, parseMdx, skeleton, words } from './i18n-hash.mjs';
 import { i18nStatus } from './i18n-status.mjs';
-import { repairInline } from './i18n-structure.mjs';
+import { fixInline, repairInline } from './i18n-structure.mjs';
 import { syncAll, syncBody } from './i18n-sync.mjs';
 import { collect, fill, run } from './i18n-translate.mjs';
 
@@ -182,6 +182,41 @@ describe('repairing inline code', () => {
   test('a line showing the backtick key itself is not touched', () => {
     const line = '| `Ctrl` + `` ` `` | Inline-Code umschalten |';
     assert.equal(repairInline('| `Ctrl` + `` ` `` | Toggle inline code |', line).body, line);
+  });
+});
+
+describe('fixing inline code in the files', () => {
+  /** A machine translation whose prose code says `demo-klein`, hashed as generated. */
+  function brokenGerman(body = (b) => b) {
+    const { fields, body: original } = parseMdx(read('de'));
+    const broken = body(original.replace('`demo-sm`', '`demo-klein`'));
+    const source = read('de').replace(/\r\n/g, '\n').replace(original, () => broken)
+      .replace(/^translationHash: ".*"$/m, `translationHash: ${JSON.stringify(fingerprint(fields, broken))}`);
+    return { source, broken };
+  }
+
+  beforeEach(async () => {
+    freshFixture();
+    await translate(['--lang', 'de']);
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  test('a CRLF translation is repaired, keeps its line ends and stays machine-made', () => {
+    write('de', brokenGerman().source.replace(/\n/g, '\r\n'));
+    assert.equal(fixInline(root).files, 1);
+    const after = read('de');
+    assert.doesNotMatch(after.replace(/\r\n/g, ''), /\n/);
+    assert.match(after, /`demo-sm`/);
+    const { fields, body } = parseMdx(after);
+    assert.equal(fields.translationHash, fingerprint(fields, body));
+    assert.equal(stateOf('de'), 'current');
+  });
+
+  test('a translation that no longer lines up with English is left alone', () => {
+    const { source } = brokenGerman((b) => b.replace('</Snippet>', `</Snippet>\n\n<Snippet>\n\n${FENCE}html\n<p>extra</p>\n${FENCE}\n\n</Snippet>`));
+    write('de', source);
+    assert.equal(fixInline(root).files, 0);
+    assert.equal(read('de'), source);
   });
 });
 
