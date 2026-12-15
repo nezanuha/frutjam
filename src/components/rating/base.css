@@ -3,7 +3,9 @@
 
 @utility rating {
   display: inline-flex;
-  gap: 0.125rem;
+  /* WCAG 2.5.8: a target under 24px needs its neighbours 24px from its
+     centre, so the gap grows as the stars shrink: 8px at xs, 4px at sm. */
+  gap: max(0.125rem, calc(1.5rem - var(--_rating-size, 1.5rem)));
   align-items: center;
 
   /* Hover preview: fill all stars, then un-fill those after the hovered one */
@@ -28,10 +30,14 @@
    odd items show the left half of the shape, even items the right.
    No extra classes needed on individual items — just add the shape
    mask class (e.g. mask mask-shape-star) to every rating-item.
+   Two halves always touch, so the spacing that keeps small stars
+   apart cannot help: each half has to be a 24px target itself (WCAG
+   2.5.8), and a half rating draws its stars at least 3rem.
 ─────────────────────────────────────────────────────────────────── */
 @utility rating-half {
   gap: 0;
-  --_rating-width: calc(var(--_rating-size, 1.5rem) / 2);
+  --_rating-height: max(3rem, var(--_rating-size, 1.5rem));
+  --_rating-width: calc(var(--_rating-height) / 2);
   --_rating-mask-size: 200%;
   --_rating-mask-position: left;
 
@@ -56,7 +62,7 @@
   border: none;
   cursor: pointer;
   width: var(--_rating-width, var(--_rating-size, 1.5rem));
-  height: var(--_rating-size, 1.5rem);
+  height: var(--_rating-height, var(--_rating-size, 1.5rem));
   display: inline-block;
   flex-shrink: 0;
   background-color: var(--_rating-fill);

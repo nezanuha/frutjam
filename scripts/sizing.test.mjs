@@ -167,7 +167,10 @@ test('controls share one height and one baseline at every size, theme and densit
 /* A rating's size and color classes sit on the container and have to reach
    every item. The size did not until 2.5.2: each item declared its own
    default, which shadowed the container's, so rating-xs … xl all drew 24px
-   stars. The color is set once, on the .rating, the same way. */
+   stars. The color is set once, on the .rating, the same way.
+   Once the sizes worked, small stars and half stars were targets under 24px
+   (WCAG 2.5.8): stars under 24px are spaced 24px centre to centre, and a half
+   rating draws its stars at least 48px, so each half is 24px wide. */
 const RATING_SIZES = { xs: 16, sm: 20, md: 24, lg: 32, xl: 40 };
 
 test('rating size and color set on the rating reach every item, half stars included', { timeout: 60000 }, async (t) => {
@@ -182,8 +185,8 @@ test('rating size and color set on the rating reach every item, half stars inclu
     '<i data-ref="primary" style="background:var(--color-primary)"></i><i data-ref="warning" style="background:var(--color-warning)"></i><i data-ref="error" style="background:var(--color-error)"></i>';
   const results = await inChrome(t, { light: page('light', body) }, `JSON.stringify({
     sizes: [...document.querySelectorAll('[data-rating]')].map((r) => {
-      const box = r.querySelector('input').getBoundingClientRect();
-      return [r.dataset.rating, box.width, box.height];
+      const [first, second] = [...r.querySelectorAll('input')].map((i) => i.getBoundingClientRect());
+      return [r.dataset.rating, first.width, first.height, second ? second.left - first.right : null];
     }),
     colors: [...document.querySelectorAll('[data-color]')].map((r) => {
       const item = r.matches('input') ? r : r.querySelector('input');
@@ -194,11 +197,15 @@ test('rating size and color set on the rating reach every item, half stars inclu
   if (!results) return;
   const { sizes, colors } = results.light;
   const failures = [];
-  for (const [name, w, h] of sizes) {
+  for (const [name, w, h, gap] of sizes) {
     const [size, half] = name.split('-');
-    const expected = size === 'default' ? RATING_SIZES.md : RATING_SIZES[size];
-    if (off(h, expected)) failures.push(`${name}: ${px(h)} tall, expected ${expected}px`);
-    if (off(w, half ? expected / 2 : expected)) failures.push(`${name}: ${px(w)} wide, expected ${half ? expected / 2 : expected}px`);
+    const star = size === 'default' ? RATING_SIZES.md : RATING_SIZES[size];
+    const tall = half ? Math.max(48, star) : star;
+    const wide = half ? tall / 2 : star;
+    const apart = half ? 0 : Math.max(2, 24 - star);
+    if (off(h, tall)) failures.push(`${name}: ${px(h)} tall, expected ${tall}px`);
+    if (off(w, wide)) failures.push(`${name}: ${px(w)} wide, expected ${wide}px`);
+    if (gap !== null && off(gap, apart)) failures.push(`${name}: ${px(gap)} between items, expected ${apart}px`);
   }
   for (const [role, got, want] of colors) if (got !== want) failures.push(`rating ${role}: a checked item is ${got}, the role color is ${want}`);
   assert.equal(sizes.length, Object.keys(RATING_SIZES).length * 2 + 1, 'every rating rendered');
