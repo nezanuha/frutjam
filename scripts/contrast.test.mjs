@@ -158,7 +158,7 @@ function buildBoundaryPage(theme) {
     cells.push(`<div class="range"><div style="padding:4px;background-color:var(--color-on-range)"><i ${probe(`range thumb vs track ${on}`, 'bg', N)} ${swatch.replace('var(--c)', 'var(--color-range)')}></i></div></div>`);
 
     // Secondary text that used to be a hand-mixed gray.
-    cells.push(`<div class="stat"><div class="stat-title" ${probe(`stat-title ${on}`, 'color', T)}>Title</div><div class="stat-desc" ${probe(`stat-desc ${on}`, 'color', T)}>Desc</div></div>`);
+    cells.push(`<div class="stat"><div class="stat-title" ${probe(`stat-title ${on}`, 'color', T)}>Title</div><div class="stat-description" ${probe(`stat-description ${on}`, 'color', T)}>Desc</div></div>`);
     cells.push(`<a class="breadcrumb-link" href="#" ${probe(`breadcrumb-link ${on}`, 'color', T)}>Crumb</a>`);
     cells.push(`<div class="timeline-start" ${probe(`timeline-start ${on}`, 'color', T)}>2024</div>`);
     cells.push(`<ul class="steps"><li class="step"><span ${probe(`step label ${on}`, 'color', T)}>Step</span></li></ul>`);
