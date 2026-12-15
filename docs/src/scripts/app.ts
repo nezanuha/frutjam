@@ -405,7 +405,15 @@ async function initApp() {
   initSnippet();
 
   if (['/', 'components', 'docs', 'plugins', 'blocks', 'blog'].includes(directoryName)) {
-    document.querySelector('.sidebar .menu-active')?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    // Centre the current page's link in the sidebar. scrollIntoView would also
+    // scroll the window whenever the sidebar does not start at the top (under
+    // a banner), opening the page part-way down.
+    const sidebar = document.querySelector<HTMLElement>('.sidebar');
+    const active = sidebar?.querySelector<HTMLElement>('.menu-active');
+    if (sidebar && active) {
+      const offset = active.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+      sidebar.scrollTop += offset - (sidebar.clientHeight - active.offsetHeight) / 2;
+    }
 
     copyPage('copy-page');
     initClipboard();
