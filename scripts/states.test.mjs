@@ -206,6 +206,7 @@ ${invalid('radio-checked', 'radio.checked', 'outline', { tag: 'input', name: 'ra
 ${invalid('toggle', 'toggle', 'fill', { tag: 'input', name: 'toggle' }, 'toggle-error', 'type="checkbox" aria-label="x"')}
 ${invalid('toggle-checked', 'toggle.checked', 'fill', { tag: 'input', name: 'toggle' }, 'toggle-error', 'type="checkbox" aria-label="x" checked')}
 <i data-probe="token.error" style="display:block;width:8px;height:8px;background-color:var(--color-error)"></i>
+<i data-probe="token.ring" style="display:block;width:8px;height:8px;background-color:var(--color-ring)"></i>
 </section>`);
 
   // Swap's on state: class, aria-pressed and a checked box.
@@ -223,6 +224,10 @@ ${invalid('toggle-checked', 'toggle.checked', 'fill', { tag: 'input', name: 'tog
 <a href="#" class="link link-hover" data-probe="link.hover" data-text data-ring>Link</a>
 <a href="#" class="breadcrumb-link" data-probe="breadcrumb-link" data-text data-ring>Crumb</a>
 <span class="tag">Tag <button class="tag-remove" aria-label="Remove" data-probe="tag-remove" data-ring>×</button></span>
+<a href="#" class="badge" data-probe="badge.link" data-ring data-brand-ring>Badge</a>
+<a href="#" class="badge badge-primary badge-outline" data-probe="badge.outline.link" data-ring data-brand-ring>Badge</a>
+<div class="alert alert-info" tabindex="0" data-probe="alert.focusable" data-ring data-brand-ring>Alert</div>
+<div class="alert alert-warning alert-dashed" tabindex="0" data-probe="alert.dashed.focusable" data-ring data-brand-ring>Alert</div>
 <div class="card" data-probe="card" data-no-force data-ring><div class="card-content"><a href="#" class="card-link" data-force>Card title</a></div></div>
 <div class="card card-primary" data-probe="card.primary" data-no-force data-ring><div class="card-content"><a href="#" class="card-link" data-force>Card title</a></div></div>
 <ul class="combobox-list" style="position:static;opacity:1;visibility:visible;display:block"><li class="combobox-item" role="option" data-probe="combobox-item" data-text data-fill="translucent">Option</li></ul>
@@ -387,6 +392,7 @@ test(':focus-visible draws a 3:1 ring, and a mouse click (:focus alone) draws no
   let lowest = { ratio: Infinity };
   let rings = 0;
   for (const theme of Object.keys(r)) {
+    const brand = r[theme].rest.get('token.ring').fill;
     for (const [probe, rest] of r[theme].rest) {
       if (!('ring' in rest.d)) continue;
       rings++;
@@ -398,6 +404,9 @@ test(':focus-visible draws a 3:1 ring, and a mouse click (:focus alone) draws no
         if (fv.ring.width < 2) failures.push(`${at} ring is ${fv.ring.width}px, needs 2px`);
         if (fv.ring.ratio < RING) failures.push(`${at} ring is ${fv.ring.ratio}:1 against its surface, needs ${RING}:1`);
         if (fv.ring.ratio < lowest.ratio) lowest = { ratio: fv.ring.ratio, at };
+        // Components that only sometimes take focus (a badge link, an alert
+        // with tabindex) draw the library's ring, not the browser's outline.
+        if ('brandRing' in rest.d && dist(fv.ring.color, brand) > 3) failures.push(`${at} ring ${hex(fv.ring.color)} is not --color-ring ${hex(brand)}`);
       }
       if (click.outline !== rest.outline) failures.push(`${at} :focus without :focus-visible changes the outline (${rest.outline} → ${click.outline})`);
     }
