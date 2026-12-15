@@ -22,6 +22,14 @@ jobs:
           node-version: '24'
           registry-url: 'https://registry.npmjs.org'
 
+      # Before anything else: the tag must name package.json's version, and
+      # the dist-tag is chosen here: a prerelease (3.0.0-beta.1) goes to
+      # `next`, never `latest`; a stable version older than latest (a 2.x
+      # maintenance release after 3.0) goes to `latest-<major>`.
+      - name: Choose the npm dist-tag
+        id: release
+        run: node scripts/release-tag.mjs
+
       - name: Install dependencies
         run: npm ci
 
@@ -39,18 +47,33 @@ jobs:
       - name: Build and test
         run: npm run build && npm test && npm run test:full
 
-      - name: Publish to npm
-        run: NODE_AUTH_TOKEN="" npm publish
-
+      # Before publishing, which cannot be undone: a release without its
+      # CHANGELOG section stops here.
       - name: Extract changelog notes
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          awk "/^## \[$VERSION\]/{found=1; next} found && /^## \[/{exit} found{print}" CHANGELOG.md > release-notes.md
+          awk -v heading="## [$VERSION]" 'index($0, heading) == 1 {found=1; next} found && /^## \[/ {exit} found {print}' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no notes under ## [$VERSION]"
+            exit 1
+          fi
+
+      - name: Publish to npm
+        env:
+          DIST_TAG: ${{ steps.release.outputs.dist_tag }}
+        run: |
+          test -n "$DIST_TAG"
+          NODE_AUTH_TOKEN="" npm publish --tag "$DIST_TAG"
 
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRERELEASE: ${{ steps.release.outputs.prerelease }}
+          LATEST: ${{ steps.release.outputs.latest }}
         run: |
+          flags=(--latest="$LATEST")
+          if [ "$PRERELEASE" = "true" ]; then flags+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" \
             --title "$GITHUB_REF_NAME" \
-            --notes-file release-notes.md
+            --notes-file release-notes.md \
+            "${flags[@]}"
