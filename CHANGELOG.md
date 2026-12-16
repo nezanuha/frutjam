@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **App shell: the aside no longer covers the footer.** At the end of a page the sticky aside slid over the footer. Its column now runs beside the footer, like the sidebar's.
+- **App shell: nothing scrolls into view under the sticky header.** Only an element with an `id` in the main column stopped below the header when a link pointed to it; a link that Tab reached above the fold went under the header (WCAG 2.4.11). The offset is now `scroll-padding` on the document, so anchor links, Tab and find in page all stop below the header.
+
 ## [4.0.0-beta.1] - 2026-12-16
 
 Frutjam 4.0. Every change that can break a 2.x project is listed under **Breaking changes**, with the details in the sections after it.
