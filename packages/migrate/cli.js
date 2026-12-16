@@ -26,6 +26,8 @@ Options:
                      frutjam version in the lockfile or package.json
   --prefix <p>       the plugin's prefix. Default: read from
                      @plugin "frutjam" { prefix: … } in the stylesheets
+                     under the paths (or, if they hold none, under the
+                     current directory)
   --no-prefix        the project sets no prefix
   --skip <family>    leave a family of names alone (repeat it, or use commas)
   --ignore <glob>    skip paths that match (repeatable), e.g. "legacy/**"
@@ -77,7 +79,7 @@ export function report(run, { mode, verbose }) {
     : "no frutjam version found in a lockfile or package.json"
   const reason = from != null ? `--from ${from}` : found
   out.push(`  from:   ${from2x ? "2.x" : "4.x"} (${reason})`)
-  out.push(`  prefix: ${prefix.prefix ? `${prefix.prefix} (${prefix.source})` : "none"}`)
+  out.push(`  prefix: ${prefix.prefix ? `${prefix.prefix} (${prefix.source})` : prefix.source && prefix.source !== "--prefix" ? `none (${prefix.source})` : "none"}`)
   if (rules.versionSkipped.size) {
     const names = [...rules.versionSkipped].map(([family, olds]) => (olds.length === 1 ? olds[0] : olds.length > 4 ? `${family} (${olds[0]}, ${olds[1]} … ${olds.length} names)` : `${family} (${olds.join(", ")})`))
     out.push("")

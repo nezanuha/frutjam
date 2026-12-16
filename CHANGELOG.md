@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **App shell: the aside no longer covers the footer.** At the end of a page the sticky aside slid over the footer. Its column now runs beside the footer, like the sidebar's.
 - **App shell: nothing scrolls into view under the sticky header.** Only an element with an `id` in the main column stopped below the header when a link pointed to it; a link that Tab reached above the fold went under the header (WCAG 2.4.11). The offset is now `scroll-padding` on the document, so anchor links, Tab and find in page all stop below the header.
 - **Collapsible: wide content scrolls instead of being cut off.** A long line of code or a wide table in `collapsible-content` stretched its wrapper past the collapsible and was clipped. The wrapper now shrinks to the collapsible, so the content's own scrolling works.
+- **Migrate: the version and prefix come from the paths you give it.** `npx frutjam migrate apps/web` read the prefix from every stylesheet under the current directory, so a prefix set elsewhere in a monorepo was applied to an app without one, and the version was looked up from the current directory only. Both now come from the lockfile, `package.json` and stylesheets nearest to the paths (the whole project when the paths hold no stylesheet), a plain `@plugin "frutjam";` counts as no prefix, and stylesheets that disagree are reported instead of one being picked.
 
 ## [4.0.0-beta.1] - 2026-12-16
 
