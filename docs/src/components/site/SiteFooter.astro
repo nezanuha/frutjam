@@ -1,0 +1,77 @@
+---
+/** The site footer in the docs layout (app-shell-footer): the same links as before. */
+import Logo from './Logo.astro';
+import { langUrl, splitLang, useTranslations } from '@/lib/i18n';
+
+const { lang } = splitLang(Astro.url.pathname);
+const t = useTranslations(lang);
+const columns = [
+  {
+    title: t('Explore'),
+    links: [
+      [langUrl(lang, '/components'), t('Components')],
+      [langUrl(lang, '/docs'), t('Docs')],
+      [langUrl(lang, '/plugins'), t('Plugins')],
+      [langUrl(lang, '/blocks'), t('Blocks')],
+      ['/blog', t('Blog')],
+    ],
+  },
+  {
+    title: t('Products'),
+    links: [
+      [langUrl(lang, '/products/cherry'), 'Cherry MCP'],
+      [langUrl(lang, '/plugins/markdown-editor'), 'Markdown Editor'],
+      ['https://nezanuha.com/contact', t('Contact us')],
+      ['https://github.com/nezanuha/frutjam/issues/new?template=blog-pitch.yml', t('Write for Us')],
+    ],
+  },
+  {
+    title: t('Resources'),
+    links: [
+      ['https://github.com/nezanuha/frutjam', 'GitHub'],
+      ['https://github.com/nezanuha/frutjam/releases', t('Releases')],
+      ['https://github.com/nezanuha/frutjam/blob/main/CHANGELOG.md', t('Changelog')],
+      ['https://peerlist.io/frutjam', 'Peerlist'],
+    ],
+  },
+  {
+    title: t('Community'),
+    links: [
+      ['https://discord.gg/FvjytjQSSZ', 'Discord'],
+      ['https://x.com/frutjamUI', 'X'],
+      ['https://www.npmjs.com/package/frutjam', 'npm'],
+      ['https://app.unpkg.com/frutjam', 'unpkg'],
+      ['https://www.jsdelivr.com/package/npm/frutjam', 'jsDelivr'],
+      ['https://play.tailwindcss.com/EtZ5y0s86G', 'Tailwind Play'],
+    ],
+  },
+  {
+    title: t('Legal'),
+    links: [
+      ['/terms', t('Terms of Use')],
+      ['/privacy-policy', t('Privacy Policy')],
+    ],
+  },
+];
+const external = (href: string) => href.startsWith('https://');
+---
+
+<footer class="app-shell-footer">
+  <div class="footer sm:footer-horizontal">
+    <div>
+      <a href={langUrl(lang, '/')} class="btn btn-ghost btn-sm">
+        <Logo class="size-6" />
+        Frutjam
+      </a>
+      <p class="para-caption max-w-48">{t('A standards-first UI library built on Tailwind CSS.')}</p>
+    </div>
+    {columns.map((column) => (
+      <nav aria-label={column.title}>
+        <p class="footer-title">{column.title}</p>
+        {column.links.map(([href, label]) => (
+          <a href={href} class="link link-hover link-sm" {...(external(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a>
+        ))}
+      </nav>
+    ))}
+  </div>
+</footer>

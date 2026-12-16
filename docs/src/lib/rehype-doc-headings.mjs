@@ -2,15 +2,15 @@
  * frutjam.com's process_doc_html (frontend/services/content.py), as a rehype
  * plugin for doc and blog pages:
  *
- * - h2/h3 outside snippets, cards and sidebars get a Django-slugified id,
- *   the `text-pretty` class and a copy-link button;
+ * - h2/h3 outside snippets, cards and sidebars get a Django-slugified id
+ *   and a copy-link button (no class: rich-text styles bare headings);
  * - the table of contents is built from them and exposed to the page as
  *   `remarkPluginFrontmatter.toc`.
  */
 
 import { SITE } from './site-url.mjs';
 
-const EXCLUDE = new Set(['snippet-container', 'sidebar', 'ignore-toc', 'card']);
+const EXCLUDE = new Set(['snippet-container', 'code-block', 'sidebar', 'ignore-toc', 'card']);
 const EMOJI = /[\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F1E0}-\u{1F1FF}]+/gu;
 
 /** django.utils.text.slugify */
@@ -84,7 +84,6 @@ export default function rehypeDocHeadings() {
         // still work, and keep the letters where it has none.
         const id = node.properties.id || djangoSlugify(clean) || unicodeSlugify(clean);
         node.properties.id = id;
-        if (!classes.includes('text-pretty')) node.properties.className = [...classes, 'text-pretty'];
 
         node.children.push(
           el('div', { className: ['tooltip', 'tooltip-bottom', 'not-prose'], dataTip: 'Copy' }, [

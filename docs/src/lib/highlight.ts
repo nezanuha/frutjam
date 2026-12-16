@@ -1,8 +1,9 @@
 /**
- * Code highlighting in the markup frutjam.com's `highlight_code` filter
- * produced: Pygments' HtmlFormatter(linenos='table'), with Pygments token
- * classes styled by pygments-monokai.css. Tokenising is done by Shiki; its
- * TextMate scopes are mapped onto the Pygments classes.
+ * Code highlighting for the code-block component: Shiki tokenises, and each
+ * TextMate scope maps to one of the library's syntax colors (text-code-keyword
+ * and the rest, theme tokens that keep 4.5:1 in every theme). Every line is a
+ * code-block-line, which code-block-lines numbers in CSS, so the numbers are
+ * never copied or indexed.
  */
 import { createHighlighter, type BundledLanguage, type Highlighter } from 'shiki';
 
@@ -18,47 +19,29 @@ const getHighlighter = () =>
   (highlighter ??= createHighlighter({ themes: ['github-light'], langs: [...new Set(Object.values(LANGS))] }));
 
 /**
- * TextMate scopes → Pygments token classes, most specific first. `null` means
- * Pygments leaves the text unstyled. Tuned against frutjam.com's own output.
+ * TextMate scopes → the library's syntax colors, most specific first. `null`
+ * leaves the text in the code's own color. Whole class names, so Tailwind's
+ * scan of this file generates them.
  */
 const SCOPE_CLASSES: Array<[RegExp, string | null]> = [
-  [/comment/, 'c'],
+  [/comment/, 'text-code-comment'],
   [/string\.unquoted|entity\.name\.(function|command)[^ ]*\.shell|variable\.parameter[^ ]*\.shell/, null],
-  [/string|punctuation\.definition\.string/, 's'],
-  [/punctuation\.definition\.keyword/, 'p'],
-  [/entity\.name\.tag/, 'nt'],
-  [/entity\.other\.attribute-name/, 'na'],
-  [/punctuation\.separator\.key-value|keyword\.operator/, 'o'],
-  [/keyword\.control\.from/, 'kr'],
-  [/keyword\.control\.(import|export|default|flow|conditional|loop)|keyword\.control/, 'k'],
-  [/storage\.type|storage\.modifier/, 'kd'],
-  [/support\.type\.property-name/, 'k'],
-  [/keyword/, 'k'],
-  [/constant\.numeric|keyword\.other\.unit/, 'm'],
-  [/constant\.language/, 'kc'],
-  [/support\.variable\.dom|support\.class\.builtin|support\.variable\.object/, 'nb'],
-  [/support\.function\.(misc|transform|color|url)|support\.function[^ ]*\.css/, 'nf'],
-  [/entity\.name\.function|support\.function/, 'nx'],
-  [/entity\.name\.(type|class)|support\.class/, 'nc'],
-  [/variable|support\.variable|meta\.object-literal\.key/, 'nx'],
-  [/punctuation|meta\.brace/, 'p'],
-];
-
-/**
- * JSX inside a `javascript` block: Pygments' JavaScript lexer reads tags and
- * attributes as names and brackets as operators. (`jsx` blocks use its JSX
- * lexer, which the default mapping already matches.)
- */
-const JSX_CLASSES: Array<[RegExp, string]> = [
-  [/punctuation\.definition\.tag/, 'o'],
-  [/entity\.name\.tag|entity\.other\.attribute-name|support\.class\.component/, 'nx'],
+  [/string|punctuation\.definition\.string/, 'text-code-string'],
+  [/punctuation\.definition\.(tag|keyword)/, 'text-code-punctuation'],
+  [/entity\.name\.tag|support\.class\.component/, 'text-code-tag'],
+  [/entity\.other\.attribute-name|support\.type\.property-name/, 'text-code-attribute'],
+  [/punctuation\.separator\.key-value|keyword\.operator/, 'text-code-punctuation'],
+  [/keyword|storage\.type|storage\.modifier/, 'text-code-keyword'],
+  [/constant\.numeric|keyword\.other\.unit|constant\.language/, 'text-code-number'],
+  [/entity\.name\.function|support\.function|entity\.name\.(type|class)|support\.class/, 'text-code-function'],
+  [/variable|support\.variable|meta\.object-literal\.key/, null],
+  [/punctuation|meta\.brace/, 'text-code-punctuation'],
 ];
 
 const escape = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function tokenClass(scopes: string[], jsx: boolean): string | undefined {
+function tokenClass(scopes: string[]): string | undefined {
   for (let i = scopes.length - 1; i >= 0; i--) {
-    if (jsx) for (const [re, cls] of JSX_CLASSES) if (re.test(scopes[i])) return cls;
     for (const [re, cls] of SCOPE_CLASSES) if (re.test(scopes[i])) return cls ?? undefined;
   }
   return undefined;
@@ -66,35 +49,32 @@ function tokenClass(scopes: string[], jsx: boolean): string | undefined {
 
 export async function highlightCode(code: string, lang = 'html'): Promise<string> {
   const hl = await getHighlighter();
-  // Pygments drops leading and trailing blank lines (stripnl).
+  // Leading and trailing blank lines are dropped, as Pygments did.
   const source = code.replace(/^\s*\n/, '').replace(/\s+$/, '');
   const shikiLang = LANGS[lang] ?? 'html';
-  const jsx = shikiLang === 'javascript';
   const lines = hl.codeToTokensBase(source, { lang: shikiLang, theme: 'github-light', includeExplanation: true });
 
   const body = lines
     .map((line) =>
-      line
+      `<span class="code-block-line">${line
         .map((token) => {
           if (!token.content.trim()) return escape(token.content);
           const parts = token.explanation?.length ? token.explanation : [{ content: token.content, scopes: [] }];
           return parts
             .map((part) => {
-              const cls = tokenClass(part.scopes.map((s) => s.scopeName), jsx);
+              const cls = tokenClass(part.scopes.map((s) => s.scopeName));
               return cls && part.content.trim() ? `<span class="${cls}">${escape(part.content)}</span>` : escape(part.content);
             })
             .join('');
         })
-        .join('')
+        .join('')}</span>`
     )
     .join('\n');
 
-  const code_ = `<div><pre><span></span>${body}\n</pre></div>`;
-  if (lines.length <= 1) {
-    return `<div class="highlight"><table class="highlighttable"><tr><td class="code ps-4">${code_}</td></tr></table></div>\n`;
-  }
-  // Pygments right-aligns line numbers to the widest one.
+  // One line needs no number; a block of 100 lines or more a wider gutter.
+  const numbered = lines.length > 1;
   const digits = String(lines.length).length;
-  const numbers = lines.map((_, i) => `<span class="normal">${String(i + 1).padStart(digits, ' ')}</span>`).join('\n');
-  return `<div class="highlight"><table class="highlighttable"><tr><td class="linenos" data-pagefind-ignore><div class="linenodiv"><pre>${numbers}</pre></div></td><td class="code">${code_}</td></tr></table></div>\n`;
+  const classes = numbered ? 'code-block-code code-block-lines' : 'code-block-code';
+  const style = numbered && digits > 2 ? ` style="--code-block-digits:${digits}"` : '';
+  return `<pre class="${classes}"${style} tabindex="0"><code>${body}</code></pre>`;
 }

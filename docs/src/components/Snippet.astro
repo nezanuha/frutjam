@@ -1,5 +1,9 @@
 ---
-/** frutjam.com's templates/cotton/snippet.html (<c-snippet>) */
+/**
+ * A live example and its code, in the library's code-block: the preview, a
+ * header with the language and the copy and expand buttons, and the code,
+ * shown in part until expanded. HTML and React side by side are tabs.
+ */
 import { highlightCode } from '@/lib/highlight';
 import { splitLang, useTranslations } from '@/lib/i18n';
 
@@ -52,63 +56,50 @@ const highlighted = hasTabs
   : [await highlightCode(code, lang ?? 'html')];
 ---
 
-<div data-view={view} data-plan="free" data-lang={hasTabs ? undefined : (lang ?? 'html')} class="snippet-container collapsible-group join join-vertical border border-base-soft rounded-xl not-prose w-full mb-4">
+<div data-view={view} data-plan="free" data-lang={hasTabs ? undefined : (lang ?? 'html')} data-snippet class="code-block collapsible-group not-prose mb-4">
 
   {showPreview && (
-  <Fragment>
-  <div data-pagefind-ignore class:list={['preview-container join-item', { 'overflow-auto': !hasTabs }, 'bg-[repeating-linear-gradient(315deg,var(--pattern-fg)_0,var(--pattern-fg)_1px,transparent_0,transparent_50%)] bg-size-[10px_10px] bg-fixed [--pattern-fg:var(--color-base-950)]/5 dark:[--pattern-fg:var(--color-base-200)]/5 p-4']} aria-label={title ? `${title} preview` : 'Preview'} translate="no">
-    <div class:list={['relative min-h-32 py-10 flex flex-wrap gap-3 items-center justify-center', previewClass, 'p-0.5']} set:html={previewHtml} />
-  </div>
-  <span class="divider divider-horizontal"></span>
-  </Fragment>
+  <div data-pagefind-ignore class:list={['code-block-preview', previewClass]} translate="no" set:html={previewHtml} />
   )}
 
-  <div data-pagefind-ignore class="header header-sm header-transparent join-item z-10">
-    <div class:list={['header-content', hasTabs ? 'px-2' : 'px-4']}>
-      {!hasTabs && (
-      <div class="header-start">
-        <span class="uppercase para-xs">{lang ?? 'html'}</span>
-      </div>
+  <div data-pagefind-ignore class="code-block-header">
+    {!hasTabs && <span class="code-block-title">{(lang ?? 'html').toUpperCase()}</span>}
+    <div class="code-block-actions">
+      {showPreview && (
+      <label for={toggleId} class="btn btn-ghost btn-xs">
+        <span class="collapsible-when-open">{t("Collapse")}</span>
+        <span class="collapsible-when-closed">{t("Expand")}</span>
+      </label>
       )}
-      <div class:list={['header-end', { 'gap-1 ml-auto': hasTabs }]}>
-        {showPreview && (
-        <Fragment>
-        <label for={toggleId} class="btn btn-xs">
-          <span class="collapsible-when-open">{t("Collapse")}</span>
-          <span class="collapsible-when-closed">{t("Expand")}</span>
-        </label>
-        <div class="divider divider-vertical"></div>
-        </Fragment>
-        )}
-        <div class="tooltip tooltip-bottom" data-tip="Copy">
-          <button type="button" class="snippet-copy-code-btn btn btn-xs btn-plain btn-square" aria-label={t("Copy Snippet")}>
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-          </button>
-        </div>
+      <div class="tooltip tooltip-bottom" data-tip={t("Copy")}>
+        <button type="button" class="btn btn-ghost btn-xs btn-square" data-copy-snippet aria-label={t("Copy Snippet")}>
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+        </button>
       </div>
     </div>
   </div>
-  <span class="divider divider-horizontal"></span>
 
-  <div class:list={['join-item collapsible', showPreview ? 'collapsible-peek' : 'collapsible-open']}>
+  <div class:list={['collapsible', showPreview ? 'collapsible-peek' : 'collapsible-open']}>
     <input type="checkbox" class="collapsible-toggle" id={toggleId} aria-label={t("Toggle code visibility")} checked={checked} />
-    <div class:list={['collapsible-content', { 'overflow-auto': !hasTabs }]} translate="no">
+    <div class="collapsible-content" translate="no">
+      <div>
       {hasTabs ? (
       <div class="tabs tabs-sm tabs-underline">
         {tabs.map((tab, i) => (
         <Fragment>
         <input type="radio" name={tabName} class="tab" aria-label={tab.label} checked={i === 0} />
-        <div class="tab-content overflow-x-auto" set:html={highlighted[i]} />
+        <div class="tab-content" set:html={highlighted[i]} />
         </Fragment>
         ))}
       </div>
       ) : (
       <Fragment set:html={highlighted[0]} />
       )}
+      </div>
     </div>
     {showPreview && (
     <label data-pagefind-ignore for={toggleId} class:list={['collapsible-overlay', { 'pointer-events-none': hasTabs }]}>
-      <span class:list={['btn btn-xs', { 'pointer-events-auto': hasTabs }]}>{t("View Code")}</span>
+      <span class:list={['btn btn-sm', { 'pointer-events-auto': hasTabs }]}>{t("View Code")}</span>
     </label>
     )}
   </div>

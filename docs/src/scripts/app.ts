@@ -37,7 +37,14 @@ function applyTheme(theme: string) {
     container.querySelectorAll('.menu-item').forEach((item) => item.classList.remove('menu-active'));
     container.querySelector(`.menu-item.${theme}-theme`)?.classList.add('menu-active');
   }
+  // The docs layout's menus (ThemeMenu.astro): the chosen item is selected.
+  document.querySelectorAll<HTMLElement>('[data-theme-option]').forEach((item) => {
+    item.classList.toggle('menu-active', item.dataset.themeOption === theme);
+  });
 }
+
+/** Every theme radio on the page: the old header's and the docs layout's. */
+const THEME_RADIOS = 'input[name="theme"], input[data-theme-radio]';
 
 const saveTheme = (theme: string) => localStorage.setItem('selected-theme', theme);
 const loadSavedTheme = () => localStorage.getItem('selected-theme') || 'system';
@@ -46,17 +53,17 @@ function initThemeSelector() {
   const savedTheme = loadSavedTheme();
   applyTheme(savedTheme);
 
-  document.querySelectorAll<HTMLInputElement>(`input[name="theme"][value="${savedTheme}"]`).forEach((radio) => {
-    radio.checked = true;
+  document.querySelectorAll<HTMLInputElement>(THEME_RADIOS).forEach((radio) => {
+    radio.checked = radio.value === savedTheme;
   });
 
-  document.querySelectorAll<HTMLInputElement>('input[name="theme"]').forEach((radio) => {
+  document.querySelectorAll<HTMLInputElement>(THEME_RADIOS).forEach((radio) => {
     radio.addEventListener('change', (e) => {
       const selectedTheme = (e.target as HTMLInputElement).value;
       saveTheme(selectedTheme);
       applyTheme(selectedTheme);
-      document.querySelectorAll<HTMLInputElement>(`input[name="theme"][value="${selectedTheme}"]`).forEach((r) => {
-        r.checked = true;
+      document.querySelectorAll<HTMLInputElement>(THEME_RADIOS).forEach((r) => {
+        r.checked = r.value === selectedTheme;
       });
     });
   });
@@ -191,28 +198,24 @@ async function initializeSearch() {
 
 function initSnippet() {
   document.addEventListener('click', async (event) => {
-    const btn = (event.target as HTMLElement).closest('.snippet-copy-code-btn');
+    const btn = (event.target as HTMLElement).closest('[data-copy-snippet]');
     if (!btn) return;
 
-    const container = btn.closest('.snippet-container');
+    // The code of the tab on show, or the only one (Snippet.astro).
+    const container = btn.closest('[data-snippet]');
     const checkedRadio = container?.querySelector('.tabs input.tab:checked');
-    let code: Element | null | undefined;
-    if (checkedRadio) {
-      const tabContent = checkedRadio.nextElementSibling;
-      code = tabContent?.querySelector('td.code pre') ?? tabContent?.querySelector('pre code');
-    } else {
-      const panel = container?.querySelector('.snippet-tab-panel:not([hidden])') ?? container;
-      code = panel?.querySelector('td.code pre') ?? panel?.querySelector('pre code');
-    }
+    const panel = checkedRadio ? checkedRadio.nextElementSibling : container;
+    const code = panel?.querySelector('.code-block-code');
     if (!code) return;
 
     try {
       await navigator.clipboard.writeText(code.textContent ?? '');
       const tooltip = btn.closest('.tooltip')!;
+      const label = tooltip.getAttribute('data-tip') ?? '';
       tooltip.setAttribute('data-tip', 'Copied!');
       tooltip.classList.add('tooltip-success');
       setTimeout(() => {
-        tooltip.setAttribute('data-tip', 'Copy');
+        tooltip.setAttribute('data-tip', label);
         tooltip.classList.remove('tooltip-success');
       }, 2000);
     } catch (err) {
@@ -343,8 +346,8 @@ function initTocScrollspy() {
          */
         tocLinks.forEach((link) => {
           const isCurrent = link.getAttribute('href') === `#${activeId}`;
-          link.classList.toggle('menu-active', isCurrent);
-          if (isCurrent) link.setAttribute('aria-current', 'true');
+          if (link.classList.contains('menu-item')) link.classList.toggle('menu-active', isCurrent);
+          if (isCurrent) link.setAttribute('aria-current', 'location');
           else link.removeAttribute('aria-current');
         });
         const activeLink = tocLinks.find((l) => l.getAttribute('href') === `#${activeId}`);
@@ -394,6 +397,9 @@ async function initApp() {
   initThemeSelector();
 
   (window as unknown as { openSearch: () => Promise<void> }).openSearch = initializeSearch;
+  document.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('[data-site-search]')) initializeSearch();
+  });
 
   window.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -408,8 +414,9 @@ async function initApp() {
     // Centre the current page's link in the sidebar. scrollIntoView would also
     // scroll the window whenever the sidebar does not start at the top (under
     // a banner), opening the page part-way down.
-    const sidebar = document.querySelector<HTMLElement>('.sidebar');
-    const active = sidebar?.querySelector<HTMLElement>('.menu-active');
+    // The docs layout scrolls its nav (sidebar-nav); the old one the sidebar.
+    const sidebar = document.querySelector<HTMLElement>('#site-nav .sidebar-nav') ?? document.querySelector<HTMLElement>('.sidebar');
+    const active = sidebar?.querySelector<HTMLElement>('[aria-current="page"], .menu-active');
     if (sidebar && active) {
       const offset = active.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
       sidebar.scrollTop += offset - (sidebar.clientHeight - active.offsetHeight) / 2;

@@ -1,0 +1,74 @@
+---
+/**
+ * The site navigation (app-shell-sidebar + sidebar): a drawer below 64rem,
+ * opened by the header's menu button, and a sticky column from 64rem. One
+ * collapsible group per category, the one holding the current page open; the
+ * current page is aria-current="page", drawn with the rail.
+ */
+import ThemeMenu from './ThemeMenu.astro';
+import LanguageMenu from './LanguageMenu.astro';
+import { docUrl, pageNavs } from '@/lib/site';
+import { langUrl, splitLang, useTranslations } from '@/lib/i18n';
+
+const { lang, path } = splitLang(Astro.url.pathname);
+const t = useTranslations(lang);
+const [, currentCategory] = path.split('/');
+const navs = await pageNavs(lang);
+const pagePath = (id: string) => `/${id.split('/').slice(1).join('/')}`;
+
+const icon = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const start = [
+  { href: '/docs/overview', label: 'Introduction', icon: '<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>' },
+  { href: '/docs/installation', label: t('Installation'), icon: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>' },
+  { href: '/products/cherry', label: 'Cherry MCP', icon: '<path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z"/><path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z"/><path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12"/><path d="M22 9c-4.29 0-7.14-2.33-10-7 5.71 0 10 4.67 10 7Z"/>' },
+];
+---
+
+<aside id="site-nav" class="app-shell-sidebar sidebar" popover aria-label={t('Documentation')}>
+  <div class="sidebar-header lg:hidden">
+    <button type="button" class="app-shell-toggle btn btn-ghost btn-sm btn-circle" popovertarget="site-nav" popovertargetaction="hide" aria-label={t('Close navigation')} autofocus>
+      <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <nav class="sidebar-nav" aria-label={t('Documentation')}>
+    <div class="sidebar-section">
+      <ul class="sidebar-list">
+        {start.map((item) => (
+          <li>
+            <a class="sidebar-item" href={langUrl(lang, item.href)} aria-current={path === item.href ? 'page' : undefined}>
+              <Fragment set:html={icon(item.icon)} />
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    {navs.map((category) => (
+      <details class="sidebar-group" name="site-nav" open={currentCategory === category.slug}>
+        <summary>{category.name}</summary>
+        <ul class="sidebar-sub">
+          {category.docs.map((page) => (
+            <li>
+              <a class="sidebar-item" href={docUrl(page)} aria-current={path === pagePath(page.id) ? 'page' : undefined}>
+                {page.data.name}
+                {page.data.status && <span class="badge badge-xs badge-primary badge-soft">{page.data.status}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    ))}
+    <div class="sidebar-section">
+      <ul class="sidebar-list">
+        <li><a class="sidebar-item" href="https://play.tailwindcss.com/EtZ5y0s86G" target="_blank" rel="noopener noreferrer">{t('Playground')}</a></li>
+        <li><a class="sidebar-item" href={langUrl(lang, '/llms.txt')}>llms.txt</a></li>
+      </ul>
+    </div>
+  </nav>
+  <div class="sidebar-footer lg:hidden">
+    <div class="flex items-center justify-between gap-2">
+      <LanguageMenu id="site-language-drawer" placement="popover-top-start" />
+      <ThemeMenu id="site-theme-drawer" lang={lang} placement="popover-top-end" />
+    </div>
+  </div>
+</aside>

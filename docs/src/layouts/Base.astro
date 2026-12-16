@@ -10,9 +10,9 @@ import Footer from '@/components/Footer.astro';
 import PluginHeader from '@/components/PluginHeader.astro';
 import PluginFooter from '@/components/PluginFooter.astro';
 import Aside from '@/components/Aside.astro';
-import { headTags } from '@/lib/head';
-import { SITE, PREVIEW, PRODUCTION, isEnglishOnly, MTE_VERSION } from '@/lib/site';
-import { DEFAULT_LANG, LANGUAGES, langUrl, splitLang } from '@/lib/i18n';
+import Head from '@/components/site/Head.astro';
+import { PREVIEW, PRODUCTION, MTE_VERSION } from '@/lib/site';
+import { splitLang } from '@/lib/i18n';
 
 interface Props {
   /** URL path, e.g. "/components/button"; selects the page's head tags. */
@@ -24,11 +24,7 @@ interface Props {
 }
 
 const { path, links = true, sidebar = false } = Astro.props;
-const tags = await headTags(path);
-const canonical = path === '/' ? SITE : `${SITE}${path}`;
-const englishOnly = isEnglishOnly(path);
 const { lang, path: basePath } = splitLang(path);
-const locale = (LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0]).ogLocale;
 const isMarkdownEditor = basePath === '/plugins/markdown-editor';
 const starKey = isMarkdownEditor ? 'fj-star-banner-md' : 'fj-star-banner';
 const plugin = isMarkdownEditor
@@ -44,69 +40,7 @@ const plugin = isMarkdownEditor
 
 <!DOCTYPE html>
 <html lang={lang} dir="ltr" data-theme="darkberry">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
-    {tags.map(({ tag, attrs, content }) =>
-      tag === 'title' ? <title>{content}</title>
-      : tag === 'script' ? <script is:inline type="application/ld+json" set:html={content} />
-      : tag === 'link' ? <link {...attrs} />
-      : <meta {...attrs} />
-    )}
-    {PREVIEW && <meta name="robots" content="noindex, nofollow" />}
-    <meta name="author" content="Nezanuha" />
-    <meta property="og:site_name" content="Frutjam" />
-    <meta property="og:locale" content={locale} />
-    <meta name="twitter:site" content="@FrutjamUI" />
-    <meta name="apple-mobile-web-app-title" content="Frutjam" />
-
-    {links && <link rel="canonical" href={canonical} />}
-    {links && !englishOnly && (
-      <Fragment>
-        {LANGUAGES.map((language) => (
-          <link rel="alternate" hreflang={language.code} href={`${SITE}${langUrl(language.code, basePath)}`.replace(/\/$/, '')} />
-        ))}
-        <link rel="alternate" hreflang="x-default" href={`${SITE}${langUrl(DEFAULT_LANG, basePath)}`.replace(/\/$/, '')} />
-      </Fragment>
-    )}
-    <link rel="icon" type="image/png" href="/favicon/favicon-16x16.png" sizes="16x16" />
-    <link rel="icon" type="image/png" href="/favicon/favicon-32x32.png" sizes="32x32" />
-    <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
-    <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
-    <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" sizes="any" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
-    <link rel="manifest" href="/favicon/site.webmanifest" />
-
-    <link rel="preconnect" href="https://www.googletagmanager.com" />
-    <link rel="preload" href="/static/frontend/fonts/gNMKW3F-SZuj7xmf-HY.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
-    <script is:inline type="importmap">{"imports": {"frutjam/js": "/_frutjam/js/index.js"}}</script>
-
-    <script is:inline>
-      (function() {
-      const savedTheme = localStorage.getItem('selected-theme') || 'system';
-      let themeToApply = savedTheme;
-
-      if (savedTheme === 'system') {
-          themeToApply = window.matchMedia('(prefers-color-scheme: dark)').matches
-          ? 'darkberry'
-          : 'snowberry';
-      }
-
-      document.documentElement.setAttribute('data-theme', themeToApply);
-
-      document.addEventListener('DOMContentLoaded', () => {
-          const activeElement = document.querySelector(`.${savedTheme}-theme`);
-
-          if (activeElement) {
-              activeElement.classList.add('menu-active');
-              const radio = activeElement.querySelector('input[type="radio"]');
-              if (radio) radio.checked = true;
-          }
-      });
-      })();
-    </script>
-  </head>
+  <Head path={path} links={links} />
   <body class="font-primary bg-[repeating-linear-gradient(315deg,var(--pattern-fg)_0,var(--pattern-fg)_1px,transparent_0,transparent_50%)] bg-size-[10px_10px] bg-fixed [--pattern-fg:var(--color-base-950)]/5 dark:[--pattern-fg:var(--color-base-200)]/5">
     <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:rounded focus:bg-white dark:focus:bg-black focus:text-black dark:focus:text-white focus:ring-2 focus:ring-blue-600 focus:outline-none">Skip to main content</a>
     {PREVIEW && (

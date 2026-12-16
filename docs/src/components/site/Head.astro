@@ -1,0 +1,89 @@
+---
+/**
+ * The <head> of every page: the page's own tags from src/lib/head.ts, the
+ * site-wide ones (canonical, hreflang, icons, the preview's noindex) and the
+ * script that applies the saved theme before the first paint.
+ */
+import { headTags } from '@/lib/head';
+import { SITE, PREVIEW, isEnglishOnly } from '@/lib/site';
+import { DEFAULT_LANG, LANGUAGES, langUrl, splitLang } from '@/lib/i18n';
+
+interface Props {
+  /** URL path, e.g. "/components/button"; selects the page's head tags. */
+  path: string;
+  /** Pages whose template included head/link_relationships.html. */
+  links?: boolean;
+}
+
+const { path, links = true } = Astro.props;
+const tags = await headTags(path);
+const canonical = path === '/' ? SITE : `${SITE}${path}`;
+const englishOnly = isEnglishOnly(path);
+const { lang, path: basePath } = splitLang(path);
+const locale = (LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0]).ogLocale;
+---
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#ffffff" />
+  {tags.map(({ tag, attrs, content }) =>
+    tag === 'title' ? <title>{content}</title>
+    : tag === 'script' ? <script is:inline type="application/ld+json" set:html={content} />
+    : tag === 'link' ? <link {...attrs} />
+    : <meta {...attrs} />
+  )}
+  {PREVIEW && <meta name="robots" content="noindex, nofollow" />}
+  <meta name="author" content="Nezanuha" />
+  <meta property="og:site_name" content="Frutjam" />
+  <meta property="og:locale" content={locale} />
+  <meta name="twitter:site" content="@FrutjamUI" />
+  <meta name="apple-mobile-web-app-title" content="Frutjam" />
+
+  {links && <link rel="canonical" href={canonical} />}
+  {links && !englishOnly && (
+    <Fragment>
+      {LANGUAGES.map((language) => (
+        <link rel="alternate" hreflang={language.code} href={`${SITE}${langUrl(language.code, basePath)}`.replace(/\/$/, '')} />
+      ))}
+      <link rel="alternate" hreflang="x-default" href={`${SITE}${langUrl(DEFAULT_LANG, basePath)}`.replace(/\/$/, '')} />
+    </Fragment>
+  )}
+  <link rel="icon" type="image/png" href="/favicon/favicon-16x16.png" sizes="16x16" />
+  <link rel="icon" type="image/png" href="/favicon/favicon-32x32.png" sizes="32x32" />
+  <link rel="icon" type="image/png" href="/favicon/favicon-96x96.png" sizes="96x96" />
+  <link rel="icon" type="image/svg+xml" href="/favicon/favicon.svg" />
+  <link rel="icon" type="image/x-icon" href="/favicon/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon/apple-touch-icon.png" />
+  <link rel="manifest" href="/favicon/site.webmanifest" />
+
+  <link rel="preconnect" href="https://www.googletagmanager.com" />
+  <link rel="preload" href="/static/frontend/fonts/gNMKW3F-SZuj7xmf-HY.woff2" as="font" type="font/woff2" crossorigin="anonymous" />
+  <script is:inline type="importmap">{"imports": {"frutjam/js": "/_frutjam/js/index.js"}}</script>
+
+  <script is:inline>
+    (function() {
+    const savedTheme = localStorage.getItem('selected-theme') || 'system';
+    let themeToApply = savedTheme;
+
+    if (savedTheme === 'system') {
+        themeToApply = window.matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'darkberry'
+        : 'snowberry';
+    }
+
+    document.documentElement.setAttribute('data-theme', themeToApply);
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const activeElement = document.querySelector(`.${savedTheme}-theme`);
+
+        if (activeElement) {
+            activeElement.classList.add('menu-active');
+            const radio = activeElement.querySelector('input[type="radio"]');
+            if (radio) radio.checked = true;
+        }
+    });
+    })();
+  </script>
+  <slot />
+</head>

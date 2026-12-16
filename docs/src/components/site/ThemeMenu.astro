@@ -1,0 +1,46 @@
+---
+/**
+ * The theme picker: a button that opens a menu of three radios (light, dark,
+ * follow the system). The radios are real and only visually hidden, so arrow
+ * keys move between them and the menu item shows the focus ring
+ * (src/scripts/app.ts saves the choice; Head.astro applies it before paint).
+ */
+import { langUrl, useTranslations } from '@/lib/i18n';
+
+interface Props {
+  /** Unique per page: the popover's id. */
+  id: string;
+  lang: string;
+  /** Where the menu opens from the button. */
+  placement?: string;
+}
+
+const { id, lang, placement = 'popover-bottom-end' } = Astro.props;
+const t = useTranslations(lang);
+const options = [
+  { value: 'snowberry', label: t('Snowberry'), icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>' },
+  { value: 'darkberry', label: t('Darkberry'), icon: '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>' },
+  { value: 'system', label: t('System'), icon: '<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>' },
+];
+---
+
+<div class:list={['popover', placement]}>
+  <button type="button" popovertarget={id} class="popover-toggle btn btn-ghost btn-sm btn-circle" aria-label={t('Theme')}>
+    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+  </button>
+  <div class="popover-content" id={id} popover>
+    <ul class="menu menu-sm min-w-44" role="radiogroup" aria-label={t('Theme')}>
+      {options.map((o) => (
+      <li>
+        <label class="menu-item" data-theme-option={o.value}>
+          <input type="radio" name={`theme-${id}`} value={o.value} class="sr-only" data-theme-radio />
+          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={o.icon} />
+          {o.label}
+        </label>
+      </li>
+      ))}
+      <li><div class="divider my-1"></div></li>
+      <li><a href={langUrl(lang, '/docs/themes')} class="menu-item">{t('Try More Themes')}</a></li>
+    </ul>
+  </div>
+</div>

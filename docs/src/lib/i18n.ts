@@ -14,6 +14,8 @@ export interface Language {
   label: string;
   /** og:locale, as Django's i18n_tags mapped it. */
   ogLocale: string;
+  /** Writing direction; left to right unless set. */
+  dir?: 'ltr' | 'rtl';
 }
 
 export const LANGUAGES: Language[] = [
@@ -33,6 +35,9 @@ export const LANGUAGES: Language[] = [
 ];
 
 export const DEFAULT_LANG = 'en';
+
+/** The writing direction of a language: <html dir>, which mirrors the whole shell. */
+export const dirOf = (code: string) => LANGUAGES.find((l) => l.code === code)?.dir ?? 'ltr';
 export const LANG_CODES = LANGUAGES.map((l) => l.code);
 export const TRANSLATED_LANGS = LANG_CODES.filter((code) => code !== DEFAULT_LANG);
 export const isLang = (value: string) => LANG_CODES.includes(value);
