@@ -96,7 +96,7 @@ function renameTables(map, released) {
       const notes = [sentence(context), !shared && e.why ? sentence(prose(e.why)) : ""].filter(Boolean)
       return [code(escapeCode(e.old)), replacement(e), notes.join(" ")]
     })
-    out.push(table([released === "2.x" ? "2.x" : "Pre-release", "3.0", "Notes"], rows), "")
+    out.push(table([released === "2.x" ? "2.x" : "Pre-release", "4.0", "Notes"], rows), "")
     const sets = placeholders(entries)
     if (sets.length) {
       out.push(sets.map((k) => `${code(`{${k}}`)}: ${map.sets[k].join(", ")}.`).join(" "), "")
@@ -141,7 +141,7 @@ const unchanged = (map) => map.unchanged.map((u) => `- ${prose(u, { names: true 
 // ── The shapes page ───────────────────────────────────────────────────────
 
 const SHAPES = ["square", "circle", "pill", "rounded"]
-// The map records what changed since 2.x; the shapes page describes 3.0.
+// The map records what changed since 2.x; the shapes page describes 4.0.
 const withoutHistory = (s) => s.replace(/\s*\((?:was|new)\b[^)]*\)/g, "").trim()
 
 function shapeMeaning(map) {
@@ -170,7 +170,7 @@ export function regions(map = loadMap()) {
     migration: {
       "reused-names": reusedNames(map),
       renames: renameTables(map, "2.x"),
-      "pre-release-renames": renameTables(map, "3.0-dev"),
+      "pre-release-renames": renameTables(map, "4.0-dev"),
       "public-variables": publicVariables(map),
       additions: additions(map),
       unchanged: unchanged(map),

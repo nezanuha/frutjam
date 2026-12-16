@@ -14,7 +14,7 @@
  * A placeholder in backticks (`btn-{color}`, `heading-{number}`) is checked
  * through a sample value, so a documented pattern has to work too.
  *
- * A 2.x name that 3.0 renamed (packages/migrate/rename-map.json) fails like
+ * A 2.x name that 4.0 renamed (packages/migrate/rename-map.json) fails like
  * any other in English pages, the blog and the site's components. A translated
  * page may keep one until it is translated again: in its prose, or in code
  * when the page no longer lines up with English, so npm run i18n:sync cannot
@@ -90,7 +90,7 @@ const NOT_FRUTJAM = {
 
 const escapeClass = (cls) => cls.replace(/[^\w-]/g, ch => "\\" + ch)
 
-// Names 3.0 renamed or removed (packages/migrate/rename-map.json).
+// Names 4.0 renamed or removed (packages/migrate/rename-map.json).
 const OLD = new Set(expandMap().filter(e => e.type !== "css-variable" && e.action !== "internal").map(e => e.old))
 // The migration guide quotes every one of them.
 const MIGRATION_GUIDE = "docs/src/content/docs/en/docs/migration.mdx"

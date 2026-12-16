@@ -1,9 +1,9 @@
 ---
-name: "Migrating to 3.0"
-heading: "Migrating from Frutjam 2.x to 3.0"
-description: "Move a Frutjam 2.x project to 3.0 with one command: npx frutjam migrate rewrites renamed classes, utilities and CSS variables in HTML, templates, JSX, Vue, Svelte, Astro and CSS."
-metaTitle: "Migrating from 2.x to 3.0 - Upgrade Guide | Frutjam"
-metaDescription: "Upgrade Frutjam from 2.x to 3.0: run npx frutjam migrate, check what it reports, and see every renamed class, utility and CSS variable."
+name: "Migrating to 4.0"
+heading: "Migrating from Frutjam 2.x to 4.0"
+description: "Move a Frutjam 2.x project to 4.0 with one command: npx frutjam migrate rewrites renamed classes, utilities and CSS variables in HTML, templates, JSX, Vue, Svelte, Astro and CSS."
+metaTitle: "Migrating from 2.x to 4.0 - Upgrade Guide | Frutjam"
+metaDescription: "Upgrade Frutjam from 2.x to 4.0: run npx frutjam migrate, check what it reports, and see every renamed class, utility and CSS variable."
 order: 1
 status: "new"
 related:
@@ -11,7 +11,7 @@ related:
   - "docs/shapes"
   - "docs/colors"
 image: "https://cdn.frutjam.com/media/docs/migration.webp"
-imageAlt: "Migrating to 3.0 - Frutjam"
+imageAlt: "Migrating to 4.0 - Frutjam"
 createdAt: "2026-12-15T00:00:00+00:00"
 updatedAt: "2026-12-15T00:00:00+00:00"
 ---
@@ -20,29 +20,29 @@ import Snippet from '@/components/Snippet.astro';
 import RawHtml from '@/components/RawHtml.astro';
 import DocTable from '@/components/DocTable.astro';
 
-Move a Frutjam 2.x project to 3.0 with one command: npx frutjam migrate rewrites renamed classes, utilities and CSS variables in HTML, templates, JSX, Vue, Svelte, Astro and CSS.
+Move a Frutjam 2.x project to 4.0 with one command: npx frutjam migrate rewrites renamed classes, utilities and CSS variables in HTML, templates, JSX, Vue, Svelte, Astro and CSS.
 
-3.0 is a clean break: a 2.x name that changed has no alias that keeps it working. Every rename is in one file that ships with the package, `rename-map.json`, and the codemod and the tables on this page are both made from it, so they cannot disagree. Changes to how components look, such as the new control sizes and palette, are not renames: they are listed in the [changelog](https://github.com/nezanuha/frutjam/blob/main/CHANGELOG.md).
+4.0 is a clean break: a 2.x name that changed has no alias that keeps it working. Every rename is in one file that ships with the package, `rename-map.json`, and the codemod and the tables on this page are both made from it, so they cannot disagree. Changes to how components look, such as the new control sizes and palette, are not renames: they are listed in the [changelog](https://github.com/nezanuha/frutjam/blob/main/CHANGELOG.md).
 
 ## Upgrade in Four Steps
 
 1. Commit your work, so the codemod's changes are one diff to review.
-2. Run the codemod from 3.0 while the project still has 2.x installed. With `--dry-run` it shows the changes as a diff and writes nothing; without it, it rewrites the files.
-3. Install 3.0.
+2. Run the codemod from 4.0 while the project still has 2.x installed. With `--dry-run` it shows the changes as a diff and writes nothing; without it, it rewrites the files.
+3. Install 4.0.
 4. Read what the codemod left for you, change it by hand, and add the check to CI so no 2.x name comes back.
 
 <Snippet view="code">
 
 ```bash
-npx frutjam@3 migrate --dry-run   # see the changes
-npx frutjam@3 migrate             # write them
-npm install frutjam@3
+npx frutjam@4 migrate --dry-run   # see the changes
+npx frutjam@4 migrate             # write them
+npm install frutjam@4
 npx frutjam migrate --check       # in CI: fails while a 2.x name is left
 ```
 
 </Snippet>
 
-Run it before you install 3.0: the codemod reads the installed version from your lockfile (npm, pnpm, Yarn or Bun), `node_modules` or `package.json`. On a 3.x project it skips the names that 3.0 reuses with another meaning (below), so a second run never touches 3.0 code. If you have already installed 3.0, run it once with `--from 2`.
+Run it before you install 4.0: the codemod reads the installed version from your lockfile (npm, pnpm, Yarn or Bun), `node_modules` or `package.json`. On a 4.x project it skips the names that 4.0 reuses with another meaning (below), so a second run never touches 4.0 code. If you have already installed 4.0, run it once with `--from 2`. A project on frutjam 3.0.0 counts as 2.x: that version on npm is 2.x code, published as 3.0.0 by mistake, and the redesign is 4.0.
 
 ## What It Rewrites
 
@@ -66,7 +66,7 @@ Nothing is guessed. The codemod leaves these as they are and lists them, with th
 | --- | --- |
 | `--dry-run` | Prints the changes as a unified diff and writes nothing |
 | `--check` | Lists the 2.x names left with file, line and column, and exits with 1 if there are any |
-| `--from 2` | Treats the project as 2.x whatever is installed; `--from 3` as 3.x |
+| `--from 2` | Treats the project as 2.x whatever is installed; `--from 4` as 4.x |
 | `--prefix fj` | The plugin's prefix, when it cannot be read from `@plugin "frutjam" { prefix: … }`; `--no-prefix` for none |
 | `--skip family` | Leaves a family of names alone; repeat it or separate families with commas |
 | `--ignore "glob"` | Skips matching paths, for example `--ignore "legacy/**"` |
@@ -75,21 +75,21 @@ Nothing is guessed. The codemod leaves these as they are and lists them, with th
 
 </DocTable>
 
-## Names 3.0 Reuses
+## Names 4.0 Reuses
 
-These 2.x names are also valid in 3.0, with another meaning, so they are rewritten only when the project is on 2.x or `--from 2` is given. `text-base` is Tailwind's 1rem font size again (use `text-on-base` for the default text color), the `neutral-{step}` utilities are Tailwind's gray palette (the themed grays are `base-{step}`, see [Colors](/docs/colors#base-steps-and-tailwinds-grays)), and the `-rounded` shapes mean the same on every component (see [Shapes](/docs/shapes)).
+These 2.x names are also valid in 4.0, with another meaning, so they are rewritten only when the project is on 2.x or `--from 2` is given. `text-base` is Tailwind's 1rem font size again (use `text-on-base` for the default text color), the `neutral-{step}` utilities are Tailwind's gray palette (the themed grays are `base-{step}`, see [Colors](/docs/colors#base-steps-and-tailwinds-grays)), and the `-rounded` shapes mean the same on every component (see [Shapes](/docs/shapes)).
 
 {/* generated:reused-names: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
 
 | 2.x name | In a 2.x project | Why |
 | --- | --- | --- |
-| `text-base` | reported for you to check | Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke it. In 3.0 it is Tailwind's again, so which one was meant cannot be known. |
+| `text-base` | reported for you to check | Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke it. In 4.0 it is Tailwind's again, so which one was meant cannot be known. |
 | `{colorUtility}-neutral-{step}` | `{colorUtility}-base-{step}` | Tailwind owns the neutral palette; Frutjam's neutral is a role only (bg-neutral, btn-neutral, text-on-neutral, neutral-soft). The themed grays are base-50…950. Not value-identical: base-N follows the theme's base and on-base, neutral-N followed the neutral role color. |
 | `--color-neutral-{step}` | `--color-base-{step}` | Tailwind defines these for its palette; Frutjam no longer sets them (in 2.x it set them in @layer base, which overrode Tailwind's at runtime). |
 | `mask-circle` | `mask-shape-circle` | Tailwind's mask-circle sets the radial mask shape. The whole shape family moves to mask-shape-*, which Tailwind does not use (checked against 4.3.5). |
-| `alert-rounded` | `alert-pill` | In 2.x it was fully round, identical to alert-pill. In 3.0 alert-rounded means what -rounded means everywhere: softer corners, never fully round. |
-| `badge-rounded` | `badge-pill` | In 2.x it was fully round, identical to badge-pill. In 3.0 it is softer corners, never fully round. |
-| `btn-rounded` | reported for you to check | Had no effect in 2.x (it set the default radius). In 3.0 it does what it says: 12px corners instead of 8px. |
+| `alert-rounded` | `alert-pill` | In 2.x it was fully round, identical to alert-pill. In 4.0 alert-rounded means what -rounded means everywhere: softer corners, never fully round. |
+| `badge-rounded` | `badge-pill` | In 2.x it was fully round, identical to badge-pill. In 4.0 it is softer corners, never fully round. |
+| `btn-rounded` | reported for you to check | Had no effect in 2.x (it set the default radius). In 4.0 it does what it says: 12px corners instead of 8px. |
 
 {/* /generated:reused-names */}
 
@@ -101,15 +101,15 @@ Every 2.x name that changed, by family. `npx frutjam migrate --families` lists t
 
 ### Tailwind clash: text-base
 
-Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke it. In 3.0 it is Tailwind's again, so which one was meant cannot be known.
+Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke it. In 4.0 it is Tailwind's again, so which one was meant cannot be known.
 
-| 2.x | 3.0 | Notes |
+| 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `text-base` | reported for you to check |  |
 
 ### Tailwind clash: neutral-\{step\}
 
-| 2.x | 3.0 | Notes |
+| 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `{colorUtility}-neutral-{step}` | `{colorUtility}-base-{step}` | With `dark:` it is reported, not rewritten. Tailwind owns the neutral palette; Frutjam's neutral is a role only (bg-neutral, btn-neutral, text-on-neutral, neutral-soft). The themed grays are base-50…950. Not value-identical: base-N follows the theme's base and on-base, neutral-N followed the neutral role color. |
 | `--color-neutral-{step}` | `--color-base-{step}` | Tailwind defines these for its palette; Frutjam no longer sets them (in 2.x it set them in @layer base, which overrode Tailwind's at runtime). |
@@ -118,7 +118,7 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 
 ### Tailwind clash: mask shapes
 
-| 2.x | 3.0 | Notes |
+| 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `mask-circle` | `mask-shape-circle` | Only next to `mask`; on its own it is Tailwind's and is reported; rewritten only in a 2.x project (see above). Tailwind's mask-circle sets the radial mask shape. The whole shape family moves to mask-shape-*, which Tailwind does not use (checked against 4.3.5). |
 | `mask-diamond` | `mask-shape-diamond` | One shape family, named apart from Tailwind's mask-* utilities. |
@@ -132,18 +132,18 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 
 ### Shape modifiers
 
-| 2.x | 3.0 | Notes |
+| 2.x | 4.0 | Notes |
 | --- | --- | --- |
-| `alert-rounded` | `alert-pill` | Rewritten only in a 2.x project (see above). In 2.x it was fully round, identical to alert-pill. In 3.0 alert-rounded means what -rounded means everywhere: softer corners, never fully round. |
-| `badge-rounded` | `badge-pill` | Rewritten only in a 2.x project (see above). In 2.x it was fully round, identical to badge-pill. In 3.0 it is softer corners, never fully round. |
-| `checkbox-rounded` | `checkbox-circle` | Identical to checkbox-circle. A checkbox is too small (12–32px) for a corner between the default and a circle, so 3.0 has no checkbox-rounded. |
-| `radio-rounded` | `radio-circle` | Its 16px radius is a full circle at every radio size (12–32px); the radio is a circle by default in 3.0. |
+| `alert-rounded` | `alert-pill` | Rewritten only in a 2.x project (see above). In 2.x it was fully round, identical to alert-pill. In 4.0 alert-rounded means what -rounded means everywhere: softer corners, never fully round. |
+| `badge-rounded` | `badge-pill` | Rewritten only in a 2.x project (see above). In 2.x it was fully round, identical to badge-pill. In 4.0 it is softer corners, never fully round. |
+| `checkbox-rounded` | `checkbox-circle` | Identical to checkbox-circle. A checkbox is too small (12–32px) for a corner between the default and a circle, so 4.0 has no checkbox-rounded. |
+| `radio-rounded` | `radio-circle` | Its 16px radius is a full circle at every radio size (12–32px); the radio is a circle by default in 4.0. |
 | `tag-square` | `tag-rounded` | Soft corners on a pill-shaped default, not a square. |
-| `btn-rounded` | reported for you to check | Reported only in a 2.x project (see above). Had no effect in 2.x (it set the default radius). In 3.0 it does what it says: 12px corners instead of 8px. |
+| `btn-rounded` | reported for you to check | Reported only in a 2.x project (see above). Had no effect in 2.x (it set the default radius). In 4.0 it does what it says: 12px corners instead of 8px. |
 
 ### Rating
 
-| 2.x | 3.0 | Notes |
+| 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `rate` | `rating-item` | Container and item pattern (rating, rating-item), like menu and menu-item. |
 | `rate-{role}` | `rating-{role}`, set once on the `rating` | The color is set once on .rating. Hoisted to the nearest .rating when every item there has the same color; renamed in place on an item with no .rating ancestor; flagged when the items differ. |
@@ -154,7 +154,7 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 
 ### Duplicates, no-ops and stray names
 
-| 2.x | 3.0 | Notes |
+| 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `input-outline` | removed: the codemod deletes it | No-op: border-style: solid, which input already has (renders identically). |
 | `table-zebra-rows` | `table-zebra` | Exact duplicate of table-zebra. |
@@ -170,7 +170,7 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 
 ### CSS variables: public knobs (--\{component\}-\{property\})
 
-| 2.x | 3.0 | Notes |
+| 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `--radial-progress--value` | `--radial-progress-value` | Public knob: `--{component}-{property}`. |
 | `--radial-progress--thickness` | `--radial-progress-thickness` | Public knob: `--{component}-{property}`. |
@@ -192,7 +192,7 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 
 Every other component takes its colors through `--color-{component}` and `--color-on-{component}` slots; edges are -line, like `--color-btn-line`.
 
-| 2.x | 3.0 | Notes |
+| 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `--avatar-bg` | `--color-avatar` |  |
 | `--avatar-color` | `--color-on-avatar` |  |
@@ -212,9 +212,9 @@ Every other component takes its colors through `--color-{component}` and `--colo
 
 ### CSS variables: private plumbing (--_\{component\}-\{property\})
 
-Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working.
+Set by Frutjam's own modifiers, not meant to be set per element: private in 4.0, in full words. The codemod rewrites user overrides so they keep working.
 
-| 2.x | 3.0 | Notes |
+| 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `--accordion-flush--border-width` | `--_accordion-flush-border-width` |  |
 | `--accordion-flush--padding-inline` | `--_accordion-flush-padding-inline` |  |
@@ -433,13 +433,13 @@ These keep their names, though they may look as if they should have changed:
 
 ## Pre-release Names
 
-Names that only existed on the 3.0 development branch, never in a release. The codemod rewrites them too, for projects that tried a pre-release.
+Names that only existed on the 4.0 development branch, never in a release. The codemod rewrites them too, for projects that tried a pre-release.
 
 {/* generated:pre-release-renames: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
 
 ### Short token utilities (CSS variables unchanged)
 
-| Pre-release | 3.0 | Notes |
+| Pre-release | 4.0 | Notes |
 | --- | --- | --- |
 | `text-on-base-muted` | `text-muted` | Shorter name; it sets only `color: var(--color-on-base-muted)`. Tailwind has no utility of that name. |
 | `text-on-base-subtle` | `text-subtle` | Shorter name; it sets only `color: var(--color-on-base-subtle)`. |
@@ -456,7 +456,7 @@ Names that only existed on the 3.0 development branch, never in a release. The c
 
 ### Role text and edge utilities
 
-| Pre-release | 3.0 | Notes |
+| Pre-release | 4.0 | Notes |
 | --- | --- | --- |
 | `{borderUtility}-{role}-line` | `{borderUtility}-{role}-strong` | `border-{role}` stays the role color, like `bg-{role}`. The 3:1 edge color is the opt-in `border-{role}-strong` (variable `--color-{role}-line`, unchanged). Form controls use it internally. |
 | `text-{role}-text` | `text-{role}` | Redundant: `text-{role}` already is the contrast-safe `--color-{role}-text`. |
@@ -469,7 +469,7 @@ Names that only existed on the 3.0 development branch, never in a release. The c
 
 The active state is `{component}-active`, like menu-active and tab-active.
 
-| Pre-release | 3.0 | Notes |
+| Pre-release | 4.0 | Notes |
 | --- | --- | --- |
 | `sidebar-item-active` | `sidebar-active` |  |
 | `toc-link-active` | `toc-active` |  |
@@ -478,7 +478,7 @@ The active state is `{component}-active`, like menu-active and tab-active.
 
 Every other component takes its colors through `--color-{component}` and `--color-on-{component}` slots; edges are -line, like `--color-btn-line`.
 
-| Pre-release | 3.0 | Notes |
+| Pre-release | 4.0 | Notes |
 | --- | --- | --- |
 | `--banner-bg` | `--color-banner` |  |
 | `--banner-fg` | `--color-on-banner` |  |
@@ -486,9 +486,9 @@ Every other component takes its colors through `--color-{component}` and `--colo
 
 ### CSS variables: private plumbing (--_\{component\}-\{property\})
 
-Set by Frutjam's own modifiers, not meant to be set per element: private in 3.0, in full words. The codemod rewrites user overrides so they keep working.
+Set by Frutjam's own modifiers, not meant to be set per element: private in 4.0, in full words. The codemod rewrites user overrides so they keep working.
 
-| Pre-release | 3.0 | Notes |
+| Pre-release | 4.0 | Notes |
 | --- | --- | --- |
 | `--_app-shell-aside-col` | `--_app-shell-aside-column` |  |
 | `--_app-shell-sidebar-col` | `--_app-shell-sidebar-column` |  |

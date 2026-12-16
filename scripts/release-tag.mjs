@@ -1,16 +1,16 @@
 /**
  * Which npm dist-tag a release goes to, for .github/workflows/release.yml.
  *
- *   v3.0.0-beta.1   prerelease        → next      (GitHub release marked prerelease)
- *   v3.0.0          newest stable     → latest
+ *   v4.0.0-beta.1   prerelease        → next      (GitHub release marked prerelease)
+ *   v4.0.0          newest stable     → latest
  *   v2.5.3          older than latest → latest-2  (a maintenance release never moves latest back)
  *
  * The tag must name the version in package.json. Run in CI with GITHUB_REF_NAME
  * set; it writes dist_tag, prerelease and latest to $GITHUB_OUTPUT. Run by hand
  * to see what a tag would do:
  *
- *   GITHUB_REF_NAME=v3.0.0-beta.1 node scripts/release-tag.mjs
- *   node scripts/release-tag.mjs v3.0.0-beta.1 --latest 2.5.2
+ *   GITHUB_REF_NAME=v4.0.0-beta.1 node scripts/release-tag.mjs
+ *   node scripts/release-tag.mjs v4.0.0-beta.1 --latest 2.5.2
  */
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';

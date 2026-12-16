@@ -10,27 +10,27 @@ import { compare, distTag } from './release-tag.mjs';
 
 describe('npm dist-tag for a release', () => {
   test('a prerelease goes to next, never latest', () => {
-    for (const version of ['3.0.0-beta.1', '3.0.0-rc.2', '3.1.0-alpha.0', '2.6.0-beta.1']) {
+    for (const version of ['4.0.0-beta.1', '4.0.0-rc.2', '4.1.0-alpha.0', '2.6.0-beta.1']) {
       assert.deepEqual(distTag({ tag: `v${version}`, version, latest: '2.5.2' }), { distTag: 'next', prerelease: true, latest: false });
     }
-    assert.equal(distTag({ tag: 'v3.0.0-beta.1', version: '3.0.0-beta.1', latest: null }).distTag, 'next');
+    assert.equal(distTag({ tag: 'v4.0.0-beta.1', version: '4.0.0-beta.1', latest: null }).distTag, 'next');
   });
 
   test('the newest stable version goes to latest', () => {
-    assert.deepEqual(distTag({ tag: 'v3.0.0', version: '3.0.0', latest: '2.5.2' }), { distTag: 'latest', prerelease: false, latest: true });
+    assert.deepEqual(distTag({ tag: 'v4.0.0', version: '4.0.0', latest: '2.5.2' }), { distTag: 'latest', prerelease: false, latest: true });
     assert.equal(distTag({ tag: 'v2.5.3', version: '2.5.3', latest: '2.5.2' }).distTag, 'latest');
     assert.equal(distTag({ tag: 'v1.0.0', version: '1.0.0', latest: null }).distTag, 'latest');
   });
 
   test('a maintenance release older than latest does not move latest', () => {
-    assert.deepEqual(distTag({ tag: 'v2.5.3', version: '2.5.3', latest: '3.0.0' }), { distTag: 'latest-2', prerelease: false, latest: false });
+    assert.deepEqual(distTag({ tag: 'v2.5.3', version: '2.5.3', latest: '4.0.0' }), { distTag: 'latest-2', prerelease: false, latest: false });
     assert.equal(distTag({ tag: 'v2.10.0', version: '2.10.0', latest: '2.9.0' }).distTag, 'latest');
   });
 
   test('a tag that does not match package.json stops the release', () => {
-    assert.throws(() => distTag({ tag: 'v3.0.0-beta.2', version: '3.0.0-beta.1' }), /does not match/);
-    assert.throws(() => distTag({ tag: '3.0.0', version: '3.0.0' }), /does not match/);
-    assert.throws(() => distTag({ tag: 'v3.0.0', version: '3.0.0', latest: '3.0.0' }), /already published/);
+    assert.throws(() => distTag({ tag: 'v4.0.0-beta.2', version: '4.0.0-beta.1' }), /does not match/);
+    assert.throws(() => distTag({ tag: '4.0.0', version: '4.0.0' }), /does not match/);
+    assert.throws(() => distTag({ tag: 'v4.0.0', version: '4.0.0', latest: '4.0.0' }), /already published/);
   });
 
   test('semver precedence', () => {

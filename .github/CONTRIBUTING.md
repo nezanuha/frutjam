@@ -123,7 +123,7 @@ the library exists.
 
 #### Names
 
-Frutjam 3.0 settled on one vocabulary. A new class or variable follows it, and an existing public name changes only through `packages/migrate/rename-map.json` (see the end of this section).
+Frutjam 4.0 settled on one vocabulary. A new class or variable follows it, and an existing public name changes only through `packages/migrate/rename-map.json` (see the end of this section).
 
 - **Classes.** The base class is the component's name. Then `{component}-{part}` for a child part (`card-content`), `{component}-{color}` for the eight roles, `{component}-{size}` on the size scale, and `{component}-{style}` for `soft`, `outline`, `dashed` and `ghost`. Use full words: `description`, not `desc`.
 - **Shapes.** Only `-square`, `-circle`, `-pill` and `-rounded`, with the meanings on the [Shapes](https://frutjam.com/docs/shapes) page: `-square` makes a component with a natural width 1:1, and gives a component that is 1:1 already (avatar, checkbox) its smallest corners; `-circle` is 1:1 and fully round; `-pill` is fully round ends at the natural width; `-rounded` is softer corners than the default, never fully round. Offer the whole set wherever it makes sense, and add the component to `shapes` in rename-map.json, which writes the tables on that page.

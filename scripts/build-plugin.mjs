@@ -393,7 +393,7 @@ for (const theme of ["darkberry", "snowberry"]) {
 const CLASSIC_THEME = cssToJsObject(await runPostCSS(readFile(join(srcDir, "theme/legacy/frutjam-classic.css"))))
 writeDist(join(distDir, "themes/frutjam-classic/object.js"), `export default ${toJSON(CLASSIC_THEME)};\n`)
 writeDist(join(distDir, "themes/frutjam-classic/index.js"), [
-  `// Deprecated: the 2.x palette, removed in 4.0. Does not meet WCAG AA.`,
+  `// Deprecated: the 2.x palette, removed in 5.0. Does not meet WCAG AA.`,
   `import theme from './object.js';`,
   ``,
   `export default ({ addBase }) => {`,
@@ -559,7 +559,7 @@ const BASE_REBOOT = ${toJSON(BASE_REBOOT)}
 
 const THEMES = ${toJSON(THEMES)}
 
-// Deprecated 2.x palette: added only for classicTheme: true, removed in 4.0.
+// Deprecated 2.x palette: added only for classicTheme: true, removed in 5.0.
 const CLASSIC_THEME = ${toJSON(CLASSIC_THEME)}
 
 const COMPONENTS = ${toJSON(COMPONENTS)}
@@ -803,7 +803,7 @@ export default plugin.withOptions(
     }
     if (classicTheme === true || classicTheme === "true") {
       addBase(remapRoot(CLASSIC_THEME, root))
-      if (logs) console.warn("frutjam: frutjam-classic is deprecated and will be removed in 4.0. It does not meet WCAG AA; move to snowberry / darkberry (data-theme=\\"light\\" / \\"dark\\").")
+      if (logs) console.warn("frutjam: frutjam-classic is deprecated and will be removed in 5.0. It does not meet WCAG AA; move to snowberry / darkberry (data-theme=\\"light\\" / \\"dark\\").")
     }
 
     // Components, then utilities — class selectors via addUtilities (enables

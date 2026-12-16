@@ -365,7 +365,7 @@ describe("frutjam-classic legacy theme", () => {
     try { css = await buildWith({ classicTheme: true, logs: true }, "btn") } finally { console.warn = warn }
     expect(hasClassic(css)).toBe(true)
     expect(rule(css, '[data-theme="frutjam-classic-dark"]')).toContain("--color-base: oklch(10.889% 0.00301 17.398)")
-    expect(warned.join("\n")).toMatch(/deprecated.*4\.0/)
+    expect(warned.join("\n")).toMatch(/deprecated.*removed in 5\.0/)
   })
 
   it("is accepted from a CSS @plugin block", async () => {
@@ -1169,7 +1169,7 @@ describe("app shell and navigation", () => {
     for (const c of ["toc-link", "banner", "empty-state"]) expect(has(cssWithout, c), c).toBe(false)
   })
 
-  it("3.0 sidebar no longer places itself: no sticky, no max-height, one border on the inline end in line", () => {
+  it("4.0 sidebar no longer places itself: no sticky, no max-height, one border on the inline end in line", () => {
     const sidebar = declsWithSelectors(css, "position").filter(d => d.chain[0] === ".sidebar")
     expect(sidebar).toEqual([])
     expect(declsWithSelectors(css, "max-height").filter(d => d.chain[0] === ".sidebar")).toEqual([])

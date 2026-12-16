@@ -50,7 +50,7 @@ const THEMES = ['light', 'dark', 'snowberry', 'darkberry'];
  */
 const EXCLUDED_THEMES = {
   // The 2.x palette, opt-in through `classicTheme: true`, deprecated and
-  // removed in 4.0. It fails WCAG AA by design: it reproduces the colors 3.0
+  // removed in 5.0. It fails WCAG AA by design: it reproduces the colors 4.0
   // replaced for that reason. Not in any default bundle.
   'frutjam-classic': 'deprecated 2.x palette, does not meet WCAG AA',
   'frutjam-classic-dark': 'deprecated 2.x palette, does not meet WCAG AA',

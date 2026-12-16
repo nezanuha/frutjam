@@ -131,10 +131,10 @@ const BASE_CORE = [
   "theme/base.css",
 ]
 
-// Deprecated 2.x palette, opt-in through `classicTheme: true`; removed in 4.0.
+// Deprecated 2.x palette, opt-in through `classicTheme: true`; removed in 5.0.
 const CLASSIC_THEME = "theme/legacy/frutjam-classic.css"
 const CLASSIC_DEPRECATION =
-  "frutjam-classic is deprecated and will be removed in 4.0. It does not meet WCAG AA; " +
+  "frutjam-classic is deprecated and will be removed in 5.0. It does not meet WCAG AA; " +
   "move to snowberry / darkberry (data-theme=\"light\" / \"dark\")."
 
 // ── Build ────────────────────────────────────────────────────────────────────

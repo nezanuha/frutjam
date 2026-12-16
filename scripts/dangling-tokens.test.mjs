@@ -29,7 +29,7 @@ const matches = (css, re) => new Set([...css.matchAll(re)].map((m) => m[1]));
 /**
  * Hooks read on purpose and never set, so an author can. Empty is the correct
  * value for these until someone supplies one, which is why they are allowed
- * to dangle. There are none in 3.0: a public knob (--{component}-{property})
+ * to dangle. There are none in 4.0: a public knob (--{component}-{property})
  * is set by its component or read with a fallback, and a private one
  * (--_{component}-{property}) is never left for authors to fill. Anything
  * read with no fallback and no definition silently resolves to nothing for
