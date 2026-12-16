@@ -39,6 +39,12 @@ jobs:
       - name: Build
         run: npm run build
 
+      # Headless browsers on a Linux runner find no mouse and report
+      # (hover: none), which turns off every hover style. The harness tells
+      # each engine it has one (scripts/lib/pointer.mjs); this proves it took.
+      - name: Browsers report a mouse
+        run: node --test scripts/pointer.test.mjs
+
       - name: Test
         run: npm test
 

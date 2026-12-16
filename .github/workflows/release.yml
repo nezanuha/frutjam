@@ -44,8 +44,18 @@ jobs:
       - name: Install Firefox and WebKit
         run: npx playwright install --with-deps firefox webkit
 
-      - name: Build and test
-        run: npm run build && npm test && npm run test:full
+      - name: Build
+        run: npm run build
+
+      # Headless browsers on a Linux runner find no mouse and report
+      # (hover: none), which turns off every hover style. The harness tells
+      # each engine it has one (scripts/lib/pointer.mjs); this proves it took,
+      # in seconds, before the long runs report it as hundreds of failures.
+      - name: Browsers report a mouse
+        run: node --test scripts/pointer.test.mjs
+
+      - name: Test
+        run: npm test && npm run test:full
 
       # Before publishing, which cannot be undone: a release without its
       # CHANGELOG section stops here.

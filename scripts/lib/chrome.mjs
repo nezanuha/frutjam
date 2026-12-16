@@ -11,6 +11,7 @@ import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
+import { CHROMIUM_ARGS, POINTER_JS, assertDesktopPointer } from './pointer.mjs';
 
 export const ROOT = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 export const CSS = join(ROOT, 'dist', 'frutjam.min.css');
@@ -86,6 +87,9 @@ async function evaluate(dir, file, port, expression, { states, force = '[data-pr
     return JSON.parse(result.value);
   };
   try {
+    // Hover styles exist only under (hover: hover): a run without a mouse
+    // stops here rather than report every hover style as missing.
+    assertDesktopPointer(await run(`JSON.stringify(${POINTER_JS})`), 'Chrome');
     if (!states) return await run(expression);
     await send('DOM.enable');
     await send('CSS.enable');
@@ -132,7 +136,7 @@ export async function inChrome(t, pages, expression, options) {
     proc = spawn(chrome, [
       '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
       `--remote-debugging-port=${port}`, `--user-data-dir=${join(dir, 'profile')}`,
-      '--allow-file-access-from-files', 'about:blank',
+      '--allow-file-access-from-files', ...CHROMIUM_ARGS, 'about:blank',
     ], { stdio: 'ignore' });
 
     // Wait for the debugging endpoint rather than sleeping a fixed amount.

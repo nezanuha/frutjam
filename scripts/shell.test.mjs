@@ -23,6 +23,7 @@ import { pathToFileURL } from 'node:url';
 import postcss from 'postcss';
 import tailwindcss from '@tailwindcss/postcss';
 import { CSS, ROOT, COLOR_JS, findChrome } from './lib/chrome.mjs';
+import { launchEngine } from './lib/pointer.mjs';
 import { docsShell, dashboardShell, shellPage, SECTIONS } from './lib/shell-fixtures.mjs';
 
 let pw = null;
@@ -44,22 +45,15 @@ const near = (a, b, tol = 1) => Math.abs(a - b) <= tol;
 
 const browsers = new Map();
 after(async () => {
-  for (const b of browsers.values()) await (await b)?.close().catch(() => {});
+  for (const b of browsers.values()) await (await b.catch(() => null))?.close().catch(() => {});
 });
 
 function browser(name) {
   if (!browsers.has(name)) {
     browsers.set(name, (async () => {
       if (!pw) return null;
-      try {
-        if (name === 'chromium') {
-          const executablePath = findChrome();
-          return await pw.chromium.launch(executablePath ? { executablePath } : {});
-        }
-        return await pw[name].launch();
-      } catch {
-        return null;
-      }
+      // A mouse in every engine (scripts/lib/pointer.mjs); null if not installed.
+      return launchEngine(pw, name, name === 'chromium' ? findChrome() : undefined);
     })());
   }
   return browsers.get(name);
