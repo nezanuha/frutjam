@@ -1,0 +1,272 @@
+/**
+ * Long-form content, as rendered: rich-text, code-block, and wide content in
+ * a collapsible, in headless Chrome, through the CDN bundle and through
+ * `@plugin "frutjam"`, read back with getComputedStyle and measured.
+ *
+ *  1. rich-text styles the bare elements in it: headings in em of the text
+ *     size, links underlined in the primary text color, inline code on a
+ *     chip, lists with markers. The blocks are spaced by the flow: one step
+ *     between blocks, two above an h1 or h2, 0.6 under any heading.
+ *  2. It leaves alone an element with a class (a heading-sm stays 14px, a
+ *     btn is not underlined), everything in not-rich-text, and everything in
+ *     a code-block, its preview included.
+ *  3. rich-text-sm and rich-text-lg scale the whole column, headings and
+ *     flow included, whichever order the classes come out in.
+ *  4. Headings in Arabic script or right-to-left text keep normal letter
+ *     spacing; the left-to-right ones keep their negative tracking.
+ *  5. code-block-code reads left to right in a right-to-left page, scrolls a
+ *     long line inside the frame, never selects its line numbers, and the
+ *     text-code-* utilities are the --color-code-* tokens.
+ *  6. A collapsible is never wider than its box: a long line in it scrolls
+ *     in its own box instead of being cut off.
+ *
+ * Run: npm test   (after npm run build)
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import postcss from 'postcss';
+import tailwindcss from '@tailwindcss/postcss';
+import { ROOT, page, inChrome } from './lib/chrome.mjs';
+
+const THEMES = ['snowberry', 'darkberry'];
+const LONG = 'const message = "' + 'a long line of code that runs past the edge of the frame '.repeat(4) + '";';
+const CODE = ['comment', 'keyword', 'string', 'number', 'function', 'tag', 'attribute', 'punctuation'];
+
+const article = (cls, attrs = '', id = cls) => `
+<div class="${cls}" ${attrs} data-probe="${id}.root">
+  <h1 data-probe="${id}.h1">Getting started</h1>
+  <p data-probe="${id}.p1">Install it with <code data-probe="${id}.code">npm</code> and read <a href="#" data-probe="${id}.a">the guide</a>.</p>
+  <p data-probe="${id}.p2">A second paragraph.</p>
+  <h2 data-probe="${id}.h2">Usage</h2>
+  <p data-probe="${id}.after-h2">What follows a heading belongs to it.</p>
+  <h3 data-probe="${id}.h3">Options</h3>
+  <ul data-probe="${id}.ul"><li>One</li><li>Two</li></ul>
+</div>`;
+
+function body() {
+  return [
+    `<div style="inline-size:640px">`,
+    article('rich-text'),
+    article('rich-text rich-text-sm', '', 'sm'),
+    article('rich-text-lg rich-text', '', 'lg'),
+    // Classed elements keep their component, not-rich-text and code-block opt out.
+    `<div class="rich-text">
+      <p>Lead.</p>
+      <h2 class="heading-sm" data-probe="classed.heading">Small heading</h2>
+      <p><a href="#" class="btn" data-probe="classed.btn">Button</a></p>
+      <div class="not-rich-text"><h1 data-probe="off.h1">Off</h1><p><code data-probe="off.code">x</code></p></div>
+      <div class="code-block">
+        <div class="code-block-preview"><h1 data-probe="preview.h1">Example</h1><a href="#" data-probe="preview.a">Link</a><code data-probe="preview.code">x</code></div>
+        <pre class="code-block-code"><code data-probe="block.code">&lt;h1&gt;Example&lt;/h1&gt;</code></pre>
+      </div>
+    </div>`,
+    // An example of rich-text in a code-block preview, on a rich-text page and
+    // on its own; and in not-rich-text. The nearest of the two wins.
+    `<div class="rich-text">
+      <p>Lead.</p>
+      <div class="code-block"><div class="code-block-preview"><div class="rich-text" data-probe="nested.root"><h1 data-probe="nested.h1">Example</h1><p><code data-probe="nested.code">x</code></p><div class="not-rich-text"><h1 data-probe="nested.off">Off</h1></div></div></div></div>
+      <div class="not-rich-text"><div class="rich-text"><h1 data-probe="nested.not">Back on</h1></div></div>
+    </div>`,
+    `<div class="code-block"><div class="code-block-preview"><div class="rich-text"><h1 data-probe="alone.h1">Example</h1></div></div></div>`,
+    // Tracking: Arabic script and right-to-left text.
+    `<div class="rich-text"><h2 data-probe="track.ltr">Usage</h2></div>`,
+    `<div class="rich-text" dir="rtl"><h2 data-probe="track.rtl">الاستخدام</h2></div>`,
+    `<div class="rich-text" lang="ar"><h2 data-probe="track.ar">الاستخدام</h2></div>`,
+    `</div>`,
+    // A code block in a right-to-left page, with numbered lines and a long one.
+    `<div dir="rtl" style="inline-size:480px" data-probe="frame.box">
+      <div class="code-block" data-probe="frame">
+        <div class="code-block-header"><span class="code-block-title">JS</span></div>
+        <pre class="code-block-code code-block-lines" tabindex="0" data-probe="frame.pre"><code><span class="code-block-line" data-probe="frame.line"><span class="text-code-keyword">const</span> a = 1;</span>
+<span class="code-block-line">${LONG}</span></code></pre>
+      </div>
+    </div>`,
+    // The same, folded into a collapsible, as a docs site shows a snippet.
+    `<div style="inline-size:480px" data-probe="fold.box">
+      <div class="collapsible collapsible-open">
+        <div class="collapsible-content"><div data-probe="fold.wrap"><pre class="code-block-code" tabindex="0" data-probe="fold.pre"><code>${LONG}</code></pre></div></div>
+      </div>
+    </div>`,
+    ...CODE.map((c) => `<span class="text-code-${c}" data-probe="syntax.${c}">x</span><i data-probe="token.${c}" style="color:var(--color-code-${c})">x</i>`),
+    `<i data-probe="token.primary-text" style="color:var(--color-primary-text)">x</i>`,
+    `<i data-probe="token.base-soft" style="background-color:var(--color-base-soft)">x</i>`,
+  ].join('\n');
+}
+
+const MEASURE = `(() => {
+  const out = {};
+  for (const el of document.querySelectorAll('[data-probe]')) {
+    const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+    const before = getComputedStyle(el, '::before');
+    out[el.dataset.probe] = {
+      size: parseFloat(cs.fontSize),
+      leading: +(parseFloat(cs.lineHeight) / parseFloat(cs.fontSize)).toFixed(3),
+      top: parseFloat(cs.marginBlockStart),
+      tracking: cs.letterSpacing === 'normal' ? 0 : +(parseFloat(cs.letterSpacing) / parseFloat(cs.fontSize)).toFixed(4),
+      color: cs.color,
+      bg: cs.backgroundColor,
+      underline: cs.textDecorationLine.includes('underline'),
+      font: cs.fontFamily,
+      list: cs.listStyleType,
+      direction: cs.direction,
+      align: cs.textAlign,
+      width: r.width,
+      scroll: el.scrollWidth,
+      client: el.clientWidth,
+      overflow: cs.overflowX,
+      numbers: before.content,
+      select: before.userSelect || before.webkitUserSelect,
+    };
+  }
+  return JSON.stringify(out);
+})()`;
+
+async function pluginStylesheet() {
+  const plugin = join(ROOT, 'dist', 'plugin.js');
+  if (!existsSync(plugin)) return null;
+  const classes = [...new Set([...body().matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)))].join(' ');
+  const input = `@import "tailwindcss";\n@plugin "${pathToFileURL(plugin).href}" { logs: false; }\n@source inline("${classes}");`;
+  const { css } = await postcss([tailwindcss({ base: ROOT, optimize: false })]).process(input, { from: join(ROOT, 'content-plugin.css') });
+  return css;
+}
+
+let cached;
+async function results(t) {
+  cached ??= (async () => {
+    const pages = Object.fromEntries(THEMES.map((th) => [th, page(th, body())]));
+    const bundle = await inChrome(t, pages, MEASURE);
+    if (!bundle) return null;
+    const stylesheet = await pluginStylesheet();
+    const viaPlugin = stylesheet ? await inChrome(t, pages, MEASURE, { stylesheet }) : {};
+    return { ...bundle, ...Object.fromEntries(Object.entries(viaPlugin).map(([th, r]) => [`${th} @plugin`, r])) };
+  })();
+  return cached;
+}
+
+const report = (title, failures) =>
+  assert.deepEqual(failures, [], `\n  ${failures.length} ${title}\n\n  ${failures.slice(0, 60).join('\n  ')}\n`);
+
+const near = (a, b, tolerance = 0.1) => Math.abs(a - b) <= tolerance;
+
+test('rich-text styles bare elements and spaces the blocks by the flow', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  for (const [theme, m] of Object.entries(r)) {
+    const at = (p) => `${theme} ${p}`;
+    const expect = (p, key, value) => { if (!near(m[p][key], value)) failures.push(`${at(p)}: ${key} ${m[p][key]}, expected ${value}`); };
+    // 16px text: h1 2.25em, h2 1.5em, h3 1.25em; the flow is 1.25 × 16 = 20px.
+    expect('rich-text.h1', 'size', 36);
+    expect('rich-text.h2', 'size', 24);
+    expect('rich-text.h3', 'size', 20);
+    expect('rich-text.p1', 'size', 16);
+    expect('rich-text.p1', 'leading', 1.6);
+    expect('rich-text.h1', 'top', 0);
+    expect('rich-text.p2', 'top', 20);
+    expect('rich-text.h2', 'top', 40);
+    expect('rich-text.h3', 'top', 30);
+    expect('rich-text.p1', 'top', 12);
+    expect('rich-text.after-h2', 'top', 12);
+    expect('rich-text.ul', 'top', 12);
+    const a = m['rich-text.a'], code = m['rich-text.code'];
+    if (!a.underline) failures.push(`${at('rich-text.a')}: a bare link is not underlined`);
+    if (a.color !== m['token.primary-text'].color) failures.push(`${at('rich-text.a')}: ${a.color}, not --color-primary-text`);
+    if (code.bg !== m['token.base-soft'].bg) failures.push(`${at('rich-text.code')}: inline code on ${code.bg}, not --color-base-soft`);
+    if (!/mono/i.test(code.font)) failures.push(`${at('rich-text.code')}: inline code in ${code.font}`);
+    if (m['rich-text.ul'].list !== 'disc') failures.push(`${at('rich-text.ul')}: list-style ${m['rich-text.ul'].list}`);
+  }
+  report('rich-text problem(s)', failures);
+});
+
+test('rich-text leaves classed elements, not-rich-text and code-block alone', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  for (const [theme, m] of Object.entries(r)) {
+    const at = (p) => `${theme} ${p}`;
+    if (!near(m['classed.heading'].size, 14)) failures.push(`${at('classed.heading')}: heading-sm in rich-text is ${m['classed.heading'].size}px, not 14px`);
+    if (m['classed.btn'].underline) failures.push(`${at('classed.btn')}: a btn in rich-text is underlined`);
+    for (const p of ['off.h1', 'preview.h1']) if (near(m[p].size, 36)) failures.push(`${at(p)}: styled as a rich-text h1`);
+    // The base layer puts every <code> on a chip; rich-text also sets it at
+    // 0.875em. Out of rich-text, it keeps the size around it.
+    for (const p of ['off.code', 'preview.code']) if (near(m[p].size, 14)) failures.push(`${at(p)}: styled as rich-text inline code (${m[p].size}px)`);
+    if (!near(m['rich-text.code'].size, 14)) failures.push(`${at('rich-text.code')}: rich-text inline code is ${m['rich-text.code'].size}px, not 0.875em`);
+    if (m['block.code'].bg === m['token.base-soft'].bg) failures.push(`${at('block.code')}: the code in a code-block is on a chip`);
+    if (m['preview.a'].color === m['token.primary-text'].color && m['preview.a'].underline) failures.push(`${at('preview.a')}: a link in a code-block preview is styled by rich-text`);
+  }
+  report('opt-out problem(s)', failures);
+});
+
+test('a rich-text inside not-rich-text or a code-block preview turns it back on, one level deep', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  for (const [theme, m] of Object.entries(r)) {
+    for (const p of ['nested.h1', 'nested.not', 'alone.h1']) if (!near(m[p].size, 36)) failures.push(`${theme} ${p}: ${m[p].size}px, not a rich-text h1 (36px)`);
+    if (!near(m['nested.code'].size, 14)) failures.push(`${theme} nested.code: ${m['nested.code'].size}px, not rich-text inline code (14px)`);
+    if (near(m['nested.off'].size, 36)) failures.push(`${theme} nested.off: not-rich-text inside the nested rich-text is styled`);
+  }
+  report('nesting problem(s)', failures);
+});
+
+test('rich-text-sm and rich-text-lg scale the column, headings and flow included', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  for (const [theme, m] of Object.entries(r)) {
+    for (const [id, px] of [['sm', 14], ['lg', 18]]) {
+      const expect = (p, key, value) => { if (!near(m[`${id}.${p}`][key], value)) failures.push(`${theme} ${id}.${p}: ${key} ${m[`${id}.${p}`][key]}, expected ${value}`); };
+      expect('p1', 'size', px);
+      expect('p1', 'leading', 1.7);
+      expect('ul', 'size', px);
+      expect('h1', 'size', px * 2.25);
+      expect('h2', 'size', px * 1.5);
+      expect('p2', 'top', px * 1.25);
+      expect('h2', 'top', px * 2.5);
+    }
+  }
+  report('size problem(s)', failures);
+});
+
+test('rich-text headings in Arabic script or right-to-left text keep normal letter spacing', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  for (const [theme, m] of Object.entries(r)) {
+    if (!(m['track.ltr'].tracking < 0)) failures.push(`${theme} track.ltr: no negative tracking to turn off (${m['track.ltr'].tracking}em)`);
+    for (const p of ['track.rtl', 'track.ar']) if (m[p].tracking !== 0) failures.push(`${theme} ${p}: letter spacing ${m[p].tracking}em, expected normal`);
+  }
+  report('tracking problem(s)', failures);
+});
+
+test('code-block: left to right in an RTL page, a long line scrolls inside the frame, line numbers are not text', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  for (const [theme, m] of Object.entries(r)) {
+    const pre = m['frame.pre'], at = (p) => `${theme} ${p}`;
+    if (pre.direction !== 'ltr') failures.push(`${at('frame.pre')}: direction ${pre.direction} in an RTL page`);
+    if (pre.align !== 'left') failures.push(`${at('frame.pre')}: text-align ${pre.align}`);
+    if (!near(m.frame.width, m['frame.box'].width, 0.5)) failures.push(`${at('frame')}: ${m.frame.width}px wide in a ${m['frame.box'].width}px box`);
+    if (!(pre.scroll > pre.client)) failures.push(`${at('frame.pre')}: the long line does not scroll (${pre.scroll} in ${pre.client})`);
+    if (!/counter\(code-block-line\)/.test(m['frame.line'].numbers)) failures.push(`${at('frame.line')}: no line number (${m['frame.line'].numbers})`);
+    if (m['frame.line'].select !== 'none') failures.push(`${at('frame.line')}: the line number can be selected (${m['frame.line'].select})`);
+    for (const c of CODE) if (m[`syntax.${c}`].color !== m[`token.${c}`].color) failures.push(`${theme} text-code-${c}: ${m[`syntax.${c}`].color}, not --color-code-${c} (${m[`token.${c}`].color})`);
+  }
+  report('code-block problem(s)', failures);
+});
+
+test('a collapsible is never wider than its box: a long line scrolls in its own box', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  for (const [theme, m] of Object.entries(r)) {
+    const box = m['fold.box'].width;
+    if (m['fold.wrap'].width > box + 0.5) failures.push(`${theme}: the collapsible's wrapper is ${m['fold.wrap'].width}px wide in a ${box}px box, so the line is cut off`);
+    if (!(m['fold.pre'].scroll > m['fold.pre'].client)) failures.push(`${theme}: the long line does not scroll (${m['fold.pre'].scroll} in ${m['fold.pre'].client})`);
+  }
+  report('collapsible problem(s)', failures);
+});

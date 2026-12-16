@@ -1,0 +1,198 @@
+---
+name: "Code Block"
+heading: "Code Block Component"
+description: "Tailwind CSS frame for code: a header with the file name and actions, a live preview, line numbers and theme-aware syntax colors. Works with Django, HTMX, Laravel, React, and any stack."
+metaTitle: "Code Block - CSS-Only Tailwind CSS Component | Frutjam"
+metaDescription: "Tailwind CSS code block with a header, live preview, line numbers and syntax colors that follow your theme. Reads left to right in RTL pages."
+order: 0
+status: "new"
+related:
+  - "components/rich-text"
+  - "components/tabs"
+  - "components/kbd"
+image: "https://cdn.frutjam.com/media/components/code-block.webp"
+imageAlt: "Code block component by Frutjam"
+createdAt: "2026-12-16T00:00:00+00:00"
+updatedAt: "2026-12-16T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+Tailwind CSS frame for code: a header with the file name and actions, a live preview, line numbers and theme-aware syntax colors. Works with Django, HTMX, Laravel, React, and any stack.
+
+A code block shows code the way documentation, a blog or a developer tool needs it: an optional header row for the file name or language and buttons such as Copy, an optional preview of what the code makes, and the code itself, which scrolls sideways on its own and always reads left to right, in a right-to-left page too. Its syntax colors are theme tokens, so whatever highlighter you use, its output follows the theme and keeps its contrast in light and dark.
+
+CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Meets WCAG 2.2 AA for contrast, focus and target size (1.4.3, 1.4.11, 2.4.7, 2.4.11, 2.5.8), verified by automated tests.
+
+<DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
+
+| Class | Type | Description |
+| --- | --- | --- |
+| code-block | <span class="badge badge-xs">Base</span> | The frame; its parts are divided by a line |
+| code-block-header | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A row for the title and the actions |
+| code-block-title | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The file name or language, cut short with an ellipsis |
+| code-block-actions | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Buttons at the inline end of the header |
+| code-block-preview | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A canvas for the rendered example, on a faint hatch |
+| code-block-code | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | On the pre: the code, on the sunken surface, scrolling sideways |
+| code-block-lines | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | On the pre: numbers each code-block-line |
+| code-block-line | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | One line of code, for code-block-lines |
+| text-code-comment | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Comments |
+| text-code-keyword | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Keywords |
+| text-code-string | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Strings |
+| text-code-number | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Numbers and constants |
+| text-code-function | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Function and class names |
+| text-code-tag | <span class="badge badge-xs badge-warning badge-soft">Color</span> | HTML and JSX tags |
+| text-code-attribute | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Attributes and properties |
+| text-code-punctuation | <span class="badge badge-xs badge-warning badge-soft">Color</span> | Brackets, operators and punctuation |
+
+</DocTable>
+
+## Basic Usage
+
+Put `code-block-code` on the `pre`, inside a `code-block`. Give the `pre` `tabindex="0"`: a long line scrolls sideways, and a keyboard has to be able to reach what is past the edge.
+
+<Snippet>
+
+```html
+<div class="code-block w-full">
+  <pre class="code-block-code" tabindex="0"><code>npm i -D frutjam</code></pre>
+</div>
+```
+
+```jsx
+<div className="code-block w-full">
+  <pre className="code-block-code" tabIndex={0}><code>npm i -D frutjam</code></pre>
+</div>
+```
+
+</Snippet>
+
+## Header
+
+`code-block-header` is a row above the code: `code-block-title` names the file or the language, and `code-block-actions` holds buttons at the inline end. The buttons are yours to wire up; a copy button needs a line of script, such as `navigator.clipboard.writeText(pre.textContent)`.
+
+<Snippet>
+
+```html
+<div class="code-block w-full">
+  <div class="code-block-header">
+    <span class="code-block-title">app.css</span>
+    <div class="code-block-actions">
+      <button type="button" class="btn btn-ghost btn-xs">Copy</button>
+    </div>
+  </div>
+  <pre class="code-block-code" tabindex="0"><code>@import "tailwindcss";
+@plugin "frutjam";</code></pre>
+</div>
+```
+
+```jsx
+<div className="code-block w-full">
+  <div className="code-block-header">
+    <span className="code-block-title">app.css</span>
+    <div className="code-block-actions">
+      <button type="button" className="btn btn-ghost btn-xs">Copy</button>
+    </div>
+  </div>
+  <pre className="code-block-code" tabIndex={0}><code>@import "tailwindcss";
+@plugin "frutjam";</code></pre>
+</div>
+```
+
+</Snippet>
+
+## Preview
+
+`code-block-preview` shows what the code makes, centred on a faint diagonal hatch. It contains layout, so an example that is `position: fixed`, such as a toast, stays inside the preview; a popover or a modal still opens above the page.
+
+<Snippet>
+
+```html
+<div class="code-block w-full">
+  <div class="code-block-preview">
+    <button type="button" class="btn btn-primary">Save</button>
+    <button type="button" class="btn btn-outline">Cancel</button>
+  </div>
+  <pre class="code-block-code" tabindex="0"><code>&lt;button class="btn btn-primary"&gt;Save&lt;/button&gt;
+&lt;button class="btn btn-outline"&gt;Cancel&lt;/button&gt;</code></pre>
+</div>
+```
+
+```jsx
+<div className="code-block w-full">
+  <div className="code-block-preview">
+    <button type="button" className="btn btn-primary">Save</button>
+    <button type="button" className="btn btn-outline">Cancel</button>
+  </div>
+  <pre className="code-block-code" tabIndex={0}><code>{`<button class="btn btn-primary">Save</button>
+<button class="btn btn-outline">Cancel</button>`}</code></pre>
+</div>
+```
+
+</Snippet>
+
+## Line Numbers
+
+Add `code-block-lines` to the `pre` and wrap each line in a `code-block-line`, with the newline between the lines outside them. The numbers are drawn by CSS, so they are never selected, copied or read out with the code. For 100 lines or more, widen the gutter with `--code-block-digits: 3`.
+
+<Snippet>
+
+```html
+<div class="code-block w-full">
+  <pre class="code-block-code code-block-lines" tabindex="0"><code><span class="code-block-line">import { createApp } from "vue";</span>
+<span class="code-block-line">import App from "./App.vue";</span>
+<span class="code-block-line">createApp(App).mount("#app");</span></code></pre>
+</div>
+```
+
+```jsx
+<div className="code-block w-full">
+  <pre className="code-block-code code-block-lines" tabIndex={0}><code><span className="code-block-line">{`import { createApp } from "vue";`}</span>
+<span className="code-block-line">{`import App from "./App.vue";`}</span>
+<span className="code-block-line">{`createApp(App).mount("#app");`}</span></code></pre>
+</div>
+```
+
+</Snippet>
+
+## Syntax Colors
+
+Each `text-code-*` utility is a theme token, `--color-code-comment` to `--color-code-punctuation`, set to a role's text color or a text tier, so it keeps 4.5:1 on the code surface in every theme. Map your highlighter's token types to them. To change a color, set its token in `@layer base`, for every theme at once as below, or per theme as in [Adjust a Built-in Theme](/docs/themes#adjust-a-built-in-theme).
+
+<Snippet>
+
+```html
+<div class="code-block w-full">
+  <pre class="code-block-code" tabindex="0"><code><span class="text-code-comment">// Greet the user</span>
+<span class="text-code-keyword">function</span> <span class="text-code-function">greet</span><span class="text-code-punctuation">(</span>name<span class="text-code-punctuation">)</span> <span class="text-code-punctuation">{</span>
+  <span class="text-code-keyword">return</span> <span class="text-code-string">"Hello, "</span> <span class="text-code-punctuation">+</span> name <span class="text-code-punctuation">+</span> <span class="text-code-number">1</span><span class="text-code-punctuation">;</span>
+<span class="text-code-punctuation">}</span></code></pre>
+</div>
+```
+
+```jsx
+<div className="code-block w-full">
+  <pre className="code-block-code" tabIndex={0}><code><span className="text-code-comment">// Greet the user</span>
+<span className="text-code-keyword">function</span> <span className="text-code-function">greet</span><span className="text-code-punctuation">(</span>name<span className="text-code-punctuation">)</span> <span className="text-code-punctuation">{"{"}</span>
+  <span className="text-code-keyword">return</span> <span className="text-code-string">"Hello, "</span> <span className="text-code-punctuation">+</span> name <span className="text-code-punctuation">+</span> <span className="text-code-number">1</span><span className="text-code-punctuation">;</span>
+<span className="text-code-punctuation">{"}"}</span></code></pre>
+</div>
+```
+
+</Snippet>
+
+<Snippet view="code">
+
+```css
+@layer base {
+  :root,
+  [data-theme] {
+    --color-code-keyword: var(--color-primary-text);
+    --color-code-string: var(--color-secondary-text);
+  }
+}
+```
+
+</Snippet>
