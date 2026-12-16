@@ -1208,3 +1208,13 @@ describe("app shell and navigation", () => {
     }
   })
 })
+
+// ── Collapsible ─────────────────────────────────────────────────────────────
+
+describe("collapsible", () => {
+  it("its wrapper can shrink to the collapsible's width, so wide content scrolls instead of being cut off", async () => {
+    const out = await buildWith({}, "collapsible collapsible-content")
+    const wrapper = declsWithSelectors(out, "min-inline-size").filter(d => d.chain.some(s => s.includes("collapsible-content")))
+    expect(wrapper.map(d => d.value)).toContain("0")
+  })
+})
