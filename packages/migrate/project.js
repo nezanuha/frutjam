@@ -20,9 +20,13 @@ const read = (path) => {
   }
 }
 
-/** The installed frutjam version, from the lockfile, node_modules or package.json. */
-export function detectVersion(cwd) {
-  for (let dir = resolve(cwd); ; dir = dirname(dir)) {
+/**
+ * The installed frutjam version, from the lockfile, node_modules or
+ * package.json nearest to `start` (the folder of the paths read), walking up
+ * to the repository root. Sources are relative to cwd.
+ */
+export function detectVersion(cwd, start = cwd) {
+  for (let dir = resolve(cwd, start); ; dir = dirname(dir)) {
     for (const name of LOCKFILES) {
       const text = read(join(dir, name))
       if (text == null) continue
@@ -72,23 +76,39 @@ export function fromLockfile(name, text) {
 
 /**
  * The plugin prefix, from `@plugin "frutjam" { prefix: fj; }` in the
- * project's stylesheets or `presetFrutjam({ prefix: 'fj' })` in an UnoCSS
- * config. More than one different prefix is for --prefix to settle.
+ * stylesheets or `presetFrutjam({ prefix: 'fj' })` in an UnoCSS config; a
+ * plugin without one says "no prefix" (""). The stylesheets under the paths
+ * read come first: only when they hold none is the whole of cwd read, so
+ * `migrate apps/docs` follows apps/docs' own stylesheet. More than one
+ * different prefix is for --prefix to settle.
  */
-export function detectPrefix(cwd) {
+export function detectPrefix(cwd, paths = ["."]) {
+  const scoped = prefixesIn(cwd, paths)
+  if (scoped.length || paths.every((p) => resolve(cwd, p) === resolve(cwd))) return scoped
+  return prefixesIn(cwd, ["."])
+}
+
+function prefixesIn(cwd, paths) {
   const found = new Map()
-  for (const file of walk(resolve(cwd), [])) {
+  const files = new Set()
+  for (const p of paths) {
+    const abs = resolve(cwd, p)
+    if (!existsSync(abs)) continue
+    for (const f of statSync(abs).isDirectory() ? walk(abs, []) : [abs]) files.add(f)
+  }
+  for (const file of [...files].sort()) {
     const isCss = /\.(css|scss|less|pcss|postcss)$/.test(file)
     const isUno = /(^|[\\/])(uno|unocss)\.config\.[mc]?[jt]s$/.test(file)
     if (!isCss && !isUno) continue
     const text = read(file)
     if (!text) continue
     const pattern = isCss
-      ? /@plugin\s+["'][^"']*frutjam[^"']*["']\s*\{([^}]*)\}/g
-      : /presetFrutjam\(\s*\{([^}]*)\}/g
+      ? /@plugin\s+["']frutjam["']\s*(?:\{([^}]*)\}|;)/g
+      : /presetFrutjam\(\s*(?:\{([^}]*)\})?\s*\)/g
     for (const m of text.matchAll(pattern)) {
-      const p = isCss ? /(?:^|[;\s])prefix\s*:\s*["']?([\w-]+)["']?/.exec(m[1]) : /prefix\s*:\s*["']([\w-]*)["']/.exec(m[1])
-      if (p) found.set(p[1], relative(cwd, file))
+      const p = isCss ? /(?:^|[;\s])prefix\s*:\s*["']?([\w-]+)["']?/.exec(m[1] ?? "") : /prefix\s*:\s*["']([\w-]*)["']/.exec(m[1] ?? "")
+      const prefix = p ? p[1] : ""
+      if (!found.has(prefix)) found.set(prefix, relative(cwd, file))
     }
   }
   return [...found].map(([prefix, source]) => ({ prefix, source }))

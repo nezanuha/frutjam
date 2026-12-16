@@ -35,7 +35,7 @@ const { migrateText } = await load("index.js")
 const { buildRules } = await load("rules.js")
 const { expandMap } = await load("map.js")
 const { main } = await load("cli.js")
-const { detectVersion } = await load("project.js")
+const { detectPrefix, detectVersion } = await load("project.js")
 
 const posix = (p) => p.split(sep).join("/")
 const walk = (dir) =>
@@ -284,6 +284,37 @@ test("the prefix is read from the stylesheet, and --prefix overrides it", () => 
   assert.equal(clash.code, 2)
   assert.match(clash.err, /different prefixes .* pass --prefix/)
   assert.equal(run(two, "--dry-run", "--no-prefix").code, 0)
+})
+
+test("the version and the prefix come from the paths read, then from the whole project", () => {
+  // A monorepo: the site sets no prefix and is on 4.x; a demo beside it sets fj.
+  const mono = project({
+    ...app("2.5.1"),
+    "apps/site/package.json": JSON.stringify({ name: "site", dependencies: { frutjam: "^4.0.0" } }),
+    "apps/site/src/app.css": '@import "tailwindcss";\n@plugin "frutjam";\n',
+    "apps/site/page.html": '<div class="surface-1"></div>\n',
+    "demo/app.css": '@plugin "frutjam" { prefix: fj; }\n',
+  })
+  const site = run(mono, "--check", "apps/site")
+  assert.match(site.out, /from: {3}4\.x \(frutjam \^4\.0\.0 in apps[\\/]site[\\/]package\.json\)/)
+  assert.match(site.out, /prefix: none \(apps[\\/]site[\\/]src[\\/]app\.css\)/)
+  assert.match(site.out, /page\.html:1:13 {2}surface-1 → surface-soft/)
+
+  // Over the whole monorepo the two disagree, and the error names both.
+  const all = run(mono, "--check")
+  assert.equal(all.code, 2)
+  assert.match(all.err, /different prefixes \(none in apps[\\/]site[\\/]src[\\/]app\.css, fj in demo[\\/]app\.css\); pass --prefix or --no-prefix, or the path of one project/)
+
+  // A path that holds no stylesheet: the project's own are read.
+  const pages = project({ ...app("2.5.1"), "styles/app.css": '@plugin "frutjam" { prefix: fj; }\n', "pages/a.html": '<div class="fj-surface-1"></div>\n' })
+  const r = run(pages, "--dry-run", "pages")
+  assert.match(r.out, /prefix: fj- \(styles[\\/]app\.css\)/)
+  assert.match(r.out, /\+<div class="fj-surface-soft"><\/div>/)
+
+  // A plugin without options, and an UnoCSS preset without options, set no prefix.
+  assert.deepEqual(detectPrefix(project({ "a.css": '@plugin "frutjam";\n' })), [{ prefix: "", source: "a.css" }])
+  assert.deepEqual(detectPrefix(project({ "uno.config.ts": "export default { presets: [presetFrutjam()] }\n" })), [{ prefix: "", source: "uno.config.ts" }])
+  assert.deepEqual(detectPrefix(project({ "uno.config.ts": "presetFrutjam({ prefix: 'ui' })\n" })), [{ prefix: "ui", source: "uno.config.ts" }])
 })
 
 test("--skip, --ignore, paths and usage errors", () => {
