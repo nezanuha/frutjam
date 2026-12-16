@@ -1,0 +1,176 @@
+/*
+ * Code block: a frame for code, with an optional header row (a file name or
+ * the language, and actions such as a copy button), an optional live preview
+ * of what the code makes, and the code itself, which scrolls sideways on its
+ * own and always reads left to right, in a right-to-left page too.
+ *
+ *   code-block                  the frame; its parts are divided by a line
+ *   code-block-header           a row: code-block-title, then code-block-actions
+ *   code-block-title            the file name or language
+ *   code-block-actions          buttons at the inline end (copy, expand)
+ *   code-block-preview          a canvas for the rendered example
+ *   code-block-code             on the <pre>: the code, on the sunken surface
+ *   code-block-lines            on that <pre>: numbers each code-block-line
+ *   code-block-line             one line of code, for code-block-lines
+ *
+ * Syntax colors are theme tokens, --color-code-comment, -keyword, -string,
+ * -number, -function, -tag, -attribute and -punctuation, with a text-code-*
+ * utility each, for whatever highlighter writes the spans:
+ *   <span class="text-code-keyword">const</span>
+ * Each is a role's text color or a text tier, so it keeps 4.5:1 on the code
+ * in every theme (src/base/tokens.css, scripts/contrast.test.mjs).
+ *
+ * The parts round their own corners rather than the frame clipping them, so a
+ * menu or popover in a preview can leave the frame.
+ */
+@utility code-block {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  border: 1px solid var(--color-line);
+  border-radius: calc(var(--border-radius) * 3);
+  background-color: var(--color-base);
+  color: var(--color-on-base);
+  font-size: 0.875rem;
+  line-height: 1.43;
+
+  & > :first-child {
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+  }
+
+  & > :last-child {
+    border-end-start-radius: inherit;
+    border-end-end-radius: inherit;
+  }
+
+  & > * + * {
+    border-block-start: 1px solid var(--color-line);
+  }
+}
+
+@utility code-block-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.5rem;
+  padding-block: 0.25rem;
+  padding-inline: 1rem 0.5rem;
+  color: var(--color-on-base-muted);
+  font-size: 0.8125rem;
+}
+
+@utility code-block-title {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  color: inherit;
+  font-size: inherit;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@utility code-block-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+
+/*
+ * The rendered example, centred on a faint diagonal hatch. It contains
+ * layout, so an example that is position: fixed (a toast, a fixed header)
+ * stays in the preview instead of the corner of the window; a popover or a
+ * modal still opens in the top layer above the page.
+ */
+@utility code-block-preview {
+  --_code-block-hatch: color-mix(in oklab, var(--color-on-base) 6%, transparent);
+
+  position: relative;
+  contain: layout;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-block-size: 8rem;
+  padding-block: 2.5rem;
+  padding-inline: 1rem;
+  background-color: var(--color-base);
+  background-image: repeating-linear-gradient(
+    315deg,
+    var(--_code-block-hatch) 0,
+    var(--_code-block-hatch) 1px,
+    transparent 0,
+    transparent 50%
+  );
+  background-size: 10px 10px;
+  font-size: var(--body-size, 1rem);
+  line-height: var(--body-leading, 1.6);
+
+  @media (forced-colors: active) {
+    background-image: none;
+  }
+}
+
+/* The code. Give it tabindex="0": it scrolls sideways, and a keyboard has to
+   be able to reach what is past the edge. */
+@utility code-block-code {
+  margin: 0;
+  overflow-x: auto;
+  padding-block: 1rem;
+  padding-inline: 1rem;
+  background-color: var(--color-base-sunken);
+  color: var(--color-on-base);
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+  font-size: 0.8125rem;
+  line-height: 1.7;
+  direction: ltr;
+  text-align: left;
+  tab-size: 2;
+  white-space: pre;
+  scrollbar-width: thin;
+
+  & > :where(code) {
+    font: inherit;
+    color: inherit;
+    background: none;
+    padding: 0;
+  }
+
+  /* Inset, so the scrolling box cannot clip it. */
+  &:focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: calc(var(--focus-ring-width) * -1);
+  }
+}
+
+/*
+ * Line numbers, drawn before each code-block-line: not part of the text, so
+ * they are never selected, copied or indexed. --code-block-digits widens the
+ * gutter for a block of 100 lines or more (2 by default).
+ */
+@utility code-block-lines {
+  counter-reset: code-block-line;
+
+  & :where(.code-block-line)::before {
+    counter-increment: code-block-line;
+    content: counter(code-block-line);
+    display: inline-block;
+    inline-size: calc(var(--code-block-digits, 2) * 1ch);
+    margin-inline-end: 1.25rem;
+    color: var(--color-on-base-subtle);
+    text-align: end;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+}
+
+/* One line. A highlighter writes each line of the code in one, and keeps the
+   newline between them outside. */
+@utility code-block-line {
+  display: inline;
+}

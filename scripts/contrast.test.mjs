@@ -122,7 +122,9 @@ function buildLabelPage(theme) {
 
 /** Where content sits. base-soft only carries text that is meant to sit on a fill. */
 const SURFACES = ['base', 'base-raised', 'canvas', 'base-sunken'];
-const TEXT_TOKENS = ['on-base', 'on-base-muted', 'on-base-subtle', ...ROLES.map((r) => `${r}-text`)];
+// The syntax colors of code-block are text too, read on the sunken surface.
+const CODE_TOKENS = ['comment', 'keyword', 'string', 'number', 'function', 'tag', 'attribute', 'punctuation'].map((c) => `code-${c}`);
+const TEXT_TOKENS = ['on-base', 'on-base-muted', 'on-base-subtle', ...ROLES.map((r) => `${r}-text`), ...CODE_TOKENS];
 
 function buildBoundaryPage(theme) {
   const T = WCAG_AA_NORMAL_TEXT, N = WCAG_NON_TEXT;

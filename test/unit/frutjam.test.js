@@ -1218,3 +1218,66 @@ describe("collapsible", () => {
     expect(wrapper.map(d => d.value)).toContain("0")
   })
 })
+
+// ── Rich text and code block ────────────────────────────────────────────────
+
+describe("rich text and code block", () => {
+  const CLASSES = [
+    "rich-text", "rich-text-sm", "rich-text-lg", "not-rich-text",
+    "code-block", "code-block-header", "code-block-title", "code-block-actions",
+    "code-block-preview", "code-block-code", "code-block-lines", "code-block-line",
+  ]
+  const CODE = ["comment", "keyword", "string", "number", "function", "tag", "attribute", "punctuation"]
+  const html = [...CLASSES, ...CODE.map(c => `text-code-${c}`)].join(" ")
+  let css, cssFj
+  beforeAll(async () => {
+    ;[css, cssFj] = await Promise.all([
+      buildWith({}, html),
+      buildWith({ prefix: "fj" }, `${CLASSES.map(c => `fj-${c}`).join(" ")} ${CODE.map(c => `text-code-${c}`).join(" ")}`),
+    ])
+  }, 30000)
+
+  const selectors = (src) => {
+    const out = []
+    postcss.parse(src).walkRules(r => {
+      const chain = []
+      for (let n = r; n; n = n.parent) if (n.type === "rule") chain.unshift(n.selector)
+      out.push(chain.join(" » "))
+    })
+    return out
+  }
+  const has = (src, cls) => selectors(src).some(s => new RegExp(`(^|[^\\w-])\\.${cls}(?![\\w-])`).test(s))
+
+  it("generates every class", () => {
+    for (const c of CLASSES) expect(has(css, c), c).toBe(true)
+  })
+
+  it("prefixes every class, the opt-outs inside rich-text's selector included", () => {
+    for (const c of CLASSES) expect(has(cssFj, `fj-${c}`), `fj-${c}`).toBe(true)
+    const all = selectors(cssFj).join("\n")
+    expect(all).toContain(":is(.fj-not-rich-text, .fj-code-block) .fj-rich-text *")
+    expect(all).toContain(".fj-code-block-line")
+    expect(has(cssFj, "rich-text")).toBe(false)
+    expect(has(cssFj, "code-block")).toBe(false)
+  })
+
+  it("styles only bare elements, and lets the sizes win whatever the order", () => {
+    const all = selectors(css).join("\n")
+    expect(all).toMatch(/h1:not\(\[class\]\)/)
+    expect(all).toMatch(/a:not\(\[class\]\)/)
+    expect(rule(css, ".rich-text-sm")).toContain("--_rich-text-size: 0.875rem")
+    expect(rule(css, ".rich-text-lg")).toContain("--_rich-text-size: 1.125rem")
+    // rich-text only reads the size, so it never resets what a size class set.
+    expect(declsWithSelectors(css, "--_rich-text-size").every(d => d.chain[0] !== ".rich-text")).toBe(true)
+  })
+
+  it("code reads left to right, and each syntax utility is its token", () => {
+    expect(rule(css, ".code-block-code")).toContain("direction: ltr")
+    for (const c of CODE) {
+      expect(rule(css, `.text-code-${c}`), c).toContain(`color: var(--color-code-${c})`)
+      expect(rule(cssFj, `.text-code-${c}`), `${c} unprefixed with prefix fj`).toContain(`color: var(--color-code-${c})`)
+    }
+    expect(definitions(css, "--color-code-keyword")).toContain("var(--color-accent-text)")
+    expect(definitions(css, "--color-code-comment")).toContain("var(--color-on-base-subtle)")
+  })
+})

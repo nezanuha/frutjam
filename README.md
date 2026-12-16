@@ -177,6 +177,8 @@ Without Cherry, AI assistants (Claude Code, Cursor, GitHub Copilot) hallucinate 
 - [Chat](https://frutjam.com/components/chat)
 
 ### Typography & Decoration
+- [Rich Text](https://frutjam.com/components/rich-text)
+- [Code Block](https://frutjam.com/components/code-block)
 - [Hero](https://frutjam.com/components/hero)
 - [Divider](https://frutjam.com/components/divider)
 - [Kbd](https://frutjam.com/components/kbd)

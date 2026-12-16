@@ -1,0 +1,322 @@
+/*
+ * Rich text: long-form HTML whose elements carry no classes, such as the
+ * output of Markdown or MDX, a CMS field or a help article, set in Frutjam's
+ * type scale and colors. Put rich-text on the element that holds it.
+ *
+ * It styles only elements without a class attribute. An element with a class
+ * belongs to its component (a table with `table`, a link with `btn`, a
+ * `code-block`) and keeps that look inside rich-text. not-rich-text on an
+ * element turns rich-text off for it and everything inside it, for a live
+ * example or a widget whose bare elements must stay as they are; the inside
+ * of a code-block is left alone without it. A rich-text inside either of
+ * them turns it back on, so an example of rich-text in a code-block preview
+ * renders as it would on its own page (one level deep: the nearest of the
+ * two wins).
+ *
+ * The blocks that are direct children are spaced evenly, classed or not, and
+ * headings get more room above them than below. Every size is in em of the
+ * text size, so rich-text-sm (14px) and rich-text-lg (18px) scale the whole
+ * column. Headings use the heading tokens (src/base/tokens.css) and keep
+ * normal letter spacing in Arabic script and right-to-left text, as heading
+ * does. Code blocks always read left to right.
+ *
+ * Every rule goes through the one wrapper below, so all of them weigh one
+ * class, like any utility. In short, with O for `.not-rich-text, .code-block`:
+ *   .rich-text :where(:not(:is(O) *), :is(O) .rich-text *:not(:is(O) .rich-text :is(O) *)):where(p:not([class]))
+ * outside any opt-out, or inside a rich-text inside one, but not inside an
+ * opt-out inside that.
+ */
+@utility rich-text {
+  /* The space between blocks, in the column's text size wherever it is read.
+     The sizes set --_rich-text-size and -leading; rich-text only reads them,
+     so a size wins whatever order the two classes come out in. */
+  --_rich-text-flow: calc(var(--_rich-text-size, var(--body-size, 1rem)) * 1.25);
+
+  font-size: var(--_rich-text-size, var(--body-size, 1rem));
+  line-height: var(--_rich-text-leading, var(--body-leading, 1.6));
+  color: var(--color-body);
+  overflow-wrap: break-word;
+
+  & :where(:not(:is(.not-rich-text, .code-block) *), :is(.not-rich-text, .code-block) .rich-text *:not(:is(.not-rich-text, .code-block) .rich-text :is(.not-rich-text, .code-block) *)) {
+    /* ── Margins: bare blocks start flush, the flow spaces them ─────── */
+    &:where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, blockquote, pre, table, figure, hr):where(:not([class])) {
+      margin-block: 0;
+    }
+
+    /* ── Headings ───────────────────────────────────────────────────── */
+    &:where(h1, h2, h3, h4, h5, h6):where(:not([class])) {
+      color: var(--color-on-base);
+      font-weight: var(--heading-weight, 600);
+      text-wrap-style: balance;
+    }
+
+    &:where(h1:not([class])) {
+      font-size: 2.25em;
+      line-height: var(--heading-4xl-leading);
+      letter-spacing: var(--heading-4xl-tracking);
+    }
+
+    &:where(h2:not([class])) {
+      font-size: 1.5em;
+      line-height: var(--heading-2xl-leading);
+      letter-spacing: var(--heading-2xl-tracking);
+    }
+
+    &:where(h3:not([class])) {
+      font-size: 1.25em;
+      line-height: var(--heading-xl-leading);
+      letter-spacing: var(--heading-xl-tracking);
+    }
+
+    &:where(h4:not([class])) {
+      font-size: 1.125em;
+      line-height: var(--heading-lg-leading);
+      letter-spacing: var(--heading-lg-tracking);
+    }
+
+    &:where(h5:not([class]), h6:not([class])) {
+      font-size: 1em;
+      line-height: var(--heading-md-leading);
+      letter-spacing: var(--heading-md-tracking);
+    }
+
+    /* Arabic script joins its letters, and letter spacing pulls them apart. */
+    &:where(h1, h2, h3, h4, h5, h6):where(:not([class])):where(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(sd), :lang(ug), :dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+      letter-spacing: normal;
+    }
+
+    /* The base layer gives p and lists a size and leading of their own;
+       here they take the column's, so rich-text-sm and -lg scale them. */
+    &:where(p, ul, ol, menu, dl, blockquote, figure):where(:not([class])) {
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    &:where(p:not([class])) {
+      text-wrap-style: pretty;
+    }
+
+    /* ── Inline ─────────────────────────────────────────────────────── */
+    /* Underlined, so a link is told apart by more than its color
+       (WCAG 1.4.1); the underline thickens on hover, as link does. */
+    &:where(a:not([class])) {
+      color: var(--color-primary-text);
+      font-weight: 500;
+      text-decoration-line: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.2em;
+      transition: text-decoration-thickness 150ms;
+
+      @variant hover-enabled {
+        text-decoration-thickness: 2px;
+      }
+
+      &:focus-visible {
+        outline: var(--focus-ring-width) solid var(--color-ring);
+        outline-offset: var(--focus-ring-offset);
+        border-radius: 2px;
+      }
+
+      @variant motion-reduce {
+        transition: none;
+      }
+    }
+
+    &:where(strong:not([class]), b:not([class])) {
+      color: var(--color-on-base);
+      font-weight: 600;
+    }
+
+    &:where(:not(pre) > code:not([class])) {
+      padding-block: 0.125em;
+      padding-inline: 0.375em;
+      border-radius: calc(var(--border-radius) * 1.5);
+      background-color: var(--color-base-soft);
+      color: var(--color-on-base);
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+      font-size: 0.875em;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
+
+    &:where(kbd:not([class])) {
+      padding-block: 0.0625em;
+      padding-inline: 0.375em;
+      border: 1px solid var(--color-line);
+      border-block-end-width: 2px;
+      border-radius: calc(var(--border-radius) * 1.5);
+      background-color: var(--color-base);
+      color: var(--color-on-base);
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+      font-size: 0.8125em;
+    }
+
+    /* ── Code blocks ────────────────────────────────────────────────── */
+    &:where(pre:not([class])) {
+      overflow-x: auto;
+      padding-block: 1em;
+      padding-inline: 1.25em;
+      border: 1px solid var(--color-line);
+      border-radius: calc(var(--border-radius) * 3);
+      background-color: var(--color-base-sunken);
+      color: var(--color-on-base);
+      font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+      font-size: 0.875em;
+      line-height: 1.7;
+      direction: ltr;
+      text-align: left;
+      tab-size: 2;
+      white-space: pre;
+      scrollbar-width: thin;
+
+      &:focus-visible {
+        outline: var(--focus-ring-width) solid var(--color-ring);
+        outline-offset: var(--focus-ring-offset);
+      }
+    }
+
+    &:where(pre:not([class]) > code:not([class])) {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* ── Lists ──────────────────────────────────────────────────────── */
+    &:where(ul:not([class]), ol:not([class])) {
+      padding-inline-start: 1.5em;
+    }
+
+    &:where(ul:not([class])) {
+      list-style-type: disc;
+    }
+
+    &:where(ol:not([class])) {
+      list-style-type: decimal;
+    }
+
+    &:where(:is(ul, ol):not([class]) > li) {
+      padding-inline-start: 0.25em;
+    }
+
+    &:where(:is(ul, ol):not([class]) > li + li) {
+      margin-block-start: 0.375em;
+    }
+
+    &:where(:is(ul, ol):not([class]) > li)::marker {
+      color: var(--color-on-base-subtle);
+    }
+
+    /* A list or paragraph inside an item: closer than in the column. */
+    &:where(li > :is(ul, ol, p):not([class])) {
+      margin-block: 0.375em 0;
+    }
+
+    &:where(dt:not([class])) {
+      color: var(--color-on-base);
+      font-weight: 600;
+    }
+
+    &:where(dt:not([class]) + dd:not([class])) {
+      margin-block-start: 0.25em;
+    }
+
+    &:where(dd:not([class])) {
+      margin-inline-start: 1.5em;
+    }
+
+    &:where(dd:not([class]) + dt:not([class])) {
+      margin-block-start: 0.75em;
+    }
+
+    /* ── Quotes and rules ───────────────────────────────────────────── */
+    &:where(blockquote:not([class])) {
+      padding-inline-start: 1em;
+      border-inline-start: 3px solid var(--color-line);
+      color: var(--color-on-base-muted);
+    }
+
+    &:where(hr:not([class])) {
+      block-size: 0;
+      border: 0;
+      border-block-start: 1px solid var(--color-line);
+    }
+
+    /* ── Tables ─────────────────────────────────────────────────────── */
+    &:where(table:not([class])) {
+      inline-size: 100%;
+      border-collapse: collapse;
+      font-size: 0.875em;
+      line-height: 1.5;
+    }
+
+    &:where(table:not([class]) :is(th, td)) {
+      padding-block: 0.625em;
+      padding-inline: 0.75em;
+      border-block-end: 1px solid var(--color-line);
+      text-align: start;
+      vertical-align: top;
+    }
+
+    &:where(table:not([class]) th) {
+      color: var(--color-on-base);
+      font-weight: 600;
+    }
+
+    &:where(table:not([class]) :is(th, td):first-child) {
+      padding-inline-start: 0;
+    }
+
+    &:where(table:not([class]) :is(th, td):last-child) {
+      padding-inline-end: 0;
+    }
+
+    /* ── Media ──────────────────────────────────────────────────────── */
+    &:where(img:not([class]), video:not([class])) {
+      max-inline-size: 100%;
+      block-size: auto;
+      border-radius: calc(var(--border-radius) * 3);
+    }
+
+    &:where(figcaption:not([class])) {
+      margin-block-start: 0.75em;
+      color: var(--color-on-base-subtle);
+      font-size: 0.875em;
+      line-height: 1.45;
+    }
+  }
+
+  /* ── Flow: the direct children, whatever they are. After the element
+     rules, which reset a bare block's margins at the same weight. ─── */
+  & > :where(* + *) {
+    margin-block-start: var(--_rich-text-flow);
+  }
+
+  & > :where(* + h1, * + h2) {
+    margin-block-start: calc(var(--_rich-text-flow) * 2);
+  }
+
+  & > :where(* + h3, * + h4, * + h5, * + h6) {
+    margin-block-start: calc(var(--_rich-text-flow) * 1.5);
+  }
+
+  /* What follows a heading belongs to it. */
+  & > :where(h1, h2, h3, h4, h5, h6) + :where(*) {
+    margin-block-start: calc(var(--_rich-text-flow) * 0.6);
+  }
+}
+
+/* Smaller and larger text: everything inside scales with it. */
+@utility rich-text-sm {
+  --_rich-text-size: 0.875rem;
+  --_rich-text-leading: 1.7;
+}
+
+@utility rich-text-lg {
+  --_rich-text-size: 1.125rem;
+  --_rich-text-leading: 1.7;
+}
+
+/* Turns rich-text off for an element and everything inside it. The selectors
+   are in rich-text; the property only makes the utility exist. */
+@utility not-rich-text {
+  --_rich-text-off: 1;
+}

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Rich text**: `rich-text` styles long-form HTML that has no classes, such as Markdown, MDX and CMS output: headings sized in em of the text and set with the heading tokens, links underlined in the primary text color, inline code, `kbd`, code blocks, lists with markers in the subtle text color, quotes, rules, tables, images and captions. The blocks are spaced evenly, with more room above a heading than below it. Only elements without a class attribute are styled, so a `btn` or a `table` keeps its own look inside rich text. `not-rich-text` turns it off for an element and everything inside it, the inside of a `code-block` is left alone, and a `rich-text` inside either turns it back on, so an example renders as it would on its own page. `rich-text-sm` (14px) and `rich-text-lg` (18px) scale the whole column. It needs no typography plugin, follows the theme without an invert class, mirrors under `dir="rtl"`, and keeps normal letter spacing for headings in Arabic script.
+- **Code block**: `code-block` frames code, with an optional `code-block-header` (`code-block-title` and `code-block-actions`), an optional `code-block-preview` on a faint hatch for the rendered example, and `code-block-code` on the `pre`, which scrolls sideways on its own and reads left to right in a right-to-left page. `code-block-lines` numbers each `code-block-line` in CSS, so the numbers are never selected or copied. The syntax colors are theme tokens, `--color-code-comment`, `-keyword`, `-string`, `-number`, `-function`, `-tag`, `-attribute` and `-punctuation`, each set to a role's text color or a text tier and with a `text-code-*` utility, so highlighted code keeps 4.5:1 in every theme.
+
 ### Fixed
 
 - **App shell: the aside no longer covers the footer.** At the end of a page the sticky aside slid over the footer. Its column now runs beside the footer, like the sidebar's.

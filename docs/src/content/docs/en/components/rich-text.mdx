@@ -1,0 +1,240 @@
+---
+name: "Rich Text"
+heading: "Rich Text Component"
+description: "Tailwind CSS styles for long-form HTML without classes: Markdown, MDX and CMS output set in Frutjam's type scale and theme colors. Works with Django, HTMX, Laravel, React, and any stack."
+metaTitle: "Rich Text - CSS-Only Tailwind CSS Typography Component | Frutjam"
+metaDescription: "Style Markdown, MDX and CMS HTML with one Tailwind CSS class: headings, links, lists, code, quotes and tables in your theme. No typography plugin, RTL-ready."
+order: 0
+status: "new"
+related:
+  - "components/code-block"
+  - "components/table"
+  - "docs/typography"
+image: "https://cdn.frutjam.com/media/components/rich-text.webp"
+imageAlt: "Rich text component by Frutjam"
+createdAt: "2026-12-16T00:00:00+00:00"
+updatedAt: "2026-12-16T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+Tailwind CSS styles for long-form HTML without classes: Markdown, MDX and CMS output set in Frutjam's type scale and theme colors. Works with Django, HTMX, Laravel, React, and any stack.
+
+Rich text is for HTML you don't write by hand: a blog post rendered from Markdown, an MDX page, a CMS field, a help article. Put `rich-text` on the element that holds it, and the headings, paragraphs, links, lists, inline code, code blocks, quotes, tables and images inside take Frutjam's heading tokens, text colors and surfaces, spaced evenly down the column. It needs no typography plugin: it is the plugin-free alternative to `prose prose-frutjam`, and it follows the theme, light or dark, without an invert class.
+
+CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Meets WCAG 2.2 AA for contrast, focus and target size (1.4.3, 1.4.11, 2.4.7, 2.4.11, 2.5.8), verified by automated tests.
+
+<DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
+
+| Class | Type | Description |
+| --- | --- | --- |
+| rich-text | <span class="badge badge-xs">Base</span> | Styles the elements without a class inside it, and spaces the blocks that are its direct children |
+| rich-text-sm | <span class="badge badge-xs badge-info badge-soft">Size</span> | 14px text; headings and spacing scale with it |
+| rich-text-lg | <span class="badge badge-xs badge-info badge-soft">Size</span> | 18px text; headings and spacing scale with it |
+| not-rich-text | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Turns rich-text off for an element and everything inside it |
+
+</DocTable>
+
+## Basic Usage
+
+Wrap the content in an element with `rich-text`. Only elements without a class attribute are styled, so the markup a Markdown renderer writes needs nothing added.
+
+<Snippet>
+
+```html
+<article class="rich-text max-w-prose">
+  <h2>Getting started</h2>
+  <p>Install the package with <code>npm i -D frutjam</code>, then add it to your stylesheet. Read the <a href="#">installation guide</a> for the other build tools.</p>
+  <ul>
+    <li>Works with any template language</li>
+    <li>Follows the theme, light or dark</li>
+  </ul>
+  <blockquote>
+    <p>Rich text styles the markup you already have.</p>
+  </blockquote>
+  <h3>Configuration</h3>
+  <p>Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search the docs.</p>
+</article>
+```
+
+```jsx
+<article className="rich-text max-w-prose">
+  <h2>Getting started</h2>
+  <p>Install the package with <code>npm i -D frutjam</code>, then add it to your stylesheet. Read the <a href="#">installation guide</a> for the other build tools.</p>
+  <ul>
+    <li>Works with any template language</li>
+    <li>Follows the theme, light or dark</li>
+  </ul>
+  <blockquote>
+    <p>Rich text styles the markup you already have.</p>
+  </blockquote>
+  <h3>Configuration</h3>
+  <p>Press <kbd>Ctrl</kbd> + <kbd>K</kbd> to search the docs.</p>
+</article>
+```
+
+</Snippet>
+
+## Sizes
+
+The default size is the body size, 16px. `rich-text-sm` sets 14px and `rich-text-lg` 18px; headings, code and the space between blocks are all in em, so the whole column scales with the text.
+
+<Snippet>
+
+```html
+<article class="rich-text rich-text-sm max-w-prose">
+  <h3>Release notes</h3>
+  <p>Small text for a sidebar, a comment or a changelog entry.</p>
+</article>
+<article class="rich-text rich-text-lg max-w-prose">
+  <h3>Release notes</h3>
+  <p>Large text for a landing page or a long read.</p>
+</article>
+```
+
+```jsx
+<article className="rich-text rich-text-sm max-w-prose">
+  <h3>Release notes</h3>
+  <p>Small text for a sidebar, a comment or a changelog entry.</p>
+</article>
+<article className="rich-text rich-text-lg max-w-prose">
+  <h3>Release notes</h3>
+  <p>Large text for a landing page or a long read.</p>
+</article>
+```
+
+</Snippet>
+
+## Lists and Tables
+
+Bulleted and numbered lists get their markers in the subtle text color, and a bare table gets a line under each row. A list or paragraph inside a list item sits closer than the blocks of the column.
+
+<Snippet>
+
+```html
+<article class="rich-text max-w-prose w-full">
+  <ol>
+    <li>Install the package</li>
+    <li>Add the plugin to your stylesheet</li>
+    <li>Pick a theme</li>
+  </ol>
+  <table>
+    <thead>
+      <tr><th>Option</th><th>Default</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>prefix</td><td>none</td></tr>
+      <tr><td>themes</td><td>snowberry, darkberry</td></tr>
+    </tbody>
+  </table>
+</article>
+```
+
+```jsx
+<article className="rich-text max-w-prose w-full">
+  <ol>
+    <li>Install the package</li>
+    <li>Add the plugin to your stylesheet</li>
+    <li>Pick a theme</li>
+  </ol>
+  <table>
+    <thead>
+      <tr><th>Option</th><th>Default</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>prefix</td><td>none</td></tr>
+      <tr><td>themes</td><td>snowberry, darkberry</td></tr>
+    </tbody>
+  </table>
+</article>
+```
+
+</Snippet>
+
+## Components Inside Rich Text
+
+An element with a class belongs to its component and keeps that look inside rich text: a `btn` link is a button, not an underlined link, and a `table` is a Frutjam table. The blocks that are direct children are still spaced by the column, classed or not.
+
+`not-rich-text` turns rich text off for an element and everything inside it, for a live example or a widget whose bare elements must stay as they are. The inside of a [code block](/components/code-block) is left alone without it. A `rich-text` inside either of them turns it back on, so an example of rich text renders as it would on its own page.
+
+<Snippet>
+
+```html
+<article class="rich-text max-w-prose">
+  <p>Ready to try it?</p>
+  <a href="#" class="btn btn-primary btn-sm">Get started</a>
+  <div class="not-rich-text">
+    <p>This paragraph keeps the page's own styles.</p>
+  </div>
+</article>
+```
+
+```jsx
+<article className="rich-text max-w-prose">
+  <p>Ready to try it?</p>
+  <a href="#" className="btn btn-primary btn-sm">Get started</a>
+  <div className="not-rich-text">
+    <p>This paragraph keeps the page's own styles.</p>
+  </div>
+</article>
+```
+
+</Snippet>
+
+## Right-to-Left and Arabic Text
+
+Lists, quotes and tables use logical properties, so they mirror in a right-to-left page. Headings keep normal letter spacing in Arabic script and right-to-left text, where tracking would pull joined letters apart. Code blocks always read left to right.
+
+<Snippet>
+
+```html
+<article class="rich-text max-w-prose" dir="rtl" lang="ar">
+  <h3>البدء</h3>
+  <p>ثبّت الحزمة باستخدام <code>npm i -D frutjam</code>.</p>
+  <ul>
+    <li>يعمل مع أي لغة قوالب</li>
+    <li>يتبع السمة، فاتحة أو داكنة</li>
+  </ul>
+</article>
+```
+
+```jsx
+<article className="rich-text max-w-prose" dir="rtl" lang="ar">
+  <h3>البدء</h3>
+  <p>ثبّت الحزمة باستخدام <code>npm i -D frutjam</code>.</p>
+  <ul>
+    <li>يعمل مع أي لغة قوالب</li>
+    <li>يتبع السمة، فاتحة أو داكنة</li>
+  </ul>
+</article>
+```
+
+</Snippet>
+
+## Markdown, MDX and CMS Content
+
+Put the class on the element the rendered HTML goes into. In React, that is the element around the MDX content or the HTML from your CMS.
+
+<Snippet view="code">
+
+```jsx
+export function Post({ html }) {
+  return <article className="rich-text max-w-prose" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+```
+
+</Snippet>
+
+In a Django or Jinja template, wrap the rendered field the same way.
+
+<Snippet view="code">
+
+```html
+<article class="rich-text max-w-prose">
+  {{ post.body|safe }}
+</article>
+```
+
+</Snippet>
