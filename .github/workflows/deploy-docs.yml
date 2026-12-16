@@ -18,13 +18,19 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # Shared by both deploy workflows (frutjam.com and next.frutjam.com), so
+    # they queue for the server instead of connecting to it at the same time.
+    # Not cancelled: a deploy already writing to Hostinger finishes.
+    concurrency:
+      group: hostinger-deploy
+      cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           # The IndexNow step below compares this push against the one before it.
           fetch-depth: 0
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
@@ -91,6 +97,7 @@ jobs:
           KEY: ${{ secrets.HOSTINGER_SSH_KEY }}
           HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
           PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
+          KNOWN_HOSTS: ${{ secrets.HOSTINGER_SSH_KNOWN_HOSTS }}
         run: |
           mkdir -p ~/.ssh
           printf '%s\n' "$KEY" > ~/.ssh/deploy_key
@@ -105,16 +112,33 @@ jobs:
           fi
           echo "key loaded: $(ssh-keygen -l -f ~/.ssh/deploy_key | cut -d' ' -f1-2)"
 
-          # Pinning the host key means a changed fingerprint fails the deploy
-          # rather than being accepted silently.
-          echo "scanning ${HOST}:${PORT:-22}"
-          if ! ssh-keyscan -T 15 -p "${PORT:-22}" -H "$HOST" >> ~/.ssh/known_hosts; then
-            echo "Could not read a host key from ${HOST}:${PORT:-22}."
-            echo "Check HOSTINGER_SSH_HOST and HOSTINGER_SSH_PORT (Hostinger"
-            echo "usually listens on 65002, not 22) and that SSH access is"
-            echo "switched on in hPanel."
-            exit 1
+          # HOSTINGER_SSH_KNOWN_HOSTS pins the server's host key: a changed key
+          # fails the upload instead of being trusted, and no scan is needed.
+          if [ -n "$KNOWN_HOSTS" ]; then
+            printf '%s\n' "$KNOWN_HOSTS" >> ~/.ssh/known_hosts
+            echo "host key pinned by HOSTINGER_SSH_KNOWN_HOSTS"
+            exit 0
           fi
+
+          # Without it the key is read from the server on every run. A shared
+          # host can be slow to answer or drop a burst of new connections (two
+          # deploys at once), so one silent timeout is not the end of a deploy.
+          echo "scanning ${HOST}:${PORT:-22} (set HOSTINGER_SSH_KNOWN_HOSTS to pin the key instead)"
+          for attempt in 1 2 3; do
+            if ssh-keyscan -T 20 -p "${PORT:-22}" -H "$HOST" > /tmp/host_keys 2> /tmp/keyscan.log && [ -s /tmp/host_keys ]; then
+              cat /tmp/host_keys >> ~/.ssh/known_hosts
+              echo "host key read on attempt $attempt"
+              exit 0
+            fi
+            echo "attempt $attempt: no host key from ${HOST}:${PORT:-22} $(grep -v '^#' /tmp/keyscan.log | tr '\n' ' ')"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 30)); fi
+          done
+          echo "::error::No SSH answer from ${HOST}:${PORT:-22} after three tries."
+          echo "If the site answers but SSH does not: check that SSH access is on in"
+          echo "hPanel (Advanced > SSH Access), that HOSTINGER_SSH_HOST and"
+          echo "HOSTINGER_SSH_PORT match what it shows (Hostinger listens on 65002,"
+          echo "not 22), and that the server is not blocking GitHub's runners."
+          exit 1
 
       - name: Check the destination exists
         env:
@@ -123,7 +147,7 @@ jobs:
           PORT: ${{ secrets.HOSTINGER_SSH_PORT }}
           REMOTE: ${{ secrets.HOSTINGER_REMOTE_PATH }}
         run: |
-          ssh_do() { ssh -i ~/.ssh/deploy_key -p "${PORT:-22}" "$USER@$HOST" "$@"; }
+          ssh_do() { ssh -o ConnectTimeout=30 -i ~/.ssh/deploy_key -p "${PORT:-22}" "$USER@$HOST" "$@"; }
 
           # rsync creates the last directory but not the ones above it, and
           # reports the whole path as missing either way. The path is a secret,
@@ -151,9 +175,17 @@ jobs:
         run: |
           # --delete removes files the build no longer produces; the trailing
           # slash on the source copies the contents rather than the directory.
-          rsync -az --delete --omit-dir-times --no-perms \
-            -e "ssh -i ~/.ssh/deploy_key -p ${PORT:-22} -o StrictHostKeyChecking=yes" \
-            docs/dist/ "$USER@$HOST:$REMOTE/"
+          # rsync is idempotent, so a dropped connection is simply tried again.
+          for attempt in 1 2 3; do
+            if rsync -az --delete --omit-dir-times --no-perms --timeout=120 \
+                -e "ssh -o ConnectTimeout=30 -o ServerAliveInterval=15 -i ~/.ssh/deploy_key -p ${PORT:-22} -o StrictHostKeyChecking=yes" \
+                docs/dist/ "$USER@$HOST:$REMOTE/"; then
+              exit 0
+            fi
+            echo "upload attempt $attempt failed"
+            if [ "$attempt" -lt 3 ]; then sleep $((attempt * 30)); fi
+          done
+          exit 1
 
       - name: Verify the site answers
         env:
