@@ -20,17 +20,21 @@ export function migrateText(src, path, rules) {
 
 /**
  * The version decides the onlyFrom2x entries: run them on a 2.x project
- * (or with --from 2), skip them on 3.x and when the version is unknown, as
- * their 2.x names are valid 3.0 classes and a guess would rewrite 3.0 code.
+ * (or with --from 2), skip them on 4.x and when the version is unknown, as
+ * their 2.x names are valid 4.0 classes and a guess would rewrite 4.0 code.
+ *
+ * frutjam 3.0.0 on npm is 2.x code, published by mistake: a project on it is
+ * a 2.x project.
  */
 export function planRun({ cwd = process.cwd(), from = null, prefix = null, skip = [] } = {}) {
   const version = detectVersion(cwd)
   let from2x
   if (from != null) {
-    if (!/^[23](\.|$)/.test(String(from))) throw new UsageError(`--from takes 2 or 3, not ${from}`)
+    if (/^3(\.|$)/.test(String(from))) throw new UsageError("--from takes 2 or 4, not 3: frutjam 3.0.0 was 2.x code published by mistake, so a project on it is on 2.x; use --from 2")
+    if (!/^[24](\.|$)/.test(String(from))) throw new UsageError(`--from takes 2 or 4, not ${from}`)
     from2x = String(from).startsWith("2")
   } else {
-    from2x = version.major != null && version.major < 3
+    from2x = version.major != null && version.major < 4
   }
   let pfx
   if (prefix != null) {

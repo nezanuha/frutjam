@@ -263,7 +263,7 @@ export class FileScan {
       const text = out(entry.new)
       this.replace(t.start, t.end, escape ? escape(text) : text, entry)
     } else if (d.action === "remove") {
-      if (where === "selector") flag(`${t.text} is removed in 3.0, so this selector no longer matches.`, true)
+      if (where === "selector") flag(`${t.text} is removed in 4.0, so this selector no longer matches.`, true)
       else this.removeToken(t, entry)
     } else if (d.action === "hoist") {
       if (where === "selector" || where === "apply") flag(`${t.text} becomes ${out(entry.new)}, set once on the .rating (or on a rating-item outside one). A ${where === "apply" ? "@apply" : "selector"} cannot be moved for you.`)
@@ -1167,7 +1167,7 @@ export class FileScan {
     const m = p && this.match(p)
     if (!m || m.entry.check === false) return
     const now = m.entry.new ? formatToken({ ...p, base: m.prefix + m.entry.new }) : null
-    this.note(t.start, { action: "string", check: false, old: t.text, new: now, family: m.entry.family, message: "A class in a CSS module is a local name: left unchanged. If it styles the Frutjam class, write it as :global(.name) with the 3.0 name." })
+    this.note(t.start, { action: "string", check: false, old: t.text, new: now, family: m.entry.family, message: "A class in a CSS module is a local name: left unchanged. If it styles the Frutjam class, write it as :global(.name) with the 4.0 name." })
   }
 
   // ── Markdown ───────────────────────────────────────────────────────────

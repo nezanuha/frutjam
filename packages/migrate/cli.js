@@ -13,7 +13,7 @@ import { loadMap } from "./map.js"
 
 export const HELP = `Usage: npx frutjam migrate [paths...] [options]
 
-Rewrites Frutjam 2.x class names, utilities and CSS variables for 3.0, from
+Rewrites Frutjam 2.x class names, utilities and CSS variables for 4.0, from
 the rename map that ships with this version. Reads the current directory
 when no path is given; node_modules, dist, build output and files git
 ignores are skipped.
@@ -22,7 +22,7 @@ Options:
   --dry-run          show the changes as a diff and write nothing
   --check            list the 2.x names left, with file:line, and exit 1
                      if there are any (for CI)
-  --from <2|3>       the version the project is migrating from. Default: the
+  --from <2|4>       the version the project is migrating from. Default: the
                      frutjam version in the lockfile or package.json
   --prefix <p>       the plugin's prefix. Default: read from
                      @plugin "frutjam" { prefix: … } in the stylesheets
@@ -34,7 +34,7 @@ Options:
   -h, --help         show this help
 `
 
-// A 3.x project that still holds names 3.0 removed was probably upgraded
+// A 4.x project that still holds names 4.0 removed was probably upgraded
 // before it was migrated: say so, but leave the decision to the reader.
 const NOT_MIGRATED = "2.x names were found, so this project may not have been migrated yet. If so, run again with --from 2 to rewrite the skipped names too."
 
@@ -71,16 +71,18 @@ export function parseArgs(argv) {
 export function report(run, { mode, verbose }) {
   const out = []
   const { version, from, from2x, prefix, rules } = run
-  out.push(`frutjam migrate: 2.x → 3.0${mode === "dry-run" ? " (dry run: nothing is written)" : mode === "check" ? " (check)" : ""}`)
-  const found = version.version ? `frutjam ${version.version} in ${version.source}` : "no frutjam version found in a lockfile or package.json"
+  out.push(`frutjam migrate: 2.x → 4.0${mode === "dry-run" ? " (dry run: nothing is written)" : mode === "check" ? " (check)" : ""}`)
+  const found = version.version
+    ? `frutjam ${version.version} in ${version.source}${version.major === 3 ? ", which is 2.x code: 3.0.0 was published by mistake" : ""}`
+    : "no frutjam version found in a lockfile or package.json"
   const reason = from != null ? `--from ${from}` : found
-  out.push(`  from:   ${from2x ? "2.x" : "3.x"} (${reason})`)
+  out.push(`  from:   ${from2x ? "2.x" : "4.x"} (${reason})`)
   out.push(`  prefix: ${prefix.prefix ? `${prefix.prefix} (${prefix.source})` : "none"}`)
   if (rules.versionSkipped.size) {
     const names = [...rules.versionSkipped].map(([family, olds]) => (olds.length === 1 ? olds[0] : olds.length > 4 ? `${family} (${olds[0]}, ${olds[1]} … ${olds.length} names)` : `${family} (${olds.join(", ")})`))
     out.push("")
     out.push(`Skipped: ${names.join("; ")}.`)
-    out.push(`  Their 2.x names are also valid 3.0 names with another meaning, and ${version.major >= 3 ? "this project is on 3.x" : from != null ? "--from 3 says the project is on 3.x" : "the version is unknown"}, so rewriting them could change 3.0 code. If the project has not been migrated yet, run again with --from 2.`)
+    out.push(`  Their 2.x names are also valid 4.0 names with another meaning, and ${version.major >= 4 ? "this project is on 4.x" : from != null ? "--from 4 says the project is on 4.x" : "the version is unknown"}, so rewriting them could change 4.0 code. If the project has not been migrated yet, run again with --from 2.`)
   }
   if (rules.skip.length) out.push(`Skipped by --skip: ${rules.skip.join(", ")}.`)
 
@@ -101,7 +103,7 @@ export function report(run, { mode, verbose }) {
 
   if (mode === "check") {
     const left = []
-    for (const f of run.files) for (const c of f.changes) if (c.check) left.push({ ...c, path: f.path, text: !c.from ? `add ${c.to}` : c.moved ? `${c.from} → ${c.moved} on the .rating` : c.to ? `${c.from} → ${c.to}` : `${c.from} (removed in 3.0)` })
+    for (const f of run.files) for (const c of f.changes) if (c.check) left.push({ ...c, path: f.path, text: !c.from ? `add ${c.to}` : c.moved ? `${c.from} → ${c.moved} on the .rating` : c.to ? `${c.from} → ${c.to}` : `${c.from} (removed in 4.0)` })
     for (const x of decisions) if (x.check) left.push({ ...x, text: `${x.old}: ${x.message}` })
     left.sort((a, b) => a.path.localeCompare(b.path) || a.pos - b.pos)
     out.push("")
@@ -136,7 +138,7 @@ export function report(run, { mode, verbose }) {
     for (const x of items) byMessage.set(x.message, [...(byMessage.get(x.message) ?? []), x])
     for (const [message, xs] of byMessage) {
       out.push(`  ${message}`)
-      for (const x of xs) out.push(`    ${at(x)}  ${x.old}${x.action === "string" || x.action === "prose" ? ` (3.0: ${x.new ?? "removed"})` : ""}`)
+      for (const x of xs) out.push(`    ${at(x)}  ${x.old}${x.action === "string" || x.action === "prose" ? ` (4.0: ${x.new ?? "removed"})` : ""}`)
     }
   }
   grouped(decisions.filter((x) => x.check), `Left as they are, for you to change (${decisions.filter((x) => x.check).length}):`)

@@ -1,5 +1,5 @@
 /**
- * `npx frutjam migrate`, the 2.x → 3.0 codemod (packages/migrate).
+ * `npx frutjam migrate`, the 2.x → 4.0 codemod (packages/migrate).
  *
  * The fixtures in scripts/fixtures/migrate/input hold one file per type the
  * codemod reads: HTML, Django, Jinja, Blade, JSX, TSX, JS, Vue, Svelte, Astro,
@@ -11,7 +11,7 @@
  *   UPDATE_FIXTURES=1 node --test scripts/migrate.test.mjs
  *
  * The CLI tests run it on throwaway projects: dry run, check, write, a second
- * run, the version gate (a 3.x project keeps the names 3.0 reuses), version
+ * run, the version gate (a 4.x project keeps the names 4.0 reuses), version
  * detection from every lockfile, prefix detection and the options. The last
  * test fails while the tables scripts/docs-from-map.mjs writes into the
  * migration guide and the shapes page are older than the map.
@@ -141,7 +141,7 @@ test("a 2.x project: dry run, check, write, then a second run", () => {
   const check = run(dir, "--check")
   assert.equal(check.code, 1)
   assert.match(check.out, /^ {2}page\.html:9:14 {2}surface-1 → surface-soft$/m)
-  assert.match(check.out, /^ {2}page\.html:34:23 {2}input-outline \(removed in 3\.0\)$/m)
+  assert.match(check.out, /^ {2}page\.html:34:23 {2}input-outline \(removed in 4\.0\)$/m)
   assert.match(check.out, /^ {2}page\.html:17:21 {2}add rating-warning$/m)
   assert.match(check.out, /^ {2}page\.html:30:23 {2}para-2xl: para-2xl is removed\./m)
   assert.deepEqual(sources(dir), before, "--check wrote a file")
@@ -170,7 +170,7 @@ test("a 2.x project: dry run, check, write, then a second run", () => {
   assert.match(verbose.out, /Notes \(\d+\):\n {2}Mentioned in prose/)
 })
 
-// 3.0 code that uses the names 3.0 took back or gave a new meaning.
+// 4.0 code that uses the names 4.0 took back or gave a new meaning.
 const V3_PAGE = `<p class="text-base">1rem body text</p>
 <div class="bg-neutral-100 text-neutral-900">Tailwind's neutral</div>
 <img class="mask-circle" src="a.png" alt="">
@@ -179,15 +179,15 @@ const V3_PAGE = `<p class="text-base">1rem body text</p>
 <button class="btn btn-rounded">12px corners</button>
 `
 
-test("an already migrated project on 3.x: a second run changes nothing", () => {
+test("an already migrated project on 4.x: a second run changes nothing", () => {
   const migrated = Object.fromEntries(plain.map((f) => [f.rel, read(join(EXPECTED, f.rel))]))
-  const dir = project({ ...app("3.0.0"), ...migrated, "v3.html": V3_PAGE })
+  const dir = project({ ...app("4.0.0"), ...migrated, "v3.html": V3_PAGE })
 
   const second = run(dir)
   assert.equal(second.code, 0, second.err)
-  assert.match(second.out, /from: {3}3\.x \(frutjam 3\.0\.0 in package-lock\.json\)/)
+  assert.match(second.out, /from: {3}4\.x \(frutjam 4\.0\.0 in package-lock\.json\)/)
   assert.match(second.out, /Skipped: text-base; neutral-steps \(bg-neutral-50, bg-neutral-100 … \d+ names\); mask-circle; shapes \(alert-rounded, badge-rounded, btn-rounded\)\./)
-  assert.match(second.out, /this project is on 3\.x, so rewriting them could change 3\.0 code/)
+  assert.match(second.out, /this project is on 4\.x, so rewriting them could change 4\.0 code/)
   assert.match(second.out, /Changed 0 files/)
   assert.doesNotMatch(second.out, /may not have been migrated/)
   assert.equal(read(join(dir, "v3.html")), V3_PAGE)
@@ -200,8 +200,8 @@ test("an already migrated project on 3.x: a second run changes nothing", () => {
   assert.match(from2.out, /\+<div class="alert alert-pill">/)
 })
 
-test("a 3.x project that was never migrated: the other families run, and it says so", () => {
-  const dir = project({ ...app("3.0.0"), "page.html": `<div class="surface-1 alert alert-rounded">Hi</div>\n` })
+test("a 4.x project that was never migrated: the other families run, and it says so", () => {
+  const dir = project({ ...app("4.0.0"), "page.html": `<div class="surface-1 alert alert-rounded">Hi</div>\n` })
   const r = run(dir)
   assert.equal(read(join(dir, "page.html")), `<div class="surface-soft alert alert-rounded">Hi</div>\n`)
   assert.match(r.out, /may not have been migrated yet\. If so, run again with --from 2/)
@@ -209,17 +209,37 @@ test("a 3.x project that was never migrated: the other families run, and it says
   assert.equal(check.code, 0)
 })
 
-test("--from 3 and an unknown version skip the reused names too", () => {
+test("--from 4 and an unknown version skip the reused names too", () => {
   const unknown = project({ "package.json": JSON.stringify({ name: "app" }), "v3.html": V3_PAGE })
   const r = run(unknown)
   assert.match(r.out, /no frutjam version found in a lockfile or package\.json/)
-  assert.match(r.out, /the version is unknown, so rewriting them could change 3\.0 code/)
+  assert.match(r.out, /the version is unknown, so rewriting them could change 4\.0 code/)
   assert.equal(read(join(unknown, "v3.html")), V3_PAGE)
 
   const pinned = project({ ...app("2.5.1"), "v3.html": V3_PAGE })
-  const from3 = run(pinned, "--from", "3")
-  assert.match(from3.out, /--from 3 says the project is on 3\.x/)
+  const from4 = run(pinned, "--from", "4")
+  assert.match(from4.out, /--from 4 says the project is on 4\.x/)
   assert.equal(read(join(pinned, "v3.html")), V3_PAGE)
+})
+
+// frutjam 3.0.0 on npm is 2.x code, published by mistake (CHANGELOG, 4.0.0-beta.1).
+test("a project on frutjam 3.0.0 is a 2.x project: the reused names are rewritten", () => {
+  const dir = project({ ...app("3.0.0"), "page.html": `<div class="surface-1 alert alert-rounded">Hi</div>\n` })
+  const r = run(dir)
+  assert.equal(r.code, 0, r.err)
+  assert.match(r.out, /from: {3}2\.x \(frutjam 3\.0\.0 in package-lock\.json, which is 2\.x code: 3\.0\.0 was published by mistake\)/)
+  assert.doesNotMatch(r.out, /Skipped:/)
+  assert.equal(read(join(dir, "page.html")), `<div class="surface-soft alert alert-pill">Hi</div>\n`)
+
+  // A package.json range that names 3 is the same release.
+  const range = project({ "package.json": JSON.stringify({ name: "app", dependencies: { frutjam: "^3.0.0" } }), "page.html": `<div class="alert alert-rounded">Hi</div>\n` })
+  run(range)
+  assert.equal(read(join(range, "page.html")), `<div class="alert alert-pill">Hi</div>\n`)
+
+  // --from 3 is refused rather than guessed at.
+  const from3 = run(dir, "--from", "3")
+  assert.equal(from3.code, 2)
+  assert.match(from3.err, /--from takes 2 or 4, not 3: frutjam 3\.0\.0 was 2\.x code published by mistake/)
 })
 
 test("the version comes from the lockfile, node_modules or package.json", () => {
@@ -284,7 +304,7 @@ test("--skip, --ignore, paths and usage errors", () => {
 
   for (const [args, message] of [
     [["--skip", "nope"], /unknown family nope/],
-    [["--from", "4"], /--from takes 2 or 3/],
+    [["--from", "5"], /--from takes 2 or 4/],
     [["--frm", "2"], /unknown option --frm/],
     [["--from"], /--from needs a value/],
     [["missing"], /no such file or directory: missing/],

@@ -1,6 +1,6 @@
 /**
  * The lookup tables one run uses, built from rename-map.json and the run's
- * options: which families are skipped (--skip, or a 3.x project), and the
+ * options: which families are skipped (--skip, or a 4.x project), and the
  * plugin prefix that class-type names carry.
  */
 import { expandMap, loadMap } from "./map.js"

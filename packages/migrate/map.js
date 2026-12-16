@@ -1,5 +1,5 @@
 /**
- * The 2.x → 3.0 rename map (rename-map.json), expanded.
+ * The 2.x → 4.0 rename map (rename-map.json), expanded.
  *
  * The JSON keeps patterns short: `{util}-neutral-{step}` stands for every
  * color utility on every step. expandMap() turns each entry into the concrete
