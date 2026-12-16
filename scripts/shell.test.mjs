@@ -319,12 +319,35 @@ test('header, sidebar and aside stay put while the page scrolls, and the sidebar
         else t.diagnostic(`${at} a wheel starting at the end of the sidebar scrolled the page (overscroll-behavior ${own.overscroll || 'unsupported'})`);
       }
 
+      // At the end of the page the sticky columns sit beside the footer,
+      // never over it: a sticky box is held in the shell, not in its row.
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(50);
+      const end = await page.evaluate(LAYOUT);
+      for (const name of ['sidebar', 'aside']) {
+        const s = end.slots[name], f = end.slots.footer;
+        const overlap = Math.min(s.r, f.r) - Math.max(s.x, f.x) > 1 && Math.min(s.y + s.h, f.y + f.h) - Math.max(s.y, f.y) > 1;
+        if (overlap) failures.push(`${at} at the end of the page the ${name} covers the footer (${name} ${s.x}..${s.r} × ${s.y}..${s.y + s.h}, footer ${f.x}..${f.r} × ${f.y}..${f.y + f.h})`);
+      }
+
       // An anchor lands below the sticky header.
       await page.evaluate(() => window.scrollTo(0, 0));
       await page.click('[data-main-link]');
       await page.waitForTimeout(100);
       const anchor = await page.evaluate(() => document.getElementById('access').getBoundingClientRect().top);
       if (anchor < TOKEN.header) failures.push(`${at} #access landed under the header (top ${anchor})`);
+
+      // So does a link that Tab reaches above the fold (WCAG 2.4.11). Tab
+      // scrolls it into view in every engine; focus() does not in WebKit, so
+      // do what Tab does.
+      await page.evaluate(() => window.scrollTo(0, 2000));
+      const tabbed = await page.evaluate(() => {
+        const a = document.querySelector('[data-main-link]');
+        a.focus();
+        a.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        return a.getBoundingClientRect().top;
+      });
+      if (tabbed < TOKEN.header) failures.push(`${at} a link focused above the fold landed under the header (top ${tabbed})`);
       await ctx.close();
     }
     report('sticky failures', failures);

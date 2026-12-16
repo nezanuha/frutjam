@@ -1184,6 +1184,16 @@ describe("app shell and navigation", () => {
     expect(rtl("--_drawer-direction")).toContain(".drawer-content -1")
   })
 
+  it("pads the document under its sticky header, for anchors and focus alike", async () => {
+    const out = await buildWith({ prefix: "fj" }, "fj-app-shell fj-app-shell-header fj-app-shell-main")
+    const pad = declsWithSelectors(out, "scroll-padding-block-start")
+    expect(pad.map(d => d.value)).toContain("calc(var(--app-shell-header, 4rem) + 1rem)")
+    // On html, the element that scrolls, whatever the root option scopes the tokens to.
+    expect(pad.some(d => d.chain.some(s => s.includes("html:has(") && s.includes(".fj-app-shell-header")))).toBe(true)
+    // The anchor offset is the root's alone now, not added to a scroll-margin.
+    expect(declsWithSelectors(out, "scroll-margin-block-start").filter(d => d.chain.some(s => s.includes("app-shell")))).toEqual([])
+  })
+
   it("the Tailwind JS plugin registers the new classes, prefixed with the prefix option", async () => {
     const plugin = (await import("frutjam")).default
     const collect = (opts) => {

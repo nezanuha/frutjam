@@ -35,6 +35,15 @@
     --_app-shell-drawer-from: 100%;
   }
 
+  /* The document scrolls under the sticky header, so whatever the browser
+     scrolls into view (an anchor jump, or Tab or find-in-page reaching
+     something above the fold) stops below the header, not under it
+     (WCAG 2.4.11). On html, the element that scrolls, even when the tokens
+     are scoped to another root (the root option): hence the fallback. */
+  html:has(& > .app-shell-header) {
+    scroll-padding-block-start: calc(var(--app-shell-header, 4rem) + 1rem);
+  }
+
   &:has(> .app-shell-sidebar) {
     --_app-shell-sidebar-column: var(--app-shell-sidebar);
   }
@@ -42,11 +51,14 @@
   @variant lg {
     grid-template-columns: var(--_app-shell-sidebar-column) minmax(0, 1fr) var(--_app-shell-aside-column);
     grid-template-rows: auto var(--app-shell-header) 1fr auto;
+    /* The sidebar and the aside run beside the footer too: they are sticky,
+       and a sticky box is held inside the shell, not its row, so in a row of
+       their own they would slide over the footer at the end of the page. */
     grid-template-areas:
       "banner  banner banner"
       "header  header header"
       "sidebar main   aside"
-      "sidebar footer footer";
+      "sidebar footer aside";
   }
 
   @variant xl {
@@ -73,7 +85,7 @@
         "banner  banner banner"
         "sidebar header header"
         "sidebar main   aside"
-        "sidebar footer footer";
+        "sidebar footer aside";
     }
 
     & > .app-shell-sidebar {
@@ -228,11 +240,6 @@
   min-inline-size: 0;
   padding-block: 1.5rem 3rem;
   padding-inline: var(--_app-shell-gutter, var(--app-shell-gutter));
-
-  /* An anchor jump lands below the sticky header, not under it. */
-  & :where([id]) {
-    scroll-margin-block-start: calc(var(--app-shell-header) + 1rem);
-  }
 }
 
 /* Its blocks (a table of contents, a panel under it) are divided by a line. */
