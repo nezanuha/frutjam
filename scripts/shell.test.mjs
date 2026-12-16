@@ -300,6 +300,25 @@ test('header, sidebar and aside stay put while the page scrolls, and the sidebar
       if (own.moved) failures.push(`${at} scrolling the sidebar moved the page`);
       if (own.overscroll !== 'contain' && (await page.evaluate(() => CSS.supports('overscroll-behavior', 'contain')))) failures.push(`${at} the sidebar nav lets scrolling chain to the page (${own.overscroll})`);
 
+      // Their scrollbars are thin, in the theme's strong line color on a
+      // clear track, where the browser has scrollbar-color. (Playwright's
+      // headless Firefox hides every scrollbar, so its width reads none.)
+      const bars = await page.evaluate(() => {
+        if (!CSS.supports('scrollbar-color', 'red transparent')) return null;
+        const probe = document.createElement('i');
+        probe.style.color = 'var(--color-line-strong)';
+        document.body.append(probe);
+        const thumb = getComputedStyle(probe).color;
+        probe.remove();
+        const of = (s) => getComputedStyle(document.querySelector(`[data-slot=${s}]`));
+        return { thumb, sidebar: { width: of('sidebar').scrollbarWidth, color: of('sidebar').scrollbarColor }, aside: { width: of('aside').scrollbarWidth, color: of('aside').scrollbarColor } };
+      });
+      for (const name of bars ? ['sidebar', 'aside'] : []) {
+        const bar = bars[name];
+        if (bar.color !== `${bars.thumb} rgba(0, 0, 0, 0)`) failures.push(`${at} the ${name}'s scrollbar is ${bar.color}, not ${bars.thumb} on a clear track`);
+        if (bar.width !== 'thin' && !(engine === 'firefox' && bar.width === 'none')) failures.push(`${at} the ${name}'s scrollbar is ${bar.width}, not thin`);
+      }
+
       // A wheel at the end of the nav must not carry on into the page.
       const nav = await page.evaluate(() => {
         const n = document.querySelector('[data-part=nav]');
