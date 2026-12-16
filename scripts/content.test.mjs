@@ -3,10 +3,12 @@
  * a collapsible, in headless Chrome, through the CDN bundle and through
  * `@plugin "frutjam"`, read back with getComputedStyle and measured.
  *
- *  1. rich-text styles the bare elements in it: headings in em of the text
- *     size, links underlined in the primary text color, inline code on a
- *     chip, lists with markers. The blocks are spaced by the flow: one step
- *     between blocks, two above an h1 or h2, 0.6 under any heading.
+ *  1. rich-text styles the bare elements in it: h1 to h6 at the sizes of
+ *     heading-1 to heading-6, in em of the text size, links underlined in
+ *     the primary text color, inline code on a chip, lists with markers. The
+ *     blocks are spaced by the flow, one line of text: one step between
+ *     blocks, 2.5 above an h1 or h2 and 2 above a smaller heading, 0.75
+ *     under an h1 or h2 and 0.5 under a smaller one.
  *  2. It leaves alone an element with a class (a heading-sm stays 14px, a
  *     btn is not underlined), everything in not-rich-text, and everything in
  *     a code-block, its preview included.
@@ -19,6 +21,12 @@
  *     text-code-* utilities are the --color-code-* tokens.
  *  6. A collapsible is never wider than its box: a long line in it scrolls
  *     in its own box instead of being cut off.
+ *  7. The panels that scroll on their own (code-block, sidebar, combobox
+ *     list) have a thin scrollbar in --color-line-strong on a clear track,
+ *     and whatever scrolls inside rich-text inherits the color. The app
+ *     shell's sidebar and aside scroll from lg and xl only: shell.test.mjs
+ *     checks them at 1440px. (Tailwind 4.3 has scrollbar-thin, so the
+ *     library has no utility of that name.)
  *
  * Run: npm test   (after npm run build)
  */
@@ -44,6 +52,9 @@ const article = (cls, attrs = '', id = cls) => `
   <p data-probe="${id}.after-h2">What follows a heading belongs to it.</p>
   <h3 data-probe="${id}.h3">Options</h3>
   <ul data-probe="${id}.ul"><li>One</li><li>Two</li></ul>
+  <h4 data-probe="${id}.h4">Defaults</h4>
+  <h5 data-probe="${id}.h5">Colors</h5>
+  <h6 data-probe="${id}.h6">Sizes</h6>
 </div>`;
 
 function body() {
@@ -93,6 +104,12 @@ function body() {
     ...CODE.map((c) => `<span class="text-code-${c}" data-probe="syntax.${c}">x</span><i data-probe="token.${c}" style="color:var(--color-code-${c})">x</i>`),
     `<i data-probe="token.primary-text" style="color:var(--color-primary-text)">x</i>`,
     `<i data-probe="token.base-soft" style="background-color:var(--color-base-soft)">x</i>`,
+    `<i data-probe="token.line-strong" style="color:var(--color-line-strong)">x</i>`,
+    // Panels that scroll on their own.
+    `<div class="rich-text"><div style="overflow:auto" data-probe="bar.in-rich-text"></div></div>`,
+    `<pre class="code-block-code" data-probe="bar.code-block"><code>x</code></pre>`,
+    `<aside class="sidebar" data-probe="bar.sidebar"><nav class="sidebar-nav" data-probe="bar.sidebar-nav"></nav></aside>`,
+    `<div class="combobox"><ul class="combobox-list" data-probe="bar.combobox-list"><li>x</li></ul></div>`,
   ].join('\n');
 }
 
@@ -119,6 +136,8 @@ const MEASURE = `(() => {
       overflow: cs.overflowX,
       numbers: before.content,
       select: before.userSelect || before.webkitUserSelect,
+      barWidth: cs.scrollbarWidth,
+      barColor: cs.scrollbarColor,
     };
   }
   return JSON.stringify(out);
@@ -158,19 +177,23 @@ test('rich-text styles bare elements and spaces the blocks by the flow', { timeo
   for (const [theme, m] of Object.entries(r)) {
     const at = (p) => `${theme} ${p}`;
     const expect = (p, key, value) => { if (!near(m[p][key], value)) failures.push(`${at(p)}: ${key} ${m[p][key]}, expected ${value}`); };
-    // 16px text: h1 2.25em, h2 1.5em, h3 1.25em; the flow is 1.25 × 16 = 20px.
-    expect('rich-text.h1', 'size', 36);
-    expect('rich-text.h2', 'size', 24);
-    expect('rich-text.h3', 'size', 20);
+    // 16px text: h1 to h6 are heading-1 to heading-6, 36 to 16px, with
+    // their leading; the flow is one line of text, 16px.
+    for (const [h, px, leading] of [['h1', 36, 1.15], ['h2', 30, 1.2], ['h3', 24, 1.25], ['h4', 20, 1.3], ['h5', 18, 1.35], ['h6', 16, 1.4]]) {
+      expect(`rich-text.${h}`, 'size', px);
+      expect(`rich-text.${h}`, 'leading', leading);
+    }
     expect('rich-text.p1', 'size', 16);
     expect('rich-text.p1', 'leading', 1.6);
     expect('rich-text.h1', 'top', 0);
-    expect('rich-text.p2', 'top', 20);
+    expect('rich-text.p2', 'top', 16);
     expect('rich-text.h2', 'top', 40);
-    expect('rich-text.h3', 'top', 30);
+    expect('rich-text.h3', 'top', 32);
     expect('rich-text.p1', 'top', 12);
     expect('rich-text.after-h2', 'top', 12);
-    expect('rich-text.ul', 'top', 12);
+    expect('rich-text.ul', 'top', 8);
+    expect('rich-text.h4', 'top', 32);
+    expect('rich-text.h5', 'top', 8);
     const a = m['rich-text.a'], code = m['rich-text.code'];
     if (!a.underline) failures.push(`${at('rich-text.a')}: a bare link is not underlined`);
     if (a.color !== m['token.primary-text'].color) failures.push(`${at('rich-text.a')}: ${a.color}, not --color-primary-text`);
@@ -223,9 +246,11 @@ test('rich-text-sm and rich-text-lg scale the column, headings and flow included
       expect('p1', 'leading', 1.7);
       expect('ul', 'size', px);
       expect('h1', 'size', px * 2.25);
-      expect('h2', 'size', px * 1.5);
-      expect('p2', 'top', px * 1.25);
+      expect('h2', 'size', px * 1.875);
+      expect('h6', 'size', px);
+      expect('p2', 'top', px);
       expect('h2', 'top', px * 2.5);
+      expect('h3', 'top', px * 2);
     }
   }
   report('size problem(s)', failures);
@@ -269,4 +294,18 @@ test('a collapsible is never wider than its box: a long line scrolls in its own 
     if (!(m['fold.pre'].scroll > m['fold.pre'].client)) failures.push(`${theme}: the long line does not scroll (${m['fold.pre'].scroll} in ${m['fold.pre'].client})`);
   }
   report('collapsible problem(s)', failures);
+});
+
+test('the panels that scroll on their own, and what scrolls in rich-text: a scrollbar in the strong line color', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  for (const [theme, m] of Object.entries(r)) {
+    const thumb = m['token.line-strong'].color;
+    for (const p of ['bar.code-block', 'bar.sidebar', 'bar.sidebar-nav', 'bar.combobox-list', 'bar.in-rich-text']) {
+      if (p !== 'bar.in-rich-text' && m[p].barWidth !== 'thin') failures.push(`${theme} ${p}: scrollbar-width ${m[p].barWidth}`);
+      if (m[p].barColor !== `${thumb} rgba(0, 0, 0, 0)`) failures.push(`${theme} ${p}: scrollbar-color ${m[p].barColor}, expected ${thumb} on a clear track`);
+    }
+  }
+  report('scrollbar problem(s)', failures);
 });

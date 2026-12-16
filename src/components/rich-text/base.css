@@ -14,9 +14,12 @@
  * two wins).
  *
  * The blocks that are direct children are spaced evenly, classed or not, and
- * headings get more room above them than below. Every size is in em of the
- * text size, so rich-text-sm (14px) and rich-text-lg (18px) scale the whole
- * column. Headings use the heading tokens (src/base/tokens.css) and keep
+ * headings get more room above them than below: one line of text between
+ * blocks, 2.5 above an h1 or h2 and 2 above a smaller heading, 0.75 and 0.5
+ * below them. Every size is in em of the text size, so rich-text-sm (14px)
+ * and rich-text-lg (18px) scale the whole column. h1 to h6 are the sizes of
+ * heading-1 to heading-6 at 16px (36, 30, 24, 20, 18, 16) and use their
+ * leading and tracking tokens (src/base/tokens.css); they keep
  * normal letter spacing in Arabic script and right-to-left text, as heading
  * does. Code blocks always read left to right.
  *
@@ -30,12 +33,15 @@
   /* The space between blocks, in the column's text size wherever it is read.
      The sizes set --_rich-text-size and -leading; rich-text only reads them,
      so a size wins whatever order the two classes come out in. */
-  --_rich-text-flow: calc(var(--_rich-text-size, var(--body-size, 1rem)) * 1.25);
+  --_rich-text-flow: var(--_rich-text-size, var(--body-size, 1rem));
 
   font-size: var(--_rich-text-size, var(--body-size, 1rem));
   line-height: var(--_rich-text-leading, var(--body-leading, 1.6));
   color: var(--color-body);
   overflow-wrap: break-word;
+  /* Inherited: whatever scrolls inside (a wide table's wrapper, a code
+     block) takes the theme's scrollbar, as the library's panels do. */
+  scrollbar-color: var(--color-line-strong) transparent;
 
   & :where(:not(:is(.not-rich-text, .code-block) *), :is(.not-rich-text, .code-block) .rich-text *:not(:is(.not-rich-text, .code-block) .rich-text :is(.not-rich-text, .code-block) *)) {
     /* ── Margins: bare blocks start flush, the flow spaces them ─────── */
@@ -52,32 +58,38 @@
 
     &:where(h1:not([class])) {
       font-size: 2.25em;
-      line-height: var(--heading-4xl-leading);
-      letter-spacing: var(--heading-4xl-tracking);
+      line-height: var(--heading-1-leading);
+      letter-spacing: var(--heading-1-tracking);
     }
 
     &:where(h2:not([class])) {
-      font-size: 1.5em;
-      line-height: var(--heading-2xl-leading);
-      letter-spacing: var(--heading-2xl-tracking);
+      font-size: 1.875em;
+      line-height: var(--heading-2-leading);
+      letter-spacing: var(--heading-2-tracking);
     }
 
     &:where(h3:not([class])) {
-      font-size: 1.25em;
-      line-height: var(--heading-xl-leading);
-      letter-spacing: var(--heading-xl-tracking);
+      font-size: 1.5em;
+      line-height: var(--heading-3-leading);
+      letter-spacing: var(--heading-3-tracking);
     }
 
     &:where(h4:not([class])) {
-      font-size: 1.125em;
-      line-height: var(--heading-lg-leading);
-      letter-spacing: var(--heading-lg-tracking);
+      font-size: 1.25em;
+      line-height: var(--heading-4-leading);
+      letter-spacing: var(--heading-4-tracking);
     }
 
-    &:where(h5:not([class]), h6:not([class])) {
+    &:where(h5:not([class])) {
+      font-size: 1.125em;
+      line-height: var(--heading-5-leading);
+      letter-spacing: var(--heading-5-tracking);
+    }
+
+    &:where(h6:not([class])) {
       font-size: 1em;
-      line-height: var(--heading-md-leading);
-      letter-spacing: var(--heading-md-tracking);
+      line-height: var(--heading-6-leading);
+      letter-spacing: var(--heading-6-tracking);
     }
 
     /* Arabic script joins its letters, and letter spacing pulls them apart. */
@@ -168,6 +180,7 @@
       tab-size: 2;
       white-space: pre;
       scrollbar-width: thin;
+      scrollbar-color: var(--color-line-strong) transparent;
 
       &:focus-visible {
         outline: var(--focus-ring-width) solid var(--color-ring);
@@ -291,16 +304,20 @@
   }
 
   & > :where(* + h1, * + h2) {
-    margin-block-start: calc(var(--_rich-text-flow) * 2);
+    margin-block-start: calc(var(--_rich-text-flow) * 2.5);
   }
 
   & > :where(* + h3, * + h4, * + h5, * + h6) {
-    margin-block-start: calc(var(--_rich-text-flow) * 1.5);
+    margin-block-start: calc(var(--_rich-text-flow) * 2);
   }
 
   /* What follows a heading belongs to it. */
-  & > :where(h1, h2, h3, h4, h5, h6) + :where(*) {
-    margin-block-start: calc(var(--_rich-text-flow) * 0.6);
+  & > :where(h1, h2) + :where(*) {
+    margin-block-start: calc(var(--_rich-text-flow) * 0.75);
+  }
+
+  & > :where(h3, h4, h5, h6) + :where(*) {
+    margin-block-start: calc(var(--_rich-text-flow) * 0.5);
   }
 }
 

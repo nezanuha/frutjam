@@ -1280,4 +1280,41 @@ describe("rich text and code block", () => {
     expect(definitions(css, "--color-code-keyword")).toContain("var(--color-accent-text)")
     expect(definitions(css, "--color-code-comment")).toContain("var(--color-on-base-subtle)")
   })
+
+  it("sizes h1 to h6 as heading-1 to heading-6, with their leading and tracking", () => {
+    const decls = (prop) => declsWithSelectors(css, prop).filter(d => d.chain.at(-1) === ".rich-text")
+    const sizes = ["2.25em", "1.875em", "1.5em", "1.25em", "1.125em", "1em"]
+    for (let n = 1; n <= 6; n++) {
+      const of = (prop) => decls(prop).filter(d => new RegExp(`(^|[^\\w])h${n}:not\\(\\[class\\]\\)`).test(d.chain[0])).map(d => d.value)
+      expect(of("font-size"), `h${n}`).toEqual([sizes[n - 1]])
+      expect(of("line-height"), `h${n}`).toEqual([`var(--heading-${n}-leading)`])
+      expect(of("letter-spacing"), `h${n}`).toContain(`var(--heading-${n}-tracking)`)
+    }
+    expect(definitions(css, "--_rich-text-flow")).toEqual(["var(--_rich-text-size, var(--body-size, 1rem))"])
+  })
+})
+
+describe("scrollbars", () => {
+  const PANELS = ["sidebar", "sidebar-nav", "code-block-code", "combobox-list", "app-shell-sidebar", "app-shell-aside"]
+  let css
+  beforeAll(async () => {
+    css = await buildWith({}, [...PANELS, "rich-text"].join(" "))
+  }, 30000)
+
+  it("every panel with a thin scrollbar draws it in the strong line color on a clear track", () => {
+    const key = (d) => d.chain.join(" « ")
+    const widths = declsWithSelectors(css, "scrollbar-width").filter(d => d.value === "thin").map(key)
+    const colors = declsWithSelectors(css, "scrollbar-color")
+    expect(widths.length).toBeGreaterThanOrEqual(PANELS.length)
+    for (const w of widths) expect(colors.map(key), w).toContain(w)
+    for (const c of colors) expect(c.value, key(c)).toBe("var(--color-line-strong) transparent")
+  })
+
+  it("rich-text passes the color down to whatever scrolls inside it", () => {
+    expect(rule(css, ".rich-text")).toContain("scrollbar-color: var(--color-line-strong) transparent")
+  })
+
+  it("takes no scrollbar-* name: Tailwind 4.3 has scrollbar-thin", () => {
+    expect(css).not.toMatch(/\.scrollbar-/)
+  })
 })
