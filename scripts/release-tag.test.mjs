@@ -50,3 +50,14 @@ describe('npm dist-tag for a release', () => {
     rmSync(dir, { recursive: true, force: true });
   });
 });
+
+describe('npm version', () => {
+  // A postversion that ran `git push origin main --tags` is how 4.0.0 reached
+  // npm by mistake (CHANGELOG, 4.0.0-beta.1). Bumping a version stays local.
+  test('no version lifecycle script pushes or publishes', () => {
+    const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+    for (const name of ['preversion', 'version', 'postversion']) {
+      if (scripts[name]) assert.doesNotMatch(scripts[name], /\b(git\s+push|npm\s+publish|publish)\b/, name);
+    }
+  });
+});

@@ -62,7 +62,7 @@
     "test:full": "node scripts/run-tests.mjs --full",
     "prepublishOnly": "rimraf ./dist && node scripts/build-cdn.mjs && node scripts/build-plugin.mjs && node scripts/build-unocss.mjs && node -e \"const fs=require('fs');fs.copyFileSync('README.md','README.github.md');fs.copyFileSync('README.npm.md','README.md');\"",
     "postpublish": "node -e \"const fs=require('fs');fs.copyFileSync('README.github.md','README.md');fs.unlinkSync('README.github.md');\"",
-    "postversion": "git push origin main --tags",
+    "postversion": "node -e \"console.log('v' + process.env.npm_package_version + ' is committed and tagged here only. Nothing was pushed or published: review it, then push the branch and the tag yourself; the Release workflow publishes from the tag.')\"",
     "build:unocss": "node scripts/build-unocss.mjs"
   },
   "repository": {
