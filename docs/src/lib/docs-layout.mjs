@@ -5,7 +5,7 @@
  * the content components and the rehype plugins, so it lives in plain
  * JavaScript.
  */
-export const DOCS_LAYOUT_CATEGORIES = ['components', 'docs', 'blocks'];
+export const DOCS_LAYOUT_CATEGORIES = ['components', 'docs', 'blocks', 'plugins'];
 
 /** A doc page in the docs layout, from its file path: its language and category, or undefined. */
 export function docsLayoutPage(path) {
