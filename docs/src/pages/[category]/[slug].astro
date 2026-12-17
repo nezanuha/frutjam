@@ -1,25 +1,25 @@
 ---
-/** English doc pages: /components/button. Translations live under /<lang>/. */
+/**
+ * English doc pages in the docs layout: /components/button, /docs/themes.
+ * Translations live under /<lang>/. A category that has not moved to the
+ * docs layout yet has a static route of its own beside this one, so the old
+ * layout's CSS never reaches these pages: Astro bundles the CSS of
+ * everything a route imports.
+ */
 import { getCollection } from 'astro:content';
-import Base from '@/layouts/Base.astro';
-import DocPage from '@/components/DocPage.astro';
-import PluginPage from '@/components/PluginPage.astro';
-import { categoryOf, docUrl, langOf, slugOf, type Doc } from '@/lib/site';
+import ComponentPage from '@/components/ComponentPage.astro';
+import { DOCS_LAYOUT_CATEGORIES } from '@/lib/docs-layout.mjs';
+import { categoryOf, langOf, slugOf, type Doc } from '@/lib/site';
 import { DEFAULT_LANG } from '@/lib/i18n';
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs');
   return docs
-    // Component pages have a route of their own (../components/[slug].astro).
-    .filter((doc) => langOf(doc) === DEFAULT_LANG && categoryOf(doc) !== 'components')
+    .filter((doc) => langOf(doc) === DEFAULT_LANG && DOCS_LAYOUT_CATEGORIES.includes(categoryOf(doc)))
     .map((doc) => ({ params: { category: categoryOf(doc), slug: slugOf(doc) }, props: { doc } }));
 }
 
 const { doc } = Astro.props as { doc: Doc };
-/** Plugins are products, not components: their own layout, with a hero. */
-const Page = categoryOf(doc) === 'plugins' ? PluginPage : DocPage;
 ---
 
-<Base path={docUrl(doc)} sidebar>
-<Page doc={doc} />
-</Base>
+<ComponentPage doc={doc} />

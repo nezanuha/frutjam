@@ -2,9 +2,9 @@
 /**
  * A Markdown table carrying the classes it had in frutjam.com's template,
  * e.g. <div class="overflow-y-auto max-h-72"><table class="table table-sm not-prose">.
- * In the docs layout the table drops not-prose (there is no prose there) and
- * a scrolling wrapper gets Tailwind's thin scrollbar, in the theme's color
- * that rich-text passes down.
+ * In the docs layout the table and its wrapper drop not-prose (there is no
+ * prose there), and a scrolling wrapper gets Tailwind's thin scrollbar, in
+ * the theme's color that rich-text passes down.
  */
 import { usesDocsLayout } from '@/lib/site';
 
@@ -14,9 +14,9 @@ interface Props {
 }
 
 const docsLayout = usesDocsLayout(Astro.url.pathname);
-const words = (s: string | undefined) => (s ?? '').split(/\s+/).filter(Boolean);
+const words = (s: string | undefined) => (s ?? '').split(/\s+/).filter((c) => c && !(docsLayout && c === 'not-prose'));
 const wrapper = Astro.props.wrapper === undefined ? undefined : [...words(Astro.props.wrapper), ...(docsLayout ? ['scrollbar-thin'] : [])].join(' ');
-const table = Astro.props.table && words(Astro.props.table).filter((c) => !(docsLayout && c === 'not-prose')).join(' ');
+const table = Astro.props.table && words(Astro.props.table).join(' ');
 let html = await Astro.slots.render('default');
 if (table) html = html.replace(/<table(?=[\s>])/, `<table class="${table}"`);
 ---

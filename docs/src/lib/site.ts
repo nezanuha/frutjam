@@ -1,6 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import categories from '@/data/categories.json';
 import { DEFAULT_LANG, isEnglishOnlyPath, langUrl, splitLang } from './i18n';
+import { DOCS_LAYOUT_CATEGORIES } from './docs-layout.mjs';
 
 declare const __FRUTJAM_VERSION__: string;
 declare const __MTE_VERSION__: string;
@@ -13,10 +14,12 @@ export const MTE_VERSION = __MTE_VERSION__;
 /**
  * Pages in the docs layout (layouts/Shell.astro), which loads Frutjam and
  * Tailwind only: no typography plugin, so no `not-prose` to opt out of it.
- * The component pages, in every language, until the other pages move to it.
+ * The doc pages of the categories in DOCS_LAYOUT_CATEGORIES, in every
+ * language, until the other pages move to it.
  */
 export function usesDocsLayout(pathname: string) {
-  return /^\/components\/[^/]+$/.test(splitLang(pathname).path);
+  const [, category, slug, rest] = splitLang(pathname).path.split('/');
+  return Boolean(slug) && rest === undefined && DOCS_LAYOUT_CATEGORIES.includes(category);
 }
 
 /** Pages frutjam.com served only in English: no language switcher, no hreflang. */
