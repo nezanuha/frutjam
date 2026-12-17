@@ -1,0 +1,36 @@
+/*
+ * The docs layout's stylesheet (layouts/Shell.astro): Tailwind and Frutjam,
+ * and the site's typeface. Nothing else: every part of the page is a library
+ * class or a Tailwind utility.
+ */
+@import "tailwindcss" source(none);
+@plugin "frutjam";
+
+/* Classes come from what these pages render, not from the whole site: the
+   layout and its parts, the component pages' content, and the scripts and
+   rehype plugins that write markup. */
+@source "../layouts/Shell.astro";
+@source "../components/site";
+@source "../components/ComponentPage.astro";
+@source "../components/Snippet.astro";
+@source "../components/DocTable.astro";
+@source "../components/RawHtml.astro";
+@source "../lib";
+@source "../scripts";
+@source "../content/docs/*/components/*.mdx";
+
+@layer base {
+  /* Onest, latin subset, as on frutjam.com. */
+  @font-face {
+    font-family: 'Onest';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: local('Onest'), url("/static/frontend/fonts/gNMKW3F-SZuj7xmf-HY.woff2") format('woff2');
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+}
+
+@theme {
+  --font-sans: "Onest", ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+}

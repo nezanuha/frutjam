@@ -1,12 +1,15 @@
 ---
 /**
  * A doc page in the docs layout (layouts/Shell.astro), as the docs-layout
- * block lays one out: breadcrumb, title, page actions, the page in rich-text,
- * then related pages and pagination; "On this page" in the aside from 80rem
- * and in an accordion above the text below that.
+ * block lays one out: breadcrumb, title, the page's tools in one quiet row,
+ * then the page in rich-text (lead, meta line and the "On this page"
+ * accordion come from rehype-doc-intro), and after it a note on Cherry MCP,
+ * related pages, the edit link and the previous and next pages. "On this
+ * page" is the aside from 80rem.
  *
- * Rendered by the English route (src/pages/[category]/[slug].astro) and the
- * translated one; links stay inside the page's language.
+ * Rendered by the English route (src/pages/components/[slug].astro) and the
+ * translated one (src/pages/[lang]/components/[slug].astro); links stay inside
+ * the page's language.
  */
 import { getEntry, render } from 'astro:content';
 import Shell from '@/layouts/Shell.astro';
@@ -68,10 +71,14 @@ const showCherry = ['components', 'blocks'].includes(category.slug);
 const arrow = (d: string) => `<svg class="size-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const BACK = arrow('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>');
 const FORWARD = arrow('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>');
+const icon = (d: string) => `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const COPY = icon('<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>');
+const SPARKLES = icon('<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>');
+const FILE = icon('<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/>');
 ---
 
 <Shell path={path}>
-  <article class="max-w-3xl mx-auto" data-pagefind-body data-pagefind-meta={`category:${category.name}`}>
+  <article class="max-w-3xl" data-pagefind-body data-pagefind-meta={`category:${category.name}`}>
     <nav class="breadcrumb" aria-label={t('Breadcrumb')} data-pagefind-ignore>
       <ol class="breadcrumb-list">
         <li class="breadcrumb-item"><a href={langUrl(lang, '/')} class="breadcrumb-link">{t('Home')}</a></li>
@@ -80,16 +87,16 @@ const FORWARD = arrow('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>');
       </ol>
     </nav>
 
-    <h1 class="heading-1 mt-4">{doc.data.heading}</h1>
+    <h1 class="heading-1 mt-4 mb-3">{doc.data.heading}</h1>
 
-    <div class="flex flex-wrap items-center gap-2 mt-4" data-pagefind-ignore>
-      <button type="button" class="btn btn-outline btn-sm" id="copy-page" aria-label={t('Copy markdown to clipboard')}>
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-        <span class="max-sm:sr-only">{t('Copy Page')}</span>
+    <div class="flex flex-wrap items-center gap-1 mb-6" data-pagefind-ignore>
+      <button type="button" class="btn btn-ghost btn-sm" id="copy-page">
+        <Fragment set:html={COPY} />
+        {t('Copy Page')}
       </button>
       <div class="popover popover-bottom-start">
-        <button type="button" popovertarget="page-ai" class="popover-toggle btn btn-outline btn-sm">
-          <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg>
+        <button type="button" popovertarget="page-ai" class="popover-toggle btn btn-ghost btn-sm">
+          <Fragment set:html={SPARKLES} />
           {t('Open in AI')}
           <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
@@ -101,82 +108,50 @@ const FORWARD = arrow('<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>');
           </ul>
         </div>
       </div>
-      <a href={`${path}.md`} target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
-        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></svg>
+      <a href={`${path}.md`} target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">
+        <Fragment set:html={FILE} />
         {t('Markdown')}
       </a>
-      <p class="para-caption ms-auto">{t('Last updated')}: <time datetime={updatedAt}>{formatDate(updatedAt)}</time></p>
+      <p class="para-sm text-muted ms-auto">{t('Last updated')}: <time datetime={updatedAt}>{formatDate(updatedAt)}</time></p>
     </div>
 
     {outOfDate && (
-      <div class="alert alert-warning alert-soft mt-6" role="note" data-pagefind-ignore>
-        <div>
-          <p class="para-sm">{t('This translation is older than the English page and may be missing recent changes.')}</p>
-          <a href={langUrl(DEFAULT_LANG, path.replace(`/${lang}`, ''))} class="link link-sm">{t('Read the English version')}</a>
-        </div>
+      <div class="alert alert-warning alert-soft mb-6" role="note" data-pagefind-ignore>
+        <p class="para-sm">{t('This translation is older than the English page and may be missing recent changes.')} <a href={langUrl(DEFAULT_LANG, path.replace(`/${lang}`, ''))} class="link">{t('Read the English version')}</a></p>
       </div>
     )}
 
-    {toc.length > 0 && (
-      <div class="accordion xl:hidden mt-6" data-pagefind-ignore>
-        <details>
-          <summary>{t('On this page')}</summary>
-          <div class="accordion-content">
-            <nav class="toc-rail" aria-label={t('On this page')}>
-              <ul class="toc-list">
-                {toc.map((h2) => <li><a class="toc-link" href={`#${h2.id}`}>{h2.text}</a></li>)}
-              </ul>
-            </nav>
-          </div>
-        </details>
-      </div>
-    )}
-
-    <div class="rich-text mt-8">
+    <div class="rich-text">
       <Content />
     </div>
 
     {showCherry && (
-      <div class="card card-outline mt-12" data-pagefind-ignore>
-        <div class="card-content sm:flex-row sm:items-center">
-          <div class="flex-1">
-            <p class="card-title">{t('Using Claude Code, Cursor, or another AI editor?')}</p>
-            <p class="para-sm text-muted">{t('Cherry MCP gives your AI editor the exact %(name)s class names and structure on demand. No more hallucinated classes.', { name: doc.data.name })}</p>
-          </div>
-          <a href={langUrl(lang, '/products/cherry')} class="btn btn-primary btn-sm">{t('Try Cherry MCP')}</a>
-        </div>
+      <div class="alert alert-info alert-soft mt-12" role="note" data-pagefind-ignore>
+        <p class="para-sm"><strong>{t('Using Claude Code, Cursor, or another AI editor?')}</strong> {t('Cherry MCP gives your AI editor the exact %(name)s class names and structure on demand. No more hallucinated classes.', { name: doc.data.name })} <a href={langUrl(lang, '/products/cherry')} class="link">{t('Try Cherry MCP')}</a></p>
       </div>
     )}
 
-    {related.length > 0 && (
-      <section class="mt-10" aria-labelledby="related-docs-heading" data-pagefind-ignore>
-        <h2 id="related-docs-heading" class="heading-sm">{t('Related')}</h2>
-        <ul class="flex flex-wrap gap-2 mt-3">
-          {related.map((rel) => <li><a href={docUrl(rel)} class="btn btn-soft btn-xs btn-pill">{rel.data.name}</a></li>)}
-        </ul>
-      </section>
-    )}
-
-    <footer class="mt-12" data-pagefind-ignore>
-      <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-line">
-        <a href={editUrl} target="_blank" rel="noopener noreferrer" class="link link-hover link-sm">{t('Edit page')}</a>
-        <p class="para-caption">{t('Last updated')}: <time datetime={updatedAt}>{formatDate(updatedAt)}</time></p>
-      </div>
-      <nav class="grid sm:grid-cols-2 gap-3 mt-6" aria-label={t('Documentation pagination')}>
+    <footer class="mt-12 pt-6 border-t border-line" data-pagefind-ignore>
+      {related.length > 0 && (
+        <nav class="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-6" aria-labelledby="related-docs-heading">
+          <h2 id="related-docs-heading" class="heading-sm">{t('Related')}</h2>
+          {related.map((rel) => <a href={docUrl(rel)} class="link link-hover link-sm">{rel.data.name}</a>)}
+        </nav>
+      )}
+      <p class="para-sm mb-6"><a href={editUrl} target="_blank" rel="noopener noreferrer" class="link link-neutral link-hover">{t('Edit page')}</a></p>
+      <nav class="flex flex-wrap gap-2" aria-label={t('Documentation pagination')}>
         {prevDoc && (
-          <a href={docUrl(prevDoc)} class="card card-outline card-link card-sm">
-            <span class="card-content">
-              <span class="sr-only">{t('Previous: %(name)s', { name: prevDoc.data.name })}</span>
-              <span class="card-title" aria-hidden="true"><Fragment set:html={BACK} />{prevDoc.data.name}</span>
-            </span>
+          <a href={docUrl(prevDoc)} class="btn btn-ghost btn-sm">
+            <Fragment set:html={BACK} />
+            <span class="sr-only">{t('Previous: %(name)s', { name: prevDoc.data.name })}</span>
+            <span aria-hidden="true">{prevDoc.data.name}</span>
           </a>
         )}
         {nextDoc && (
-          <a href={docUrl(nextDoc)} class="card card-outline card-link card-sm sm:col-start-2 text-end">
-            <span class="card-content items-end">
-              <span class="sr-only">{t('Next: %(name)s', { name: nextDoc.data.name })}</span>
-              <span class="card-title" aria-hidden="true">{nextDoc.data.name}<Fragment set:html={FORWARD} /></span>
-            </span>
+          <a href={docUrl(nextDoc)} class="btn btn-ghost btn-sm ms-auto">
+            <span class="sr-only">{t('Next: %(name)s', { name: nextDoc.data.name })}</span>
+            <span aria-hidden="true">{nextDoc.data.name}</span>
+            <Fragment set:html={FORWARD} />
           </a>
         )}
       </nav>

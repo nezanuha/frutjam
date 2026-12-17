@@ -11,11 +11,9 @@ interface Props {
   id: string;
   /** Where the menu opens from the button. */
   placement?: string;
-  /** A wide button with the language's name, for the drawer. */
-  block?: boolean;
 }
 
-const { id, placement = 'popover-bottom-end', block = false } = Astro.props;
+const { id, placement = 'popover-bottom-end' } = Astro.props;
 const { lang, path } = splitLang(Astro.url.pathname);
 const t = useTranslations(lang);
 const current = LANGUAGES.find((l) => l.code === lang) ?? LANGUAGES[0];
@@ -26,9 +24,12 @@ const languages = isEnglishOnly(Astro.url.pathname)
 
 {languages.length > 0 && (
 <div class:list={['popover', placement]}>
-  <button type="button" popovertarget={id} class:list={['popover-toggle btn btn-ghost btn-sm', { 'btn-block': block }]} aria-label={t('Switch language')}>
+  {/* The name is "Switch language: English", so it holds the visible label;
+      below 48rem only the globe shows, as a circle like the buttons beside it. */}
+  <button type="button" popovertarget={id} class="popover-toggle btn btn-ghost btn-sm max-md:btn-circle">
     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
-    {current.label}
+    <span class="sr-only">{t('Switch language')}: </span>
+    <span class="max-md:sr-only">{current.label}</span>
   </button>
   <div class="popover-content" id={id} popover>
     <ul class="menu menu-sm min-w-40">

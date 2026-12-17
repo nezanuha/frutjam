@@ -2,6 +2,7 @@
  * frutjam.com's site script (frontend/src/js/app.js and its modules), ported
  * unchanged apart from types and search, which uses Pagefind's full-text index.
  */
+import mteStyles from 'markdown-text-editor/style.css?url';
 
 function getParentPathSegment(path: string) {
   const normalizedPath = path.replace(/\/+$/, '');
@@ -115,15 +116,14 @@ async function initializeSearch() {
     const modalHtml = `
         <dialog class="modal modal-center modal-middle" id="searchModal">
           <div class="modal-content h-104 overflow-hidden">
-            <input type="text" id="search-input" placeholder="Search Frutjam..." class="input input-sm w-full" autocomplete="off">
-            <div id="search-results" class="flex flex-col gap-1 px-1 overflow-auto h-72">
-                <p class="text-sm text-center text-neutral py-4">Type to search...</p>
+            <input type="search" id="search-input" placeholder="Search Frutjam..." aria-label="Search Frutjam" class="input input-pill w-full" autocomplete="off">
+            <div id="search-results" class="flex flex-col gap-1 mt-3 overflow-auto h-72 scrollbar-thin">
+                <p class="para-sm text-center text-muted py-4">Type to search...</p>
             </div>
-            <div class="divider my-2"></div>
-            <div class="flex justify-end">
-                <button type="button" class="btn btn-xs btn-outline mb-4" onclick="searchModal.close()">
-                    <span class="text-xs">Close</span>
-                    <kbd class="kbd kbd-xs hidden lg:block">⌘K</kbd>
+            <div class="flex justify-end mt-3">
+                <button type="button" class="btn btn-ghost btn-sm" onclick="searchModal.close()">
+                    Close
+                    <kbd class="kbd kbd-xs max-lg:hidden">Esc</kbd>
                 </button>
             </div>
           </div>
@@ -135,7 +135,7 @@ async function initializeSearch() {
     const input = modal.querySelector<HTMLInputElement>('#search-input')!;
     const resultsDiv = modal.querySelector<HTMLDivElement>('#search-results')!;
 
-    const message = (text: string, className = 'para text-center py-4') => {
+    const message = (text: string, className = 'para-sm text-center text-muted py-4') => {
       const p = document.createElement('p');
       p.className = className;
       p.textContent = text;
@@ -145,7 +145,7 @@ async function initializeSearch() {
     input.addEventListener('input', async (e) => {
       const query = (e.target as HTMLInputElement).value.trim();
       if (!query) {
-        resultsDiv.innerHTML = '<p class="para text-center opacity-50 py-4">Type to search...</p>';
+        resultsDiv.innerHTML = '<p class="para-sm text-center text-muted py-4">Type to search...</p>';
         return;
       }
       if (!pagefind) {
@@ -179,9 +179,9 @@ async function initializeSearch() {
       // own escaped HTML with <mark> around the matched words.
       resultsDiv.innerHTML = rows
         .map((row) => `
-                    <a href="${escapeHtml(row.url)}" class="flex flex-col p-3 rounded-lg hover:surface-strong group transition-colors" onclick="searchModal.close()">
-                        <div class="font-medium group-hover:text-primary">${escapeHtml(row.title)}</div>
-                        <div class="text-xs opacity-60"><span class="uppercase">${escapeHtml(row.category)}</span> • ${row.excerpt}</div>
+                    <a href="${escapeHtml(row.url)}" class="flex flex-col gap-0.5 p-3 rounded-lg hover:bg-base-hover" onclick="searchModal.close()">
+                        <span class="font-medium">${escapeHtml(row.title)}</span>
+                        <span class="para-caption"><span class="uppercase">${escapeHtml(row.category)}</span> • ${row.excerpt}</span>
                     </a>
                 `)
         .join('');
@@ -228,7 +228,7 @@ function initSnippet() {
 
 function initClipboard() {
   document.addEventListener('click', async (event) => {
-    const btn = (event.target as HTMLElement).closest('.copy-clipboard');
+    const btn = (event.target as HTMLElement).closest('[data-clipboard]');
     if (!btn) return;
 
     const textToCopy = btn.getAttribute('data-clipboard') ?? '';
@@ -515,7 +515,15 @@ async function initMarkdownEditors() {
   // rather than in the global stylesheet because it is 113 kB that only the
   // handful of pages carrying a demo ever need, and this function has
   // already established one is present.
-  await import('markdown-text-editor/style.css');
+  // As a URL, not a CSS import: Astro would link an imported stylesheet from
+  // every page that loads this script, demo or not.
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = mteStyles;
+  await new Promise((done) => {
+    link.onload = link.onerror = done;
+    document.head.append(link);
+  });
   const { default: MarkdownEditor } = await import('markdown-text-editor');
 
   for (const [name, options] of Object.entries(MTE_DEMOS)) {

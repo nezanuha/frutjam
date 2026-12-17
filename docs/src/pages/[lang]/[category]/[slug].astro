@@ -4,14 +4,14 @@ import { getCollection } from 'astro:content';
 import Base from '@/layouts/Base.astro';
 import DocPage from '@/components/DocPage.astro';
 import PluginPage from '@/components/PluginPage.astro';
-import ComponentPage from '@/components/ComponentPage.astro';
 import { categoryOf, docUrl, langOf, slugOf, type Doc } from '@/lib/site';
 import { DEFAULT_LANG } from '@/lib/i18n';
 
 export async function getStaticPaths() {
   const docs = await getCollection('docs');
   return docs
-    .filter((doc) => langOf(doc) !== DEFAULT_LANG)
+    // Component pages have a route of their own (../components/[slug].astro).
+    .filter((doc) => langOf(doc) !== DEFAULT_LANG && categoryOf(doc) !== 'components')
     .map((doc) => ({
       params: { lang: langOf(doc), category: categoryOf(doc), slug: slugOf(doc) },
       props: { doc },
@@ -21,12 +21,8 @@ export async function getStaticPaths() {
 const { doc } = Astro.props as { doc: Doc };
 /** Plugins are products, not components: their own layout, with a hero. */
 const Page = categoryOf(doc) === 'plugins' ? PluginPage : DocPage;
-/** Component pages are in the 4.0 docs layout (layouts/Shell.astro). */
-const docsLayout = categoryOf(doc) === 'components';
 ---
 
-{docsLayout ? <ComponentPage doc={doc} /> : (
 <Base path={docUrl(doc)} sidebar>
 <Page doc={doc} />
 </Base>
-)}

@@ -1,6 +1,9 @@
 ---
-/** The site footer in the docs layout (app-shell-footer): the same links as before. */
-import Logo from './Logo.astro';
+/**
+ * The site footer in the docs layout (app-shell-footer), as quiet as the
+ * docs-layout block's: one line about Frutjam, then the site's links in a
+ * row, grouped as before, each group a list with its own name.
+ */
 import { langUrl, splitLang, useTranslations } from '@/lib/i18n';
 
 const { lang } = splitLang(Astro.url.pathname);
@@ -57,20 +60,15 @@ const external = (href: string) => href.startsWith('https://');
 ---
 
 <footer class="app-shell-footer">
-  <div class="footer sm:footer-horizontal">
-    <div>
-      <a href={langUrl(lang, '/')} class="btn btn-ghost btn-sm">
-        <Logo class="size-6" />
-        Frutjam
-      </a>
-      <p class="para-caption max-w-48">{t('A standards-first UI library built on Tailwind CSS.')}</p>
-    </div>
+  <p class="para-sm text-muted">{t('A standards-first UI library built on Tailwind CSS.')}</p>
+  <div class="flex flex-wrap gap-x-8 gap-y-3 mt-4">
     {columns.map((column) => (
       <nav aria-label={column.title}>
-        <p class="footer-title">{column.title}</p>
-        {column.links.map(([href, label]) => (
-          <a href={href} class="link link-hover link-sm" {...(external(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a>
-        ))}
+        <ul class="flex flex-wrap gap-x-4 gap-y-1">
+          {column.links.map(([href, label]) => (
+            <li><a href={href} class="link link-neutral link-hover link-sm" {...(external(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a></li>
+          ))}
+        </ul>
       </nav>
     ))}
   </div>

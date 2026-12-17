@@ -6,6 +6,7 @@
  */
 import { highlightCode } from '@/lib/highlight';
 import { splitLang, useTranslations } from '@/lib/i18n';
+import { usesDocsLayout } from '@/lib/site';
 
 interface Props {
   /** The default slot: preview markup and code in one. */
@@ -56,7 +57,7 @@ const highlighted = hasTabs
   : [await highlightCode(code, lang ?? 'html')];
 ---
 
-<div data-view={view} data-plan="free" data-lang={hasTabs ? undefined : (lang ?? 'html')} data-snippet class="code-block collapsible-group not-prose mb-4">
+<div data-view={view} data-plan="free" data-lang={hasTabs ? undefined : (lang ?? 'html')} data-snippet class:list={['code-block collapsible-group', { 'not-prose mb-4': !usesDocsLayout(Astro.url.pathname) }]}>
 
   {showPreview && (
   <div data-pagefind-ignore class:list={['code-block-preview', previewClass]} translate="no" set:html={previewHtml} />

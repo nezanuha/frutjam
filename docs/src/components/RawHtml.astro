@@ -1,10 +1,20 @@
 ---
-/** Template markup carried over verbatim (card grids, alerts, demos). */
+/**
+ * Template markup carried over verbatim (card grids, alerts, demos). The
+ * docs layout has no prose, so there its not-prose wrappers lose the class.
+ */
+import { usesDocsLayout } from '@/lib/site';
+
 interface Props {
   html: string;
 }
 
-const { html } = Astro.props;
+const html = usesDocsLayout(Astro.url.pathname)
+  ? Astro.props.html.replace(/\sclass="([^"]*)"/g, (_, cls: string) => {
+      const kept = cls.split(/\s+/).filter((c) => c && c !== 'not-prose').join(' ');
+      return kept ? ` class="${kept}"` : '';
+    })
+  : Astro.props.html;
 ---
 
 <Fragment set:html={html} />

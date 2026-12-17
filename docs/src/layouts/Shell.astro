@@ -8,7 +8,7 @@
  *
  * Slots: the default one is the main column, "aside" the table of contents.
  */
-import '@/styles/main.css';
+import '@/styles/docs.css';
 import Head from '@/components/site/Head.astro';
 import SiteHeader from '@/components/site/SiteHeader.astro';
 import SiteSidebar from '@/components/site/SiteSidebar.astro';
@@ -30,7 +30,7 @@ const hasAside = Astro.slots.has('aside');
 <!DOCTYPE html>
 <html lang={lang} dir={dirOf(lang)} data-theme="darkberry">
   <Head path={path} />
-  <body class="font-primary">
+  <body>
     <div class="app-shell">
       {/* Inside the shell, so an open drawer makes it inert with the rest; out
           of flow (sr-only, then fixed), so it takes no grid cell. */}
@@ -40,9 +40,13 @@ const hasAside = Astro.slots.has('aside');
            npm's latest is still 2.x, so a copied `npm install frutjam` would
            install the wrong major. */
         <div class="app-shell-banner">
-          <div class="banner banner-warning" role="region" aria-label={t('Beta documentation')}>
+          <div class="banner banner-primary" role="region" aria-label={t('Beta documentation')}>
+            <dialog class="banner-state" open><form method="dialog" id="site-banner"></form></dialog>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-            <p class="banner-content">These are the Frutjam 4.0 beta docs. Install it with <code>npm i -D frutjam@next</code> and upgrade with <code>npx frutjam@next migrate</code>. For 2.x, read <a href={PRODUCTION}>frutjam.com</a>.</p>
+            <p class="banner-content">4.0 beta docs: install <code>frutjam@next</code>. For 2.x, go to <a href={PRODUCTION}>frutjam.com</a>.</p>
+            <button type="submit" form="site-banner" class="banner-dismiss" aria-label={t('Dismiss')}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
           </div>
         </div>
       )}

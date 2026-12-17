@@ -10,6 +10,15 @@ export const FRUTJAM_VERSION = __FRUTJAM_VERSION__;
 /** The markdown editor version installed here, shown on its plugin page. */
 export const MTE_VERSION = __MTE_VERSION__;
 
+/**
+ * Pages in the docs layout (layouts/Shell.astro), which loads Frutjam and
+ * Tailwind only: no typography plugin, so no `not-prose` to opt out of it.
+ * The component pages, in every language, until the other pages move to it.
+ */
+export function usesDocsLayout(pathname: string) {
+  return /^\/components\/[^/]+$/.test(splitLang(pathname).path);
+}
+
 /** Pages frutjam.com served only in English: no language switcher, no hreflang. */
 export function isEnglishOnly(pathname: string) {
   return isEnglishOnlyPath(splitLang(pathname).path);
