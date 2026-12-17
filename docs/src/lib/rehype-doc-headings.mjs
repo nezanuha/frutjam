@@ -9,7 +9,6 @@
  */
 
 import { SITE } from './site-url.mjs';
-import { docsLayoutPage } from './docs-layout.mjs';
 
 const EXCLUDE = new Set(['snippet-container', 'code-block', 'sidebar', 'ignore-toc', 'card']);
 const EMOJI = /[\u{1F300}-\u{1F9FF}\u{1FA00}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{1F1E0}-\u{1F1FF}]+/gu;
@@ -62,8 +61,7 @@ export default function rehypeDocHeadings() {
   return (tree, file) => {
     const url = pageUrl(file.path ?? file.history?.[0]);
     if (!url) return;
-    // Component pages are in the docs layout, which has no prose to opt out of.
-    const tipClass = docsLayoutPage(file.path ?? file.history?.[0]) ? ['tooltip', 'tooltip-bottom'] : ['tooltip', 'tooltip-bottom', 'not-prose'];
+    const tipClass = ['tooltip', 'tooltip-bottom'];
 
     const toc = [];
     let currentH2;

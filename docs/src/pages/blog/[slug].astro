@@ -1,8 +1,14 @@
 ---
-/** frutjam.com's frontend/templates/frontend/pages/blog_detail.html */
+/**
+ * A blog post in the docs layout (layouts/Shell.astro), laid out like a doc
+ * page from the docs-layout block: breadcrumb, title, the byline of a guest
+ * post, then the cover and the post in rich-text, the next post to read, and
+ * "On this page" as the aside. English only.
+ */
 import { render } from 'astro:content';
-import Base from '@/layouts/Base.astro';
+import Shell from '@/layouts/Shell.astro';
 import { formatDate, publishedPosts, type Post } from '@/lib/site';
+import type { TocItem } from '@/lib/plugins';
 
 export async function getStaticPaths() {
   const posts = await publishedPosts(); // newest first
@@ -15,113 +21,78 @@ export async function getStaticPaths() {
   }));
 }
 
-interface TocItem {
-  text: string;
-  id: string;
-  children: TocItem[];
-}
-
 const { blog, next } = Astro.props as { blog: Post; next?: Post };
 const { Content, remarkPluginFrontmatter } = await render(blog);
 const toc = (remarkPluginFrontmatter.toc ?? []) as TocItem[];
 ---
 
-<Base path={`/blog/${blog.id}`}>
-<main id="main-content" class=" py-3.5 surface surface-outline border-0 border-r grid grid-cols-14">
-            <nav aria-label="Breadcrumb" class="col-span-14 lg:col-span-11 lg:col-start-1 lg:row-start-1 breadcrumb mb-3 px-5 lg:px-8">
-                <ol class="breadcrumb-list">
-                    <li class="breadcrumb-item">
-                        <a href="/" class="breadcrumb-link">Home</a>
-                    </li>
-                    <li class="breadcrumb-item">
-                        <a href="/blog" class="breadcrumb-link">Blog</a>
-                    </li>
-                    <li class="breadcrumb-item">
-                        <span aria-current="page" class="breadcrumb-current">{blog.data.title}</span>
-                    </li>
-                </ol>
-            </nav>
-            <article class="col-span-14 lg:col-span-11 lg:col-start-1 lg:row-start-2 prose prose-frutjam max-w-none px-5 lg:px-8">
-                <h1 class="heading-4xl not-prose">{blog.data.title}</h1>
-                {/* Only guest posts carry a byline. Our own posts are the
-                    house voice and show no author, as they always have. */}
-                {blog.data.author && (
-                <p class="not-prose para-xs mt-2 mb-6">
-                    By {blog.data.authorUrl
-                        ? <a href={blog.data.authorUrl} rel="author noopener" class="link">{blog.data.author}</a>
-                        : blog.data.author}
-                    <span aria-hidden="true"> &middot; </span>
-                    <time datetime={blog.data.createdAt}>{formatDate(blog.data.createdAt)}</time>
-                </p>
-                )}
-                <picture>
-                    <source
-                        media="(max-width: 599px)"
-                        srcset={`${blog.data.image}?width=480&height=252&crop_gravity=center`}>
+<Shell path={`/blog/${blog.id}`}>
+  <article class="max-w-3xl">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <ol class="breadcrumb-list">
+        <li class="breadcrumb-item"><a href="/" class="breadcrumb-link">Home</a></li>
+        <li class="breadcrumb-item"><a href="/blog" class="breadcrumb-link">Blog</a></li>
+        <li class="breadcrumb-item"><span class="breadcrumb-current" aria-current="page">{blog.data.title}</span></li>
+      </ol>
+    </nav>
 
-                    <source
-                        media="(max-width: 1024px)"
-                        srcset={`${blog.data.image}?width=800&height=420&crop_gravity=center`}>
+    <h1 class="heading-1 mt-4 mb-3">{blog.data.title}</h1>
+    {/* Only guest posts carry a byline. Our own posts are the house voice
+        and show no author, as they always have. */}
+    {blog.data.author && (
+      <p class="para-sm text-muted">
+        By {blog.data.authorUrl
+          ? <a href={blog.data.authorUrl} rel="author noopener" class="link">{blog.data.author}</a>
+          : blog.data.author}
+        <span aria-hidden="true"> &middot; </span>
+        <time datetime={blog.data.createdAt}>{formatDate(blog.data.createdAt)}</time>
+      </p>
+    )}
 
-                    <img
-                        src={`${blog.data.image}?width=600&height=315&crop_gravity=center`}
-                        alt={blog.data.imageAlt}
-                        width="600"
-                        height="315"
-                        class="rounded"
-                        fetchpriority="high"
-                    >
-                </picture>
-                <Content />
+    <div class="rich-text mt-6">
+      <figure>
+        <picture>
+          <source media="(max-width: 599px)" srcset={`${blog.data.image}?width=480&height=252&crop_gravity=center`} />
+          <source media="(max-width: 1024px)" srcset={`${blog.data.image}?width=800&height=420&crop_gravity=center`} />
+          <img src={`${blog.data.image}?width=600&height=315&crop_gravity=center`} alt={blog.data.imageAlt} width="600" height="315" fetchpriority="high" />
+        </picture>
+      </figure>
+      <Content />
+    </div>
 
-                {next && (
-                <div class="not-prose mt-12 pt-8 border-t border-base-soft">
-                    <p class="text-sm text-neutral mb-3">Read next</p>
-                    <a href={`/blog/${next.id}`} class="card card-outline shadow-sm max-w-2xl sm:flex-row overflow-hidden">
-                        {/* Fills the card's height however tall the title wraps;
-                            the source is twice the displayed size, for sharpness. */}
-                        <figure class="max-sm:hidden shrink-0 w-56 self-stretch">
-                            <img
-                                src={`${next.data.image}?width=480&height=270&crop_gravity=center&format=webp`}
-                                alt={next.data.imageAlt}
-                                width="480"
-                                height="270"
-                                class="size-full object-cover"
-                                loading="lazy"
-                            >
-                        </figure>
-                        {/* Clamped so the card stays close to the cover's own
-                            shape: a taller card would crop the artwork harder. */}
-                        <div class="card-content p-4!">
-                            <h2 class="card-title line-clamp-2">{next.data.title}</h2>
-                            <p class="text-sm line-clamp-2">{next.data.description}</p>
-                        </div>
-                    </a>
-                </div>
-                )}
-            </article>
-            <aside class="hidden lg:block lg:col-span-3 lg:col-start-12 lg:row-start-1 lg:row-span-2">
-                <div class="lg:sidebar px-2 border-e-0! lg:top-26 not-prose">
-                    <div class="max-h-[50vh] overflow-y-auto scrollbar-none [-ms-overflow-style:none] mask-[linear-gradient(to_bottom,black_85%,transparent_100%)]">
-                        <ul class="menu menu-sm" id="toc-menu">
-                            {toc.length > 0 && <li class="menu-title sticky -top-1 inset-x-0 bg-base w-full z-10 py-2">Table of contents</li>}
-                            {toc.map((h2) => (
-                            <li>
-                                {h2.children.length ? (
-                                <Fragment>
-                                <a href={`#${h2.id}`} class="menu-item font-bold">{h2.text}</a>
-                                <ul>
-                                    {h2.children.map((h3) => <li><a href={`#${h3.id}`} class="menu-item">{h3.text}</a></li>)}
-                                </ul>
-                                </Fragment>
-                                ) : (
-                                <a href={`#${h2.id}`} class="menu-item">{h2.text}</a>
-                                )}
-                            </li>
-                            ))}
-                        </ul>
-                    </div>
-                </div>
-            </aside>
-</main>
-</Base>
+    {next && (
+      <footer class="mt-12 pt-6 border-t border-line">
+        <p class="para-caption mb-3">Read next</p>
+        <article class="card card-outline card-sm sm:flex-row overflow-hidden" aria-labelledby="read-next">
+          {/* Fills the card's height however tall the title wraps; the source
+              is twice the displayed size, for sharpness. */}
+          <figure class="max-sm:hidden shrink-0 w-56">
+            <img src={`${next.data.image}?width=480&height=270&crop_gravity=center&format=webp`} alt={next.data.imageAlt} width="480" height="270" class="size-full object-cover" loading="lazy" />
+          </figure>
+          <div class="card-content">
+            <h2 class="card-title heading-sm line-clamp-2" id="read-next"><a class="card-link" href={`/blog/${next.id}`}>{next.data.title}</a></h2>
+            <p class="para-sm text-muted line-clamp-2">{next.data.description}</p>
+          </div>
+        </article>
+      </footer>
+    )}
+  </article>
+
+  {toc.length > 0 && (
+    <nav slot="aside" class="toc toc-rail toc-spy" aria-labelledby="toc-title" id="toc-menu">
+      <h2 class="toc-title" id="toc-title">On this page</h2>
+      <ul class="toc-list">
+        {toc.map((h2, i) => (
+          <li>
+            <a class="toc-link" href={`#${h2.id}`} aria-current={i === 0 ? 'location' : undefined}>{h2.text}</a>
+            {h2.children.length > 0 && (
+              <ul class="toc-list">
+                {h2.children.map((h3) => <li><a class="toc-link" href={`#${h3.id}`}>{h3.text}</a></li>)}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )}
+</Shell>
