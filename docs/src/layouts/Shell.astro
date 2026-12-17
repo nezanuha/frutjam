@@ -24,7 +24,9 @@ interface Props {
 const { path } = Astro.props;
 const { lang } = splitLang(path);
 const t = useTranslations(lang);
-const hasAside = Astro.slots.has('aside');
+// Rendered first: a page passes the slot even when it has nothing to put in
+// it (no h2, no contents), and an empty aside would still take its column.
+const aside = Astro.slots.has('aside') ? (await Astro.slots.render('aside')).trim() : '';
 /** What the site script writes (src/scripts/app.ts), in this language. */
 const scriptStrings = Object.fromEntries([
   'Search Frutjam', 'Search...', 'Type to search...', 'Close', 'Search is available on the built site',
@@ -65,10 +67,8 @@ const bannerText = t('4.0 beta docs: install %(package)s. For 2.x, go to %(site)
       <main id="main-content" class="app-shell-main" tabindex="-1">
         <slot />
       </main>
-      {hasAside && (
-        <aside class="app-shell-aside" aria-label={t('On this page')}>
-          <slot name="aside" />
-        </aside>
+      {aside && (
+        <aside class="app-shell-aside" aria-label={t('On this page')} set:html={aside} />
       )}
       <SiteFooter />
     </div>
