@@ -152,7 +152,10 @@
   }
 }
 
-/* Visible only when collapsible is open. Example: <label class="collapsible-overlay"> */
+/* The trigger over a collapsible-peek's fade, hidden once open. Example:
+   <label for="…" class="collapsible-overlay"><span class="btn btn-sm">Read more</span></label>
+   Only what is in it takes the pointer: links, tabs and text that peek
+   through stay usable, and the trigger in it opens the collapsible. */
 @utility collapsible-overlay {
   position: absolute;
   inset: 0;
@@ -160,7 +163,12 @@
   align-items: flex-end;
   justify-content: center;
   padding-block-end: 1.25rem;
-  cursor: pointer;
+  pointer-events: none;
+
+  & > * {
+    pointer-events: auto;
+    cursor: pointer;
+  }
 
   .collapsible-open > &,
   .collapsible:has(> .collapsible-toggle:checked) &,

@@ -20,7 +20,9 @@
  *     long line inside the frame, never selects its line numbers, and the
  *     text-code-* utilities are the --color-code-* tokens.
  *  6. A collapsible is never wider than its box: a long line in it scrolls
- *     in its own box instead of being cut off.
+ *     in its own box instead of being cut off. In a collapsible-peek, only
+ *     the overlay's own content takes the pointer: a link that peeks
+ *     through can be clicked, and so can the trigger.
  *  7. The panels that scroll on their own (code-block, sidebar, combobox
  *     list) have a thin scrollbar in --color-line-strong on a clear track,
  *     and whatever scrolls inside rich-text inherits the color. The app
@@ -29,7 +31,10 @@
  *     library has no utility of that name.)
  *  8. Body text in rich-text is the color it is outside: a paragraph, a
  *     classed one (para), a list, and a paragraph in a list item or a quote
- *     never take --color-body twice.
+ *     never take --color-body twice. Outside rich-text too, a paragraph or a
+ *     list right inside a list item is the item's color, while an element
+ *     in the item that sets its own color gives its paragraphs the usual
+ *     share of it.
  *
  * Run: npm test   (after npm run build)
  */
@@ -104,6 +109,7 @@ function body() {
         <div class="collapsible-content"><div data-probe="fold.wrap"><pre class="code-block-code" tabindex="0" data-probe="fold.pre"><code>${LONG}</code></pre></div></div>
       </div>
     </div>`,
+    `<div class="collapsible collapsible-peek" style="inline-size:480px"><input type="checkbox" class="collapsible-toggle" id="peek-hit"><div class="collapsible-content"><div><a href="#" data-probe="peek.link" data-hit>A link that peeks through</a><p>More text.</p><p>More text.</p><p>More text.</p></div></div><label for="peek-hit" class="collapsible-overlay"><span class="btn btn-sm" data-probe="peek.trigger" data-hit>Read more</span></label></div>`,
     ...CODE.map((c) => `<span class="text-code-${c}" data-probe="syntax.${c}">x</span><i data-probe="token.${c}" style="color:var(--color-code-${c})">x</i>`),
     `<i data-probe="token.primary-text" style="color:var(--color-primary-text)">x</i>`,
     `<i data-probe="token.base-soft" style="background-color:var(--color-base-soft)">x</i>`,
@@ -111,6 +117,8 @@ function body() {
     `<p data-probe="body.outside">Body text outside rich-text.</p>`,
     `<div class="rich-text"><p data-probe="body.p">Bare.</p><p class="para" data-probe="body.para">Classed.</p><ul data-probe="body.ul"><li><p data-probe="body.li-p">In an item.</p></li></ul><table><tbody><tr><td data-probe="body.td">Cell</td></tr></tbody></table></div>`,
     `<div class="rich-text"><blockquote data-probe="body.quote"><p data-probe="body.quote-p">Quoted.</p></blockquote></div>`,
+    `<ul data-probe="base.ul"><li><p data-probe="base.li-p">In an item.</p><ul data-probe="base.ul-ul"><li>Nested</li></ul><ol data-probe="base.ol"><li>Nested</li></ol><menu data-probe="base.menu"><li>Nested</li></menu><div style="color:rgb(180 0 0)"><p data-probe="base.colored-p">Set apart.</p></div></li></ul>`,
+    `<div style="color:rgb(180 0 0)"><p data-probe="base.ref-p">Set apart, outside a list.</p></div>`,
     // Panels that scroll on their own.
     `<div class="rich-text"><div style="overflow:auto" data-probe="bar.in-rich-text"></div></div>`,
     `<pre class="code-block-code" data-probe="bar.code-block"><code>x</code></pre>`,
@@ -145,6 +153,13 @@ const MEASURE = `(() => {
       barWidth: cs.scrollbarWidth,
       barColor: cs.scrollbarColor,
     };
+    // data-hit: does the pointer reach it, or does something lie on top?
+    if (el.hasAttribute('data-hit')) {
+      el.scrollIntoView({ block: 'center' });
+      const box = el.getBoundingClientRect();
+      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      out[el.dataset.probe].hit = Boolean(top && (top === el || el.contains(top)));
+    }
   }
   return JSON.stringify(out);
 })()`;
@@ -290,7 +305,7 @@ test('code-block: left to right in an RTL page, a long line scrolls inside the f
   report('code-block problem(s)', failures);
 });
 
-test('a collapsible is never wider than its box: a long line scrolls in its own box', { timeout: 180000 }, async (t) => {
+test('a collapsible is never wider than its box, and a peek\'s overlay lets the pointer through to what peeks', { timeout: 180000 }, async (t) => {
   const r = await results(t);
   if (!r) return;
   const failures = [];
@@ -298,6 +313,7 @@ test('a collapsible is never wider than its box: a long line scrolls in its own 
     const box = m['fold.box'].width;
     if (m['fold.wrap'].width > box + 0.5) failures.push(`${theme}: the collapsible's wrapper is ${m['fold.wrap'].width}px wide in a ${box}px box, so the line is cut off`);
     if (!(m['fold.pre'].scroll > m['fold.pre'].client)) failures.push(`${theme}: the long line does not scroll (${m['fold.pre'].scroll} in ${m['fold.pre'].client})`);
+    for (const probe of ['peek.link', 'peek.trigger']) if (!m[probe].hit) failures.push(`${theme}: ${probe} is under the overlay; the pointer does not reach it`);
   }
   report('collapsible problem(s)', failures);
 });
@@ -316,7 +332,7 @@ test('the panels that scroll on their own, and what scrolls in rich-text: a scro
   report('scrollbar problem(s)', failures);
 });
 
-test('body text in rich-text is the color it is outside, however deep', { timeout: 180000 }, async (t) => {
+test('body text is the color it is outside rich-text, however deep, and list items do not fade it', { timeout: 180000 }, async (t) => {
   const r = await results(t);
   if (!r) return;
   const failures = [];
@@ -324,6 +340,8 @@ test('body text in rich-text is the color it is outside, however deep', { timeou
     const body = m['body.outside'].color;
     for (const p of ['body.p', 'body.para', 'body.ul', 'body.li-p', 'body.td']) if (m[p].color !== body) failures.push(`${theme} ${p}: ${m[p].color}, not the body color outside rich-text (${body})`);
     if (m['body.quote-p'].color !== m['body.quote'].color) failures.push(`${theme} body.quote-p: ${m['body.quote-p'].color} in a quote set in ${m['body.quote'].color}`);
+    for (const p of ['base.ul', 'base.li-p', 'base.ul-ul', 'base.ol', 'base.menu']) if (m[p].color !== body) failures.push(`${theme} ${p}: ${m[p].color}, not the body color (${body})`);
+    if (m['base.colored-p'].color !== m['base.ref-p'].color) failures.push(`${theme} base.colored-p: ${m['base.colored-p'].color}, not ${m['base.ref-p'].color} as outside a list`);
   }
   report('body color problem(s)', failures);
 });
