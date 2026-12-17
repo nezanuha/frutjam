@@ -9,7 +9,8 @@
 import { getCollection } from 'astro:content';
 import staticHead from '@/data/head.json';
 import { CATEGORIES, SITE, categoryIn, categoryOf, docUrl, flatDocs, langOf, pageNavs, type Doc, type Post } from './site';
-import { DEFAULT_LANG, isLang, langUrl, splitLang } from './i18n';
+import { DEFAULT_LANG, isLang, langUrl, splitLang, useTranslations } from './i18n';
+import { CATEGORY_COPY, plainText } from './category-copy';
 
 export interface HeadTag {
   tag: string;
@@ -89,6 +90,18 @@ async function docHead(doc: Doc): Promise<HeadTag[]> {
   ];
 }
 
+/** The category page's questions, as the page shows them, in its language. */
+function faqPage(slug: string, lang: string): HeadTag {
+  const t = useTranslations(lang);
+  return ldJson({
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: CATEGORY_COPY[slug].faq.map(({ q, a }) => ({
+      '@type': 'Question', name: t(q),
+      acceptedAnswer: { '@type': 'Answer', text: plainText(t(a)) },
+    })),
+  });
+}
+
 async function categoryHead(slug: string, lang: string): Promise<HeadTag[]> {
   const category = categoryIn(CATEGORIES.find((c) => c.slug === slug)!, lang);
   const url = pageUrl(langUrl(lang, `/${slug}`));
@@ -118,7 +131,7 @@ async function categoryHead(slug: string, lang: string): Promise<HeadTag[]> {
       },
     }),
     breadcrumb([['Home', pageUrl(langUrl(lang, '/'))], [category.name, url]]),
-    ...(category.faq ? [ldJson(category.faq)] : []),
+    ...(CATEGORY_COPY[slug]?.faqJsonLd ? [faqPage(slug, lang)] : []),
   ];
 }
 

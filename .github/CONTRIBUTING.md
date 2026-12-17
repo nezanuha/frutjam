@@ -277,6 +277,7 @@ Use `@copy` when a component genuinely shares a structural base with another and
 | `docs/src/pages/index.astro`, `docs/src/pages/<lang>/index.astro` | Home page, per language |
 | `docs/src/data/i18n/<lang>.json` | Interface strings (buttons, menus, labels) |
 | `docs/src/data/categories.json` | Category names and descriptions, with translations |
+| `docs/src/lib/category-copy.ts` | The rest of a category page (/components, /docs…): introduction, sections and questions, in English; translated in `data/i18n` |
 
 A new `.mdx` file is a new page: the sidebar, previous/next links, sitemap,
 search (Pagefind, built with the site), `.md` version and meta tags all follow from it.

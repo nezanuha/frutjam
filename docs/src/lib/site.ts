@@ -42,8 +42,6 @@ export interface Category {
   image: string;
   imageAlt: string;
   updatedAt: string;
-  /** schema.org FAQPage JSON-LD shown on the category page. */
-  faq?: object;
   /** The translated columns, by language code. */
   i18n?: Record<string, Partial<Category>>;
 }

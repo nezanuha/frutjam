@@ -14,6 +14,7 @@ const { lang, path } = splitLang(Astro.url.pathname);
 const t = useTranslations(lang);
 const [, currentCategory] = path.split('/');
 const navs = await pageNavs(lang);
+const status: Record<string, string> = { new: t('New'), updated: t('Updated') };
 const pagePath = (id: string) => `/${id.split('/').slice(1).join('/')}`;
 const resources = [
   { href: langUrl(lang, '/products/cherry'), label: 'Cherry MCP', current: path === '/products/cherry' },
@@ -42,7 +43,7 @@ const resources = [
             <li>
               <a class="sidebar-item" href={docUrl(page)} aria-current={path === pagePath(page.id) ? 'page' : undefined}>
                 {page.data.name}
-                {page.data.status && <span class="badge badge-xs badge-primary badge-soft">{page.data.status}</span>}
+                {page.data.status && <span class="badge badge-xs badge-primary badge-soft">{status[page.data.status] ?? page.data.status}</span>}
               </a>
             </li>
           ))}
