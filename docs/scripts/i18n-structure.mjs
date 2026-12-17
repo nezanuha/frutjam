@@ -12,12 +12,23 @@
  *   inline      an inline `code` span differs — class names in prose
  *   links       a link points somewhere the English page does not
  *
+ * How much is compared depends on the translation's state (npm run
+ * i18n:status). A translation of the current English page (current, edited or
+ * reviewed) is compared in full. One of an older English page differs in its
+ * words until it is translated again: that is staleness, listed by i18n:status
+ * and shown to readers with a notice, not a broken translation. While it still
+ * lines up with English, its code, components and class table are compared,
+ * since npm run i18n:sync keeps those English's whatever the words; once it no
+ * longer lines up (English gained or lost a block), it waits for a new
+ * translation and is not compared.
+ *
  * Exits 1 when anything differs, so the build and CI can refuse it.
  */
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fingerprint, parseMdx, skeleton } from './i18n-hash.mjs';
+import { i18nStatus } from './i18n-status.mjs';
 
 const DEFAULT_DOCS = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'content', 'docs');
 const DEFAULT_LANG = 'en';
@@ -74,10 +85,13 @@ export function structure(body) {
   return { code, components, classes, headings, inline: inline.sort(), links: links.sort() };
 }
 
-function differences(english, translated) {
+/** What a stale translation still has to match: what sync copies from English. */
+const CODE_ONLY = ['code', 'components', 'classes'];
+
+function differences(english, translated, keys = [...CODE_ONLY, 'headings']) {
   const found = [];
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  for (const key of ['code', 'components', 'classes', 'headings']) {
+  for (const key of keys) {
     if (!same(english[key], translated[key])) {
       const index = english[key].findIndex((value, i) => !same(value, translated[key][i]));
       const count = `${translated[key].length} vs ${english[key].length}`;
@@ -87,6 +101,8 @@ function differences(english, translated) {
       found.push(`${key} (${count})${sample}`);
     }
   }
+  // Words-level checks only for a translation of the current English page.
+  if (keys === CODE_ONLY) return found;
   // Inline code and links: a translator may move them within a sentence, so
   // compare as sets, and ignore links that only gained a language prefix.
   const missing = (a, b) => a.filter((x) => !b.includes(x));
@@ -247,31 +263,36 @@ export function fixInline(DOCS = DEFAULT_DOCS) {
   return { files, spans, manual, handEdited };
 }
 
-export function checkStructure(DOCS = DEFAULT_DOCS) {
-  const languages = readdirSync(DOCS).filter((name) => name !== DEFAULT_LANG && statSync(join(DOCS, name)).isDirectory());
-  const pages = [];
-  const walk = (dir, base) => {
-    for (const name of readdirSync(dir)) {
-      const path = join(dir, name);
-      if (statSync(path).isDirectory()) walk(path, `${base}${name}/`);
-      else if (name.endsWith('.mdx')) pages.push(`${base}${name.replace(/\.mdx$/, '')}`);
-    }
-  };
-  walk(join(DOCS, DEFAULT_LANG), '');
+/** The states whose translation was made from the English page as it is now. */
+const CURRENT = new Set(['current', 'edited', 'reviewed']);
 
+export function checkStructure(DOCS = DEFAULT_DOCS) {
+  const { languages, rows } = i18nStatus(DOCS);
   const problems = [];
   let compared = 0;
-  for (const page of pages) {
-    const english = structure(parseMdx(readFileSync(join(DOCS, DEFAULT_LANG, `${page}.mdx`), 'utf8')).body);
+  let behind = 0;
+  let waiting = 0;
+  for (const { page, states } of rows) {
+    const englishBody = parseMdx(readFileSync(join(DOCS, DEFAULT_LANG, `${page}.mdx`), 'utf8')).body;
+    const english = structure(englishBody);
     for (const lang of languages) {
-      const file = join(DOCS, lang, `${page}.mdx`);
-      if (!existsSync(file)) continue;
-      compared++;
-      const found = differences(english, structure(parseMdx(readFileSync(file, 'utf8')).body));
+      if (states[lang] === 'missing') continue;
+      const { body } = parseMdx(readFileSync(join(DOCS, lang, `${page}.mdx`), 'utf8'));
+      let found;
+      if (CURRENT.has(states[lang])) {
+        compared++;
+        found = differences(english, structure(body));
+      } else if (skeleton(body) === skeleton(englishBody)) {
+        behind++;
+        found = differences(english, structure(body), CODE_ONLY);
+      } else {
+        waiting++;
+        continue;
+      }
       if (found.length) problems.push({ page, lang, found });
     }
   }
-  return { compared, problems };
+  return { compared, behind, waiting, problems };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
@@ -282,11 +303,15 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     if (manual.length) console.log(`Could not align (a span was dropped) — needs a person: ${manual.join(', ')}
 `);
   }
-  const { compared, problems } = checkStructure();
+  const { compared, behind, waiting, problems } = checkStructure();
   for (const { page, lang, found } of problems) {
     console.log(`${lang}/${page}`);
     for (const line of found) console.log(`  ${line}`);
   }
-  console.log(`\n${compared} translated pages compared with English: ${problems.length} differ in structure.`);
+  console.log(
+    `\n${compared} translations of the current English page compared in full, ` +
+    `${behind} of an older one compared for code, components and class tables: ${problems.length} differ.`
+  );
+  if (waiting) console.log(`${waiting} translations no longer line up with English and wait for a new one (npm run i18n:status).`);
   process.exit(problems.length ? 1 : 0);
 }

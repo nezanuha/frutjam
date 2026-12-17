@@ -369,7 +369,11 @@ It is an ordinary MDX file with the same structure as the English one.
 `npm run i18n:check` compares every translation with its English page. The
 build **fails** if a translation changes a code sample, a component, the class
 table or the headings — the page would show a different UI in that language —
-and warns if inline code or a link changed.
+and warns if inline code or a link changed. A translation of an older English
+page (stale in `npm run i18n:status`) is only held to its code, components and
+class table, which sync keeps in step; its words, headings and links wait for
+the new translation, and one that no longer lines up with English is not
+compared at all. `npm test` runs the check on the site's content.
 - **Keep the frontmatter fields** `order`, `related`, `image`, `createdAt` and
   `updatedAt` identical to the English page.
 

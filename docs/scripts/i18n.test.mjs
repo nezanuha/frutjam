@@ -16,7 +16,7 @@ import { after, afterEach, before, beforeEach, describe, test } from 'node:test'
 
 import { fingerprint, parseMdx, skeleton, words } from './i18n-hash.mjs';
 import { i18nStatus } from './i18n-status.mjs';
-import { fixInline, repairInline } from './i18n-structure.mjs';
+import { checkStructure, fixInline, repairInline } from './i18n-structure.mjs';
 import { syncAll, syncBody } from './i18n-sync.mjs';
 import { collect, fill, run } from './i18n-translate.mjs';
 
@@ -217,6 +217,52 @@ describe('fixing inline code in the files', () => {
     write('de', source);
     assert.equal(fixInline(root).files, 0);
     assert.equal(read('de'), source);
+  });
+});
+
+describe('npm run i18n:check', () => {
+  beforeEach(async () => {
+    freshFixture();
+    await translate(['--lang', 'de']);
+  });
+  afterEach(() => rmSync(root, { recursive: true, force: true }));
+
+  const german = () => parseMdx(read('de'));
+  const editGerman = (change) => {
+    const { body } = german();
+    write('de', read('de').replace(/\r\n/g, '\n').replace(body, () => change(body)));
+  };
+  const editEnglish = (change) => write('en', change(ENGLISH));
+
+  test('passes on the site\'s own content, and compares something', () => {
+    const { compared, behind, problems } = checkStructure(REAL_CONTENT);
+    assert.deepEqual(problems.map((p) => `${p.lang}/${p.page}: ${p.found.join('; ')}`), []);
+    assert.ok(compared + behind > 0, 'no translation was compared');
+  });
+
+  test('a translation of the current English page is held to its inline code', () => {
+    assert.equal(stateOf('de'), 'current');
+    editGerman((body) => body.replace('`demo-sm`', '`demo-klein`'));
+    const { compared, problems } = checkStructure(root);
+    assert.equal(compared, 1);
+    assert.match(problems[0]?.found.join() ?? '', /inline code changed: `demo-sm`/);
+  });
+
+  test('one of an older English page is held to its code, not to the new words', () => {
+    editEnglish((page) => page.replace('Use the demo class.', 'Use the demo class, or `demo-lg` for more room.'));
+    assert.equal(stateOf('de'), 'stale');
+    let result = checkStructure(root);
+    assert.deepEqual([result.behind, result.problems], [1, []]);
+
+    editGerman((body) => body.replace('<div class="demo">', '<div class="demo-x">'));
+    result = checkStructure(root);
+    assert.match(result.problems[0]?.found.join() ?? '', /^code /);
+  });
+
+  test('one that no longer lines up with English waits for a new translation', () => {
+    editEnglish((page) => `${page}\n<Snippet>\n\n${FENCE}html\n<b>new</b>\n${FENCE}\n\n</Snippet>\n`);
+    const { compared, behind, waiting, problems } = checkStructure(root);
+    assert.deepEqual({ compared, behind, waiting, problems }, { compared: 0, behind: 0, waiting: 1, problems: [] });
   });
 });
 

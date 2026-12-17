@@ -79,15 +79,12 @@ function translationStatus() {
         // sample, component, class table or heading would show readers a
         // different UI in that language, so the build stops.
         //
-        // Only for translations made from the current English page, though:
-        // once English itself changes, every translation differs until it is
-        // updated. That is staleness — shipped with a notice for readers, and
-        // never a reason to block an English edit.
-        const state = new Map(rows.flatMap((row) => languages.map((lang) => [`${lang}/${row.page}`, row.states[lang]])));
-        // Stale translations are already reported above; only translations of
-        // the current English page are checked here.
-        const problems = checkStructure().problems.filter((p) =>
-          ['current', 'edited', 'reviewed'].includes(state.get(`${p.lang}/${p.page}`)));
+        // Only for translations made from the current English page, though
+        // (checkStructure skips the others): once English itself changes,
+        // every translation differs until it is updated. That is staleness,
+        // reported above and shipped with a notice for readers, and never a
+        // reason to block an English edit.
+        const { problems } = checkStructure();
         const layout = problems.filter((p) => p.found.some((line) => /^(code|components|classes|headings) /.test(line)));
         if (layout.length) {
           const list = layout.slice(0, 5).map((p) => `${p.lang}/${p.page}: ${p.found.join('; ')}`).join('\n  ');
