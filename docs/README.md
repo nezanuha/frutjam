@@ -22,7 +22,8 @@ the image URLs the Django site published keep working.
   translations under `ja/`, `de/`, … and served at `/ja/components/button`
 - Blog: `src/content/blog/<slug>.md` (English only)
 - Interface strings: `src/data/i18n/<lang>.json`
-- Home and Cherry pages: `src/pages/index.astro`, `src/pages/<lang>/index.astro`
+- Home page: its words in `src/lib/home-copy.ts` (translated in `src/data/i18n`), its layout in `src/components/HomePage.astro`
+- Cherry pages: `src/pages/products/cherry.astro`, `src/pages/<lang>/products/cherry.astro`
 
 ```sh
 npm run i18n:status      # what is stale, missing, or edited by hand

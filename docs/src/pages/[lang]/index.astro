@@ -1,0 +1,11 @@
+---
+/** The translated home pages, /ja, /de, …: the English page's layout and words, translated in src/data/i18n. */
+import HomePage from '@/components/HomePage.astro';
+import { TRANSLATED_LANGS } from '@/lib/i18n';
+
+export const getStaticPaths = () => TRANSLATED_LANGS.map((lang) => ({ params: { lang } }));
+
+const { lang } = Astro.params as { lang: string };
+---
+
+<HomePage lang={lang} />

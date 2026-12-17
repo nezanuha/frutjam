@@ -1,0 +1,151 @@
+---
+/**
+ * The home page, in every language, in the docs layout (layouts/Shell.astro)
+ * and with the docs-layout block's restraint: the title, a lead and three
+ * buttons, then rich-text sections with a live example, cards and the
+ * questions, and "On this page" beside them. The words are in
+ * lib/home-copy.ts.
+ *
+ * Rendered by src/pages/index.astro and src/pages/[lang]/index.astro.
+ */
+import Shell from '@/layouts/Shell.astro';
+import Snippet from '@/components/Snippet.astro';
+import { HOME, HOME_EXAMPLE, type HomeCard } from '@/lib/home-copy';
+import { publishedPosts } from '@/lib/site';
+import { DEFAULT_LANG, langUrl, useTranslations } from '@/lib/i18n';
+import { getCollection } from 'astro:content';
+
+const { lang } = Astro.props as { lang: string };
+const t = useTranslations(lang);
+const path = langUrl(lang, '/');
+const posts = (await publishedPosts()).slice(0, 3);
+
+/** A link inside the site: this language's page if there is one, else English's. */
+const pages = new Set((await getCollection('docs', (e) => e.id.startsWith(`${lang}/`))).map((e) => `/${e.id.slice(lang.length + 1)}`));
+const local = (href: string) => (lang !== DEFAULT_LANG && (href.startsWith('/products/') || pages.has(href)) ? langUrl(lang, href) : href);
+const cards = (list: HomeCard[]) => list.map((c) => ({ ...c, href: c.href && local(c.href) }));
+const whatsNew = cards(HOME.whatsNew.cards);
+const around = cards(HOME.around.cards);
+const migration = local('/docs/migration');
+
+const sections = [
+  { id: 'one-class', text: t(HOME.oneClass.heading) },
+  { id: 'ways-in', text: t(HOME.waysIn.heading) },
+  { id: 'whats-new', text: t(HOME.whatsNew.heading) },
+  { id: 'server-rendered', text: t(HOME.serverRendered.heading) },
+  { id: 'around', text: t(HOME.around.heading) },
+  { id: 'faq', text: t('Frequently asked questions') },
+  ...(posts.length ? [{ id: 'blog', text: t(HOME.blog.heading) }] : []),
+  { id: 'open', text: t(HOME.open.heading) },
+];
+---
+
+<Shell path={path}>
+  <article class="max-w-3xl">
+    <header class="mb-12">
+      <p class="para-sm text-muted mb-3">{t(HOME.kicker)}</p>
+      <h1 class="heading-1 mb-4">{t(HOME.title)}</h1>
+      <p class="para mb-6" set:html={t(HOME.lead)} />
+      <div class="flex flex-wrap gap-2 mb-4">
+        <a href={langUrl(lang, '/docs/installation')} class="btn btn-primary">{t(HOME.start)}</a>
+        <a href={langUrl(lang, '/components')} class="btn btn-outline">{t(HOME.browse)}</a>
+        <a href={migration} class="btn btn-ghost">{t(HOME.upgrade)}</a>
+      </div>
+      <p class="para-sm text-muted">{t(HOME.engines)}</p>
+    </header>
+
+    <div class="rich-text">
+      <h2 id="one-class">{t(HOME.oneClass.heading)}</h2>
+      <p>{t(HOME.oneClass.text)}</p>
+      <Snippet id="home-example" code={HOME_EXAMPLE} />
+
+      <h2 id="ways-in">{t(HOME.waysIn.heading)}</h2>
+      <p>{t(HOME.waysIn.text)}</p>
+      <dl>
+        {HOME.waysIn.ways.map(([term, text]) => (
+          <Fragment>
+            <dt>{t(term)}</dt>
+            <dd set:html={t(text)} />
+          </Fragment>
+        ))}
+      </dl>
+      <p><a href={langUrl(lang, '/docs/installation')}>{t(HOME.waysIn.guide)}</a></p>
+
+      <h2 id="whats-new">{t(HOME.whatsNew.heading)}</h2>
+      <p>{t(HOME.whatsNew.text)}</p>
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {whatsNew.map((card, i) => (
+          <li>
+            <article class="card card-outline card-sm h-full" aria-labelledby={`new-${i}`}>
+              <div class="card-content">
+                <h3 class="card-title heading-sm" id={`new-${i}`}>{card.href ? <a class="card-link" href={card.href}>{t(card.title)}</a> : t(card.title)}</h3>
+                <p class="para-sm text-muted" set:html={t(card.text)} />
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+
+      <h2 id="server-rendered">{t(HOME.serverRendered.heading)}</h2>
+      <p>{t(HOME.serverRendered.text)}</p>
+
+      <h2 id="around">{t(HOME.around.heading)}</h2>
+      <ul class="grid gap-3 sm:grid-cols-2">
+        {around.map((card, i) => (
+          <li>
+            <article class="card card-outline card-sm h-full" aria-labelledby={`around-${i}`}>
+              <div class="card-content">
+                <h3 class="card-title heading-sm" id={`around-${i}`}><a class="card-link" href={card.href}>{t(card.title)}</a></h3>
+                <p class="para-sm text-muted">{t(card.text)}</p>
+              </div>
+            </article>
+          </li>
+        ))}
+      </ul>
+
+      <h2 id="faq">{t('Frequently asked questions')}</h2>
+      <div class="accordion">
+        {HOME.faq.map(([q, a], i) => (
+          <details name="home-faq" open={i === 0}>
+            <summary>{t(q)}</summary>
+            <div class="accordion-content">
+              <p class="para-sm" set:html={t(a)} />
+            </div>
+          </details>
+        ))}
+      </div>
+
+      {posts.length > 0 && (
+        <Fragment>
+          <h2 id="blog">{t(HOME.blog.heading)}</h2>
+          <ul class="grid gap-3 sm:grid-cols-3">
+            {posts.map((post) => (
+              <li>
+                <article class="card card-outline card-sm h-full" aria-labelledby={`post-${post.id}`} lang="en">
+                  <div class="card-content">
+                    <h3 class="card-title heading-sm" id={`post-${post.id}`}><a class="card-link" href={`/blog/${post.id}`}>{post.data.title}</a></h3>
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ul>
+          <p><a href="/blog">{t(HOME.blog.all)}</a></p>
+        </Fragment>
+      )}
+
+      <h2 id="open">{t(HOME.open.heading)}</h2>
+      <p>{t(HOME.open.text)}</p>
+      <div class="flex flex-wrap gap-2">
+        <a href="https://github.com/nezanuha/frutjam" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">{t(HOME.open.github)}</a>
+        <a href="https://discord.gg/FvjytjQSSZ" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">{t(HOME.open.discord)}</a>
+      </div>
+    </div>
+  </article>
+
+  <nav slot="aside" class="toc toc-rail toc-spy" aria-labelledby="toc-title" id="toc-menu">
+    <h2 class="toc-title" id="toc-title">{t('On this page')}</h2>
+    <ul class="toc-list">
+      {sections.map(({ id, text }, i) => <li><a class="toc-link" href={`#${id}`} aria-current={i === 0 ? 'location' : undefined}>{text}</a></li>)}
+    </ul>
+  </nav>
+</Shell>

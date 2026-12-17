@@ -274,7 +274,7 @@ Use `@copy` when a component genuinely shares a structural base with another and
 | `docs/src/content/docs/en/<category>/<slug>.mdx` | An English doc page |
 | `docs/src/content/docs/<lang>/<category>/<slug>.mdx` | Its translations |
 | `docs/src/content/blog/<slug>.md` | Blog posts (English only) |
-| `docs/src/pages/index.astro`, `docs/src/pages/<lang>/index.astro` | Home page, per language |
+| `docs/src/lib/home-copy.ts` | The home page's words, in English; translated in `data/i18n`. Its layout is `docs/src/components/HomePage.astro`, one page for every language |
 | `docs/src/data/i18n/<lang>.json` | Interface strings (buttons, menus, labels) |
 | `docs/src/data/categories.json` | Category names and descriptions, with translations |
 | `docs/src/lib/category-copy.ts` | The rest of a category page (/components, /docs…): introduction, sections and questions, in English; translated in `data/i18n` |

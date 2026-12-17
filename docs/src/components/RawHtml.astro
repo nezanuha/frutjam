@@ -1,14 +1,12 @@
 ---
 /**
  * Template markup carried over verbatim (card grids, alerts, demos). The
- * docs layout has no prose, so there its not-prose wrappers lose the class.
+ * docs layout has no prose, so its not-prose wrappers lose the class.
  *
  * Its markup is words to the translation scripts (it holds translated text),
  * so a translation keeps the classes it was made with until it is
  * translated again. LEGACY maps the ones English has since replaced.
  */
-import { usesDocsLayout } from '@/lib/site';
-
 interface Props {
   html: string;
 }
@@ -18,12 +16,10 @@ const LEGACY: Record<string, string> = {
   // The label above a live demo on the markdown editor's page.
   'mte-demo-label': 'para-caption font-semibold uppercase tracking-wider mb-2',
 };
-const html = usesDocsLayout(Astro.url.pathname)
-  ? Astro.props.html.replace(/\sclass="([^"]*)"/g, (_, cls: string) => {
-      const kept = cls.split(/\s+/).flatMap((c) => (c in LEGACY ? LEGACY[c].split(' ') : [c])).filter(Boolean).join(' ');
-      return kept ? ` class="${kept}"` : '';
-    })
-  : Astro.props.html;
+const html = Astro.props.html.replace(/\sclass="([^"]*)"/g, (_, cls: string) => {
+  const kept = cls.split(/\s+/).flatMap((c) => (c in LEGACY ? LEGACY[c].split(' ') : [c])).filter(Boolean).join(' ');
+  return kept ? ` class="${kept}"` : '';
+});
 ---
 
 <Fragment set:html={html} />
