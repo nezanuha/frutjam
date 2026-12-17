@@ -37,7 +37,11 @@
 
   font-size: var(--_rich-text-size, var(--body-size, 1rem));
   line-height: var(--_rich-text-leading, var(--body-leading, 1.6));
-  color: var(--color-body);
+  /* The text color, as outside rich-text: the base layer sets paragraphs
+     and lists in --color-body, which is a share of the color around them,
+     so the column itself stays at --color-on-base, and what sits inside a
+     paragraph-like block inherits (below) instead of taking a share twice. */
+  color: var(--color-on-base);
   overflow-wrap: break-word;
   /* Inherited: whatever scrolls inside (a wide table's wrapper, a code
      block) takes the theme's scrollbar, as the library's panels do. */
@@ -106,6 +110,13 @@
 
     &:where(p:not([class])) {
       text-wrap-style: pretty;
+    }
+
+    /* Inside an item, a quote, a cell or a definition, a paragraph or list
+       takes the color it is in: --color-body there would be a share of a
+       share, fainter than the text around it. */
+    &:where(:is(li, blockquote, td, dd) :is(p, ul, ol, menu):not([class])) {
+      color: inherit;
     }
 
     /* ── Inline ─────────────────────────────────────────────────────── */
@@ -234,6 +245,7 @@
 
     &:where(dd:not([class])) {
       margin-inline-start: 1.5em;
+      color: var(--color-body);
     }
 
     &:where(dd:not([class]) + dt:not([class])) {
@@ -272,6 +284,10 @@
     &:where(table:not([class]) th) {
       color: var(--color-on-base);
       font-weight: 600;
+    }
+
+    &:where(table:not([class]) td) {
+      color: var(--color-body);
     }
 
     &:where(table:not([class]) :is(th, td):first-child) {

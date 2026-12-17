@@ -27,6 +27,9 @@
  *     shell's sidebar and aside scroll from lg and xl only: shell.test.mjs
  *     checks them at 1440px. (Tailwind 4.3 has scrollbar-thin, so the
  *     library has no utility of that name.)
+ *  8. Body text in rich-text is the color it is outside: a paragraph, a
+ *     classed one (para), a list, and a paragraph in a list item or a quote
+ *     never take --color-body twice.
  *
  * Run: npm test   (after npm run build)
  */
@@ -105,6 +108,9 @@ function body() {
     `<i data-probe="token.primary-text" style="color:var(--color-primary-text)">x</i>`,
     `<i data-probe="token.base-soft" style="background-color:var(--color-base-soft)">x</i>`,
     `<i data-probe="token.line-strong" style="color:var(--color-line-strong)">x</i>`,
+    `<p data-probe="body.outside">Body text outside rich-text.</p>`,
+    `<div class="rich-text"><p data-probe="body.p">Bare.</p><p class="para" data-probe="body.para">Classed.</p><ul data-probe="body.ul"><li><p data-probe="body.li-p">In an item.</p></li></ul><table><tbody><tr><td data-probe="body.td">Cell</td></tr></tbody></table></div>`,
+    `<div class="rich-text"><blockquote data-probe="body.quote"><p data-probe="body.quote-p">Quoted.</p></blockquote></div>`,
     // Panels that scroll on their own.
     `<div class="rich-text"><div style="overflow:auto" data-probe="bar.in-rich-text"></div></div>`,
     `<pre class="code-block-code" data-probe="bar.code-block"><code>x</code></pre>`,
@@ -308,4 +314,16 @@ test('the panels that scroll on their own, and what scrolls in rich-text: a scro
     }
   }
   report('scrollbar problem(s)', failures);
+});
+
+test('body text in rich-text is the color it is outside, however deep', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  for (const [theme, m] of Object.entries(r)) {
+    const body = m['body.outside'].color;
+    for (const p of ['body.p', 'body.para', 'body.ul', 'body.li-p', 'body.td']) if (m[p].color !== body) failures.push(`${theme} ${p}: ${m[p].color}, not the body color outside rich-text (${body})`);
+    if (m['body.quote-p'].color !== m['body.quote'].color) failures.push(`${theme} body.quote-p: ${m['body.quote-p'].color} in a quote set in ${m['body.quote'].color}`);
+  }
+  report('body color problem(s)', failures);
 });
