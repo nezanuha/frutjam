@@ -120,6 +120,13 @@
       font-size: var(--text-base, 1rem);
     }
 
+    /* --color-body is a share of the color around it, and a list item is
+       already in it: a paragraph or a list right inside one inherits, so it
+       is not a share of a share, fainter than the item's own text. Deeper
+       down (a card in the item) the element that sets its color starts
+       again. */
+    :where(li > :is(p, menu, ol, ul)) { color: inherit; }
+
     :where(strong) { color: var(--color-on-base); }
   }
 
