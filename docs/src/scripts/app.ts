@@ -91,6 +91,25 @@ interface Pagefind {
   debouncedSearch(query: string, options?: object, delay?: number): Promise<{ results: Array<{ data(): Promise<PagefindPage> }> } | null>;
 }
 
+/**
+ * The interface strings the script writes, in the page's language: the
+ * layout (Shell.astro) puts them in #site-strings, keyed by their English
+ * text, which is also the fallback.
+ */
+let siteStrings: Record<string, string> | undefined;
+function ui(key: string, values: Record<string, string> = {}) {
+  siteStrings ??= JSON.parse(document.getElementById('site-strings')?.textContent || '{}');
+  return (siteStrings![key] || key).replace(/%\((\w+)\)s/g, (_, name) => values[name] ?? '');
+}
+
+/** Tells a screen reader what just happened (the layout's polite status region). */
+function announce(text: string) {
+  const status = document.getElementById('site-status');
+  if (!status) return;
+  status.textContent = '';
+  requestAnimationFrame(() => { status.textContent = text; });
+}
+
 const escapeHtml = (text: string) =>
   text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 
@@ -100,7 +119,8 @@ const cleanUrl = (url: string) => url.replace(/\.html(?=#|$)/, '');
 async function initializeSearch() {
   let modal = document.getElementById('searchModal') as HTMLDialogElement | null;
   if (modal) {
-    modal.showModal();
+    if (!modal.open) modal.showModal();
+    modal.querySelector<HTMLInputElement>('#search-input')?.focus();
     return;
   }
 
@@ -113,21 +133,22 @@ async function initializeSearch() {
     const pagefind: Pagefind | null = await import(/* @vite-ignore */ pagefindPath).catch(() => null);
     await pagefind?.init();
 
+    const empty = `<p class="para-sm text-center text-muted py-4">${escapeHtml(ui('Type to search...'))}</p>`;
     const modalHtml = `
-        <dialog class="modal modal-center modal-middle" id="searchModal">
+        <dialog class="modal modal-center modal-middle" id="searchModal" aria-label="${escapeHtml(ui('Search Frutjam'))}">
           <div class="modal-content h-104 overflow-hidden">
-            <input type="search" id="search-input" placeholder="Search Frutjam..." aria-label="Search Frutjam" class="input input-pill w-full" autocomplete="off">
-            <div id="search-results" class="flex flex-col gap-1 mt-3 overflow-auto h-72 scrollbar-thin">
-                <p class="para-sm text-center text-muted py-4">Type to search...</p>
+            <input type="search" id="search-input" placeholder="${escapeHtml(ui('Search...'))}" aria-label="${escapeHtml(ui('Search Frutjam'))}" class="input input-pill w-full" autocomplete="off">
+            <div id="search-results" class="flex flex-col gap-1 mt-3 overflow-auto h-72 scrollbar-thin" aria-live="polite">
+                ${empty}
             </div>
             <div class="flex justify-end mt-3">
                 <button type="button" class="btn btn-ghost btn-sm" onclick="searchModal.close()">
-                    Close
-                    <kbd class="kbd kbd-xs max-lg:hidden">Esc</kbd>
+                    ${escapeHtml(ui('Close'))}
+                    <kbd class="kbd kbd-xs max-lg:hidden" aria-hidden="true">Esc</kbd>
                 </button>
             </div>
           </div>
-          <button type="button" class="modal-backdrop" onclick="searchModal.close()"></button>
+          <button type="button" class="modal-backdrop" onclick="searchModal.close()" tabindex="-1" aria-hidden="true"></button>
         </dialog>`;
 
     document.body.insertAdjacentHTML('beforeend', modalHtml);
@@ -145,12 +166,12 @@ async function initializeSearch() {
     input.addEventListener('input', async (e) => {
       const query = (e.target as HTMLInputElement).value.trim();
       if (!query) {
-        resultsDiv.innerHTML = '<p class="para-sm text-center text-muted py-4">Type to search...</p>';
+        resultsDiv.innerHTML = empty;
         return;
       }
       if (!pagefind) {
         // `npm run dev` has no index: it is built with the site.
-        message('Search is available on the built site (npm run build && npm run preview).');
+        message(ui('Search is available on the built site'));
         return;
       }
 
@@ -172,7 +193,7 @@ async function initializeSearch() {
       });
 
       if (!rows.length) {
-        message(`No results for "${query}"`);
+        message(ui('No results for "%(query)s"', { query }));
         return;
       }
       // Titles come from page text, so they are escaped; excerpts are Pagefind's
@@ -212,8 +233,9 @@ function initSnippet() {
       await navigator.clipboard.writeText(code.textContent ?? '');
       const tooltip = btn.closest('.tooltip')!;
       const label = tooltip.getAttribute('data-tip') ?? '';
-      tooltip.setAttribute('data-tip', 'Copied!');
+      tooltip.setAttribute('data-tip', ui('Copied'));
       tooltip.classList.add('tooltip-success');
+      announce(ui('Copied'));
       setTimeout(() => {
         tooltip.setAttribute('data-tip', label);
         tooltip.classList.remove('tooltip-success');
@@ -235,10 +257,12 @@ function initClipboard() {
     try {
       await navigator.clipboard.writeText(textToCopy);
       const tooltip = btn.closest('.tooltip')!;
-      tooltip.setAttribute('data-tip', 'Copied!');
+      const label = tooltip.getAttribute('data-tip') ?? '';
+      tooltip.setAttribute('data-tip', ui('Copied'));
       tooltip.classList.add('tooltip-success');
+      announce(ui('Copied'));
       setTimeout(() => {
-        tooltip.setAttribute('data-tip', 'Copy');
+        tooltip.setAttribute('data-tip', label);
         tooltip.classList.remove('tooltip-success');
       }, 2000);
     } catch (err) {
@@ -252,20 +276,21 @@ function copyPage(btnId: string) {
   if (!btn) return;
 
   btn.addEventListener('click', async () => {
-    const mdUrl = `${window.location.href.replace(/\/$/, '')}.md`;
+    const mdUrl = `${window.location.href.replace(/[?#].*$/, '').replace(/\/$/, '')}.md`;
     const originalContent = btn.innerHTML;
-    btn.innerHTML = '<span class="loading loading-spinner loading-xs"></span><span class="hidden lg:inline">Fetching...</span>';
+    btn.innerHTML = `<span class="loading loading-xs" aria-hidden="true"></span>${escapeHtml(ui('Copy Page'))}`;
     btn.disabled = true;
 
     try {
       const response = await fetch(mdUrl);
-      if (!response.ok) throw new Error('File not found');
-      const text = await response.text();
-      await navigator.clipboard.writeText(text);
-      btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg><span class="hidden lg:inline">Page Copied!</span>';
+      if (!response.ok) throw new Error(`${mdUrl}: ${response.status}`);
+      await navigator.clipboard.writeText(await response.text());
+      btn.innerHTML = `<svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>${escapeHtml(ui('Page copied'))}`;
+      announce(ui('Page copied'));
     } catch (err) {
       console.error(err);
-      btn.innerText = 'Error!';
+      btn.textContent = ui('Could not copy the page');
+      announce(ui('Could not copy the page'));
     } finally {
       setTimeout(() => {
         btn.innerHTML = originalContent;
@@ -401,12 +426,19 @@ async function initApp() {
     if ((e.target as HTMLElement).closest('[data-site-search]')) initializeSearch();
   });
 
+  // ⌘K on a Mac, Ctrl+K elsewhere, on every page and at every width. e.code
+  // is the key's place, so Caps Lock, Shift and a non-Latin layout (where K
+  // types another letter) open it too.
   window.addEventListener('keydown', (e) => {
-    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) {
       e.preventDefault();
       initializeSearch();
     }
   });
+  // The hint shows the key this keyboard uses.
+  if (!/Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)) {
+    document.querySelectorAll('[data-shortcut="search"]').forEach((kbd) => { kbd.textContent = 'Ctrl K'; });
+  }
 
   initSnippet();
 

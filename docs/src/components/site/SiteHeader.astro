@@ -2,14 +2,15 @@
 /**
  * The sticky header of the docs layout, as in the docs-layout block
  * (app-shell-header): the drawer button, the name and the version on the
- * start side; the sections in the middle from 64rem; search (below 64rem,
- * where the sidebar's is in the drawer), language, theme, GitHub, Discord
- * and "Star on GitHub" on the end side.
+ * start side; the sections and the Products menu (Cherry MCP and the
+ * plugins) in the middle from 64rem; search (below 64rem, where the
+ * sidebar's is in the drawer), language, theme, GitHub, Discord and "Star on
+ * GitHub" on the end side.
  */
 import Logo from './Logo.astro';
 import ThemeMenu from './ThemeMenu.astro';
 import LanguageMenu from './LanguageMenu.astro';
-import { FRUTJAM_VERSION } from '@/lib/site';
+import { FRUTJAM_VERSION, docUrl, pageNavs } from '@/lib/site';
 import { langUrl, splitLang, useTranslations } from '@/lib/i18n';
 
 const { lang, path } = splitLang(Astro.url.pathname);
@@ -20,6 +21,11 @@ const sections = [
   { slug: 'components', label: t('Components') },
   { slug: 'blocks', label: t('Blocks') },
   { slug: 'plugins', label: t('Plugins') },
+];
+const plugins = (await pageNavs(lang)).find((c) => c.slug === 'plugins')?.docs ?? [];
+const products = [
+  { href: langUrl(lang, '/products/cherry'), label: 'Cherry MCP', current: path === '/products/cherry' },
+  ...plugins.map((doc) => ({ href: docUrl(doc), label: doc.data.name, current: docUrl(doc) === Astro.url.pathname.replace(/\/$/, '') })),
 ];
 const SEARCH = '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>';
 ---
@@ -40,6 +46,19 @@ const SEARCH = '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>';
     {sections.map((s) => (
       <a href={langUrl(lang, `/${s.slug}`)} class="btn btn-ghost btn-sm" aria-current={section === s.slug ? 'true' : undefined}>{s.label}</a>
     ))}
+    <div class="popover popover-bottom-start">
+      <button type="button" popovertarget="site-products" class="popover-toggle btn btn-ghost btn-sm" aria-current={section === 'products' ? 'true' : undefined}>
+        {t('Products')}
+        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div class="popover-content" id="site-products" popover>
+        <ul class="menu menu-sm min-w-44">
+          {products.map((p) => (
+            <li><a href={p.href} class="menu-item" aria-current={p.current ? 'page' : undefined}>{p.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </div>
   </nav>
 
   <div class="header-end">

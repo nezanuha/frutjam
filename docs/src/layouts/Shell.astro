@@ -25,6 +25,16 @@ const { path } = Astro.props;
 const { lang } = splitLang(path);
 const t = useTranslations(lang);
 const hasAside = Astro.slots.has('aside');
+/** What the site script writes (src/scripts/app.ts), in this language. */
+const scriptStrings = Object.fromEntries([
+  'Search Frutjam', 'Search...', 'Type to search...', 'Close', 'Search is available on the built site',
+  'No results for "%(query)s"', 'Copied', 'Copy Page', 'Page copied', 'Could not copy the page',
+].map((key) => [key, t(key)]));
+const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const bannerText = t('4.0 beta docs: install %(package)s. For 2.x, go to %(site)s.', {
+  package: '<code>frutjam@next</code>',
+  site: `<a href="${escapeHtml(PRODUCTION)}">frutjam.com</a>`,
+});
 ---
 
 <!DOCTYPE html>
@@ -43,7 +53,7 @@ const hasAside = Astro.slots.has('aside');
           <div class="banner banner-primary" role="region" aria-label={t('Beta documentation')}>
             <dialog class="banner-state" open><form method="dialog" id="site-banner"></form></dialog>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
-            <p class="banner-content">4.0 beta docs: install <code>frutjam@next</code>. For 2.x, go to <a href={PRODUCTION}>frutjam.com</a>.</p>
+            <p class="banner-content" set:html={bannerText} />
             <button type="submit" form="site-banner" class="banner-dismiss" aria-label={t('Dismiss')}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
             </button>
@@ -62,6 +72,8 @@ const hasAside = Astro.slots.has('aside');
       )}
       <SiteFooter />
     </div>
+    <p id="site-status" class="sr-only" role="status"></p>
+    <script is:inline type="application/json" id="site-strings" set:html={JSON.stringify(scriptStrings).replace(/</g, '\\u003c')} />
     {import.meta.env.PROD && (
       <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-NXRKTW2T" height="0" width="0" class="invisible hidden"></iframe></noscript>
     )}
