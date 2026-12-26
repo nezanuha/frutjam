@@ -19,9 +19,11 @@ import { dirOf, splitLang, useTranslations } from '@/lib/i18n';
 interface Props {
   /** URL path, e.g. "/components/button"; selects the page's head tags. */
   path: string;
+  /** Canonical and hreflang links; off for the legal and error pages, as on frutjam.com. */
+  links?: boolean;
 }
 
-const { path } = Astro.props;
+const { path, links = true } = Astro.props;
 const { lang } = splitLang(path);
 const t = useTranslations(lang);
 // Rendered first: a page passes the slot even when it has nothing to put in
@@ -41,7 +43,7 @@ const bannerText = t('4.0 beta docs: install %(package)s. For 2.x, go to %(site)
 
 <!DOCTYPE html>
 <html lang={lang} dir={dirOf(lang)} data-theme="darkberry">
-  <Head path={path} />
+  <Head path={path} links={links} />
   <body>
     <div class="app-shell">
       {/* Inside the shell, so an open drawer makes it inert with the rest; out
