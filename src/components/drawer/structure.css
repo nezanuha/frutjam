@@ -42,9 +42,14 @@
 
   background-color: var(--color-base-raised);
   box-shadow: var(--elevation-overlay);
+  /* It inherits the drawer's visibility. Closing, it stays visible while it
+     slides out. Opening, it is visible at once (the open drawer sets
+     --_drawer-visibility-duration: 0s): a transition to visible is still
+     hidden at its start, so its autofocus field, or a field focused by script
+     as it opens, could not take focus. */
   transition:
     translate 0.3s ease-out,
-    visibility 0.3s allow-discrete,
+    visibility var(--_drawer-visibility-duration, 0.3s) allow-discrete,
     background-color 0.3s ease-out,
     opacity 0.1s ease-out;
 
