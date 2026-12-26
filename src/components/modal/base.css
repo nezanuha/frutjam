@@ -30,9 +30,12 @@
   visibility: hidden;
   background-color: transparent; /* Keep container clear */
 
-  /* The transition should be fast on the visibility toggle */
-  transition: 
-    visibility 200ms ease allow-discrete, 
+  /* Closing, it stays visible while it fades out. Opening, it is visible at
+     once (the open modal sets --_modal-visibility-duration: 0s): a transition
+     to visible is still hidden at its start, so its autofocus field, or a
+     field focused by script as it opens, could not take focus. */
+  transition:
+    visibility var(--_modal-visibility-duration, 200ms) ease allow-discrete,
     overlay 200ms ease allow-discrete;
 
   @variant motion-reduce {
@@ -56,6 +59,7 @@
   &[open] {
     pointer-events: auto;
     visibility: visible;
+    --_modal-visibility-duration: 0s;
 
     @variant backdrop {
       opacity: 1;
