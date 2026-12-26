@@ -101,8 +101,8 @@ function translationStatus() {
 
 /**
  * A preview build (SITE_URL other than frutjam.com, see src/lib/site-url.mjs)
- * stays out of search engines and serves its own images. Base.astro adds the
- * noindex meta tag and the banner; this does the files. Runs after the image
+ * stays out of search engines and serves its own images. Head.astro adds the
+ * noindex meta tag and Shell.astro the banner; this does the files. Runs after the image
  * variants are written, which match cdn.frutjam.com URLs only.
  */
 function preview() {

@@ -4,12 +4,6 @@
  */
 import mteStyles from 'markdown-text-editor/style.css?url';
 
-function getParentPathSegment(path: string) {
-  const normalizedPath = path.replace(/\/+$/, '');
-  const segments = normalizedPath.split('/').filter(Boolean);
-  return segments.length > 1 ? segments[segments.length - 2] : '/';
-}
-
 function initTagManager() {
   const script = document.createElement('script');
   script.type = 'text/javascript';
@@ -32,20 +26,14 @@ function detectSystemTheme() {
 function applyTheme(theme: string) {
   const themeToRender = theme === 'system' ? detectSystemTheme() : theme;
   document.documentElement.setAttribute('data-theme', themeToRender);
-
-  const container = document.getElementById('themeSelectorPopover');
-  if (container) {
-    container.querySelectorAll('.menu-item').forEach((item) => item.classList.remove('menu-active'));
-    container.querySelector(`.menu-item.${theme}-theme`)?.classList.add('menu-active');
-  }
-  // The docs layout's menus (ThemeMenu.astro): the chosen item is selected.
+  // The theme menus (ThemeMenu.astro): the chosen item is selected.
   document.querySelectorAll<HTMLElement>('[data-theme-option]').forEach((item) => {
     item.classList.toggle('menu-active', item.dataset.themeOption === theme);
   });
 }
 
-/** Every theme radio on the page: the old header's and the docs layout's. */
-const THEME_RADIOS = 'input[name="theme"], input[data-theme-radio]';
+/** Every theme radio on the page: the header's and the sidebar's menus. */
+const THEME_RADIOS = 'input[data-theme-radio]';
 
 const saveTheme = (theme: string) => localStorage.setItem('selected-theme', theme);
 const loadSavedTheme = () => localStorage.getItem('selected-theme') || 'system';
@@ -363,15 +351,13 @@ function initTocScrollspy() {
       clearTimeout(tocScrollTimer);
       tocScrollTimer = setTimeout(() => {
         /**
-         * `menu-active` paints the highlight; `aria-current` is what says it
-         * out loud. Without the attribute a screen reader reader gets no
-         * sense of position in the page at all — the highlight is colour and
-         * nothing else. Set on the link rather than removed from the others,
-         * so exactly one entry is ever current.
+         * `aria-current` both paints the highlight (toc-link) and says it out
+         * loud, so a screen reader gets the same sense of position. Set on
+         * the link rather than removed from the others, so exactly one entry
+         * is ever current.
          */
         tocLinks.forEach((link) => {
           const isCurrent = link.getAttribute('href') === `#${activeId}`;
-          if (link.classList.contains('menu-item')) link.classList.toggle('menu-active', isCurrent);
           if (isCurrent) link.setAttribute('aria-current', 'location');
           else link.removeAttribute('aria-current');
         });
@@ -415,9 +401,6 @@ function initTocScrollspy() {
 // ── app.js ───────────────────────────────────────────────────────────────────
 
 async function initApp() {
-  const pathName = window.location.pathname;
-  const directoryName = getParentPathSegment(pathName);
-
   if (import.meta.env.PROD) initTagManager();
   initThemeSelector();
 
@@ -442,28 +425,26 @@ async function initApp() {
 
   initSnippet();
 
-  if (['/', 'components', 'docs', 'plugins', 'blocks', 'blog'].includes(directoryName)) {
-    // Centre the current page's link in the sidebar. scrollIntoView would also
-    // scroll the window whenever the sidebar does not start at the top (under
-    // a banner), opening the page part-way down.
-    // The docs layout scrolls its nav (sidebar-nav); the old one the sidebar.
-    const sidebar = document.querySelector<HTMLElement>('#site-nav .sidebar-nav') ?? document.querySelector<HTMLElement>('.sidebar');
-    const active = sidebar?.querySelector<HTMLElement>('[aria-current="page"], .menu-active');
-    if (sidebar && active) {
-      const offset = active.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
-      sidebar.scrollTop += offset - (sidebar.clientHeight - active.offsetHeight) / 2;
-    }
-
-    copyPage('copy-page');
-    initClipboard();
-    initTocScrollspy();
-
-    await initMarkdownEditors();
+  // Centre the current page's link in the sidebar's nav. scrollIntoView would
+  // also scroll the window whenever the sidebar does not start at the top
+  // (under a banner), opening the page part-way down.
+  const sidebar = document.querySelector<HTMLElement>('#site-nav .sidebar-nav');
+  const active = sidebar?.querySelector<HTMLElement>('[aria-current="page"]');
+  if (sidebar && active) {
+    const offset = active.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+    sidebar.scrollTop += offset - (sidebar.clientHeight - active.offsetHeight) / 2;
   }
+
+  // Each does nothing on a page without its element.
+  copyPage('copy-page');
+  initClipboard();
+  initTocScrollspy();
+
+  await initMarkdownEditors();
 }
 
 /**
- * The editors on the plugin page, and the two on the home page.
+ * The editors on the markdown editor's plugin page.
  *
  * Each demo is a class, and the options live here rather than in an attribute
  * on the textarea: the docs page then only has to say which demo it wants, and
@@ -474,7 +455,7 @@ async function initApp() {
  * `<textarea class="mte-variables">`.
  */
 const MTE_DEMOS: Record<string, Record<string, unknown>> = {
-  // the two the home page and the older docs pages already use
+  // the two the older docs pages already use
   'plain-markdown-editor': {},
   'hybrid-markdown-editor': { mode: 'hybrid' },
 
