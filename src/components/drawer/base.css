@@ -21,6 +21,18 @@
   overflow: hidden;
   overscroll-behavior: contain;
 
+  /* WebKit picks a dialog's autofocus field before it restyles a dialog that
+     stays rendered while closed, so focus stays behind it (on the trigger,
+     or on nothing). There a closed drawer is not rendered, as a plain dialog
+     is not: it opens with focus inside, and closes at once instead of sliding
+     out. CSS cannot ask how an engine focuses a dialog; hanging-punctuation
+     is a property only WebKit implements. */
+  @supports (hanging-punctuation: first) {
+    &:not([open], .drawer-open) {
+      display: none;
+    }
+  }
+
   &:not(drawer:not([open]):not(.drawer-open)),
   &::backdrop {
     @starting-style {
@@ -41,6 +53,14 @@
     .drawer-content{
       translate: 0 0;
       scale: 1;
+
+      /* In WebKit, where a closed drawer is not rendered, it slides in from
+         its closed place. */
+      @supports (hanging-punctuation: first) {
+        @starting-style {
+          translate: calc(var(--_drawer-from-x, -100%) * var(--_drawer-direction)) var(--_drawer-from-y, 0%);
+        }
+      }
     }
   }
 }

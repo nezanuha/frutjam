@@ -1021,7 +1021,11 @@ test('modal-slide-start/-end, drawer-start/-end and the breadcrumb separator mir
           const vw = document.documentElement.clientWidth;
           const modal = Object.fromEntries([...document.querySelectorAll('[data-m]')].map((el) => [el.dataset.m, getComputedStyle(el).getPropertyValue('--_modal-slide-translate').trim()]));
           const drawer = Object.fromEntries([...document.querySelectorAll('[data-d]')].map((el) => {
+            // WebKit does not render a closed drawer (drawer/base.css): render
+            // it as the other engines do, to see the side it waits on.
+            el.style.display = 'grid';
             const r = el.querySelector('.drawer-content').getBoundingClientRect();
+            el.style.removeProperty('display');
             return [el.dataset.d, r.right <= 1 ? 'off-left' : r.left >= vw - 1 ? 'off-right' : `in view ${Math.round(r.left)}..${Math.round(r.right)}`];
           }));
           // The separator is a box with two borders, rotated: it points where the
