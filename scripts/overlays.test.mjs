@@ -120,13 +120,17 @@ const AUTOFOCUS_IN_RENDERED_DIALOG = () => {
  * Opens each overlay twice (the first open and a reopen) and records what
  * holds focus right after it opens, whether its field then takes focus from
  * a script, and the look of the element that animates in, at once and once
- * it has settled. Then it closes it and records whether it is still visible
- * 60ms later (a transition of 200ms or more is running) and hidden once that
- * has ended.
+ * its transitions have finished. Then it closes it and records whether it is
+ * still visible at once (closing animates) and hidden once the transitions
+ * have finished. It waits for the transitions themselves, not for a time: a
+ * busy machine can draw no frame for longer than a transition lasts.
  */
-const RUN = async ([overlays, motion]) => {
-  const wait = (ms) => new Promise((r) => setTimeout(r, motion ? ms : 20));
+const RUN = async (overlays) => {
   const look = (el) => { const cs = getComputedStyle(el); return `${cs.opacity} ${cs.translate} ${cs.scale}`; };
+  const settle = (el) => Promise.race([
+    Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => {}))),
+    new Promise((r) => setTimeout(r, 5000)),
+  ]);
   const out = [];
   for (const [id, open, close, entering, leaving] of overlays) {
     const el = document.getElementById(id);
@@ -138,13 +142,12 @@ const RUN = async ([overlays, motion]) => {
       field.focus();
       const scripted = document.activeElement === field;
       const enterStart = look(document.querySelector(entering));
-      await wait(400);
+      await settle(el);
       const enterEnd = look(document.querySelector(entering));
       el[close]();
       const target = leaving && document.querySelector(leaving);
-      await wait(60);
       const during = target && getComputedStyle(target).visibility;
-      await wait(450);
+      await settle(el);
       const after = target && getComputedStyle(target).visibility;
       out.push({ id, i, focused, scripted, enterStart, enterEnd, during, after });
     }
@@ -170,7 +173,7 @@ test('modal, drawer and popover focus their autofocus field on every open, in ev
             const motion = reducedMotion === 'no-preference';
             const autofocus = await page.evaluate(AUTOFOCUS_IN_RENDERED_DIALOG);
             const rendered = Object.fromEntries(OVERLAYS.map((o) => [o[0], o[5]]));
-            for (const r of await page.evaluate(RUN, [OVERLAYS, motion])) {
+            for (const r of await page.evaluate(RUN, OVERLAYS)) {
               const where = `${build}, ${motion ? 'motion' : 'reduced motion'}: ${r.id}, open ${r.i}`;
               if (!r.scripted) failures.push(`${where}: its field does not take focus from a script as it opens`);
               if ((autofocus || !rendered[r.id]) && r.focused !== `${r.id}-field`) failures.push(`${where}: focus is on ${r.focused}, not the autofocus field`);
