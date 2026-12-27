@@ -22,7 +22,7 @@ That's it. All 65+ components available immediately.
 ### Without Tailwind
 
 ```js
-import 'frutjam/css';          // every component, 30 KB gzipped
+import 'frutjam/css';          // every component, 38 KB gzipped
 ```
 
 ### With UnoCSS

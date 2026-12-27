@@ -33,7 +33,7 @@ export const HOME = {
     ways: [
       ['Tailwind CSS v4', 'Add <code>@plugin "frutjam";</code> after <code>@import "tailwindcss";</code>. Tailwind ships only the components your markup uses.'],
       ['UnoCSS', 'Add <code>presetFrutjam()</code> from <code>frutjam/unocss</code>. It is generated from the same source as the Tailwind plugin, so the two cannot drift apart.'],
-      ['Anything else', 'Import <code>frutjam/css</code>, or add a <code>&lt;link&gt;</code> tag: every component in one stylesheet, 30 KB gzipped.'],
+      ['Anything else', 'Import <code>frutjam/css</code>, or add a <code>&lt;link&gt;</code> tag: every component in one stylesheet, 38 KB gzipped.'],
     ] as Array<[string, string]>,
     guide: 'Installation guide',
   },
@@ -70,7 +70,7 @@ export const HOME = {
     ['Does it replace Tailwind?', 'No. It adds component classes that work next to Tailwind\'s utilities. It also runs on UnoCSS, or with no utility engine at all.'],
     ['Do I need JavaScript?', 'For most components, no. Modals and drawers open with a native dialog call; toasts, combobox filtering and countdowns take a few lines of script, and <code>frutjam/js</code> and <code>frutjam/react</code> have optional helpers.'],
     ['Does it work with React, Vue and Svelte?', 'Yes. Components are class names, so there is no wrapper package to keep in step with your framework, and optional React hooks are in <code>frutjam/react</code>.'],
-    ['How big is it?', 'With Tailwind or UnoCSS, you ship only the components your markup uses. The prebuilt stylesheet with everything is 30 KB gzipped.'],
+    ['How big is it?', 'With Tailwind or UnoCSS, you ship only the components your markup uses. The prebuilt stylesheet with everything is 38 KB gzipped.'],
   ] as Array<[string, string]>,
 
   blog: { heading: 'From the blog', all: 'All posts' },

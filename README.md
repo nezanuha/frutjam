@@ -50,7 +50,7 @@ npm install -D frutjam
 
 ### Not using Tailwind?
 
-Frutjam works without it. Import the stylesheet and every component class is available, 30 KB gzipped:
+Frutjam works without it. Import the stylesheet and every component class is available, 38 KB gzipped:
 
 ```js
 import 'frutjam/css';

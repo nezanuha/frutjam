@@ -215,7 +215,7 @@ import { presetFrutjam } from 'frutjam/unocss';
 export default defineConfig({ presets: [presetWind4(), presetFrutjam()] });
 ```
 
-And for a project with no utility engine at all, a single import gives you every component in about 30 KB gzipped:
+And for a project with no utility engine at all, a single import gives you every component in about 38 KB gzipped:
 
 ```js
 import 'frutjam/css';
