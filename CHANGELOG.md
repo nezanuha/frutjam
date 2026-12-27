@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta.2] - 2026-12-27
+
+The second 4.0 beta, on the npm dist-tag `next` like the first: install it with `npm install frutjam@next`.
+
 ### Added
 
 - **Rich text**: `rich-text` styles long-form HTML that has no classes, such as Markdown, MDX and CMS output: `h1` to `h6` at the sizes of `heading-1` to `heading-6` (in em of the text, with their leading and tracking tokens), links underlined in the primary text color, inline code, `kbd`, code blocks, lists with markers in the subtle text color, quotes, rules, tables, images and captions. The blocks are spaced evenly, with more room above a heading than below it. Only elements without a class attribute are styled, so a `btn` or a `table` keeps its own look inside rich text. `not-rich-text` turns it off for an element and everything inside it, the inside of a `code-block` is left alone, and a `rich-text` inside either turns it back on, so an example renders as it would on its own page. `rich-text-sm` (14px) and `rich-text-lg` (18px) scale the whole column. It needs no typography plugin, follows the theme without an invert class, mirrors under `dir="rtl"`, and keeps normal letter spacing for headings in Arabic script.
@@ -863,7 +867,8 @@ A fix release. It is a minor version rather than a patch because some of the fix
 
 ---
 
-[Unreleased]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.1...HEAD
+[Unreleased]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.2...HEAD
+[4.0.0-beta.2]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.1...v4.0.0-beta.2
 [4.0.0-beta.1]: https://github.com/nezanuha/frutjam/compare/v2.5.2...v4.0.0-beta.1
 [2.5.2]: https://github.com/nezanuha/frutjam/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/nezanuha/frutjam/compare/v2.5.0...v2.5.1
