@@ -324,7 +324,7 @@ Modals use the same `showModal()` / `close()` pattern. Drawers switch from check
 
 One practical challenge with AI coding assistants and component libraries is accuracy. When you ask Claude, Cursor, or Copilot to build a UI with Frutjam components, the model may hallucinate class names or generate outdated syntax learned during training.
 
-**Frutjam Cherry** is a free MCP (Model Context Protocol) server that connects your AI assistant directly to Frutjam's live component documentation. Instead of guessing, the AI fetches exact class names, component structures, and working examples, on demand, always in sync with the latest Frutjam version.
+**Frutjam Cherry** is a free MCP (Model Context Protocol) server that connects your AI assistant directly to Frutjam's live component documentation. Instead of guessing, the AI fetches exact class names, component structures, and working examples, on demand, from the docs of the stable Frutjam release.
 
 Supported editors: Claude Code, Cursor, VS Code, Windsurf, Zed, Cline, and any MCP-compatible environment. Setup takes under a minute.
 
