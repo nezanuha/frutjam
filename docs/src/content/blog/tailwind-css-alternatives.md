@@ -54,7 +54,7 @@ Two real options here.
 **A stylesheet you just link.** Plenty of CSS frameworks are a single file, and so are the component libraries built on Tailwind if they publish a compiled bundle. Frutjam does, which means you can drop in a `<link>` tag and get every component without Node existing anywhere in the project:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frutjam@2/dist/frutjam.components.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frutjam@%FRUTJAM_TAG%/dist/frutjam.components.css">
 ```
 
 That ships everything rather than only what you use, so it's the wrong choice for an app and the right one for a prototype.

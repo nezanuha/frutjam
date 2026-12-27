@@ -193,7 +193,7 @@ createCombobox(document.querySelector('.my-combobox'))
 Frutjam is designed around Tailwind v4: the v4 import system, CSS-first configuration, and OKLCH color tokens. Install it and add one line.
 
 ```bash
-npm i -D frutjam
+npm i -D frutjam@%FRUTJAM_TAG%
 ```
 
 ```css

@@ -216,7 +216,7 @@ Where JavaScript is genuinely necessary: form validation with real-time feedback
 Install Frutjam alongside Tailwind CSS:
 
 ```bash
-npm install -D frutjam
+npm install -D frutjam@%FRUTJAM_TAG%
 ```
 
 Add two lines to your CSS:

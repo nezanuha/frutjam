@@ -14,6 +14,7 @@ import SiteHeader from '@/components/site/SiteHeader.astro';
 import SiteSidebar from '@/components/site/SiteSidebar.astro';
 import SiteFooter from '@/components/site/SiteFooter.astro';
 import { PREVIEW, PRODUCTION } from '@/lib/site';
+import { FRUTJAM_PACKAGE } from '@/lib/frutjam-tag.mjs';
 import { dirOf, splitLang, useTranslations } from '@/lib/i18n';
 
 interface Props {
@@ -36,7 +37,7 @@ const scriptStrings = Object.fromEntries([
 ].map((key) => [key, t(key)]));
 const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 const bannerText = t('4.0 beta docs: install %(package)s. For 2.x, go to %(site)s.', {
-  package: '<code>frutjam@next</code>',
+  package: `<code>${FRUTJAM_PACKAGE}</code>`,
   site: `<a href="${escapeHtml(PRODUCTION)}">frutjam.com</a>`,
 });
 ---

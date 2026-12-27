@@ -5,6 +5,7 @@
  */
 import { CATEGORIES, FRUTJAM_VERSION, SITE, categoryOf, docUrl, type Doc } from './site';
 import { TAB_LANGS } from './remark-snippet-fences.mjs';
+import { withFrutjamTag } from './frutjam-tag.mjs';
 
 const SNIPPET_TABS: Array<[string, string, string]> = [
   ['html', 'HTML', 'html'], ['css', 'CSS', 'css'], ['js', 'JS', 'js'],
@@ -101,6 +102,6 @@ url: ${url}
 
 # ${doc.data.heading}
 
-${toPlainMarkdown(doc.body ?? '')}
+${toPlainMarkdown(withFrutjamTag(doc.body ?? ''))}
 `;
 }

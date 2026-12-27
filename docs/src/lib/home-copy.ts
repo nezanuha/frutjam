@@ -48,7 +48,7 @@ export const HOME = {
       { title: 'Accessibility, tested', text: 'Automated tests check every documented example in Chromium, Firefox and WebKit, in four themes, left to right and right to left, against WCAG 2.2 AA for contrast, focus and target size. Each component page says whether it passes.' },
       { title: 'Little or no JavaScript', text: 'Accordions are <code>&lt;details&gt;</code>, dropdowns and popovers use the <code>popover</code> attribute, and modals and drawers are native <code>&lt;dialog&gt;</code> elements opened with one call. Only toasts, combobox filtering and countdowns take a few lines of script.' },
       { title: 'Right to left', text: 'Logical properties throughout, so a right-to-left page needs only <code>dir="rtl"</code>, and the tests run every example in both directions.' },
-      { title: 'Upgrading from 2.x', href: '/docs/migration', text: '<code>npx frutjam migrate</code> rewrites the renamed classes, utilities and CSS variables in your templates, JSX, Vue, Svelte, Astro and CSS, and <code>--check</code> lists what is left.' },
+      { title: 'Upgrading from 2.x', href: '/docs/migration', text: '<code>npx %(package)s migrate</code> rewrites the renamed classes, utilities and CSS variables in your templates, JSX, Vue, Svelte, Astro and CSS, and <code>--check</code> lists what is left.' },
     ] as HomeCard[],
   },
 

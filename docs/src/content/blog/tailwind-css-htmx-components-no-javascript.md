@@ -170,7 +170,7 @@ Two CSS imports. That is the entire setup:
 Install the npm package alongside Tailwind:
 
 ```bash
-npm install -D frutjam
+npm install -D frutjam@%FRUTJAM_TAG%
 ```
 
 Every Django template, Jinja2 partial, and DRF HTML response can use Frutjam components immediately. HTMX attributes work on any Frutjam element without additional configuration.
@@ -206,7 +206,7 @@ The setup in Laravel is identical: Frutjam is framework-agnostic:
 ```
 
 ```bash
-npm install -D frutjam
+npm install -D frutjam@%FRUTJAM_TAG%
 npm run build
 ```
 

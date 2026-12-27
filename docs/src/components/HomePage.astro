@@ -11,6 +11,7 @@
 import Shell from '@/layouts/Shell.astro';
 import Snippet from '@/components/Snippet.astro';
 import { HOME, HOME_EXAMPLE, type HomeCard } from '@/lib/home-copy';
+import { FRUTJAM_PACKAGE } from '@/lib/frutjam-tag.mjs';
 import { publishedPosts } from '@/lib/site';
 import { DEFAULT_LANG, langUrl, useTranslations } from '@/lib/i18n';
 import { getCollection } from 'astro:content';
@@ -79,7 +80,7 @@ const sections = [
             <article class="card card-outline card-sm h-full" aria-labelledby={`new-${i}`}>
               <div class="card-content">
                 <h3 class="card-title heading-sm" id={`new-${i}`}>{card.href ? <a class="card-link" href={card.href}>{t(card.title)}</a> : t(card.title)}</h3>
-                <p class="para-sm text-muted" set:html={t(card.text)} />
+                <p class="para-sm text-muted" set:html={t(card.text, { package: FRUTJAM_PACKAGE })} />
               </div>
             </article>
           </li>

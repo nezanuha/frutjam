@@ -70,7 +70,9 @@ jobs:
           grep -q '<meta name="robots" content="noindex, nofollow"' components/button.html || { echo "pages are not noindex"; exit 1; }
           grep -q 'X-Robots-Tag "noindex, nofollow"' .htaccess || { echo ".htaccess sets no X-Robots-Tag"; exit 1; }
           ! grep -qi '^sitemap:' robots.txt || { echo "robots.txt offers a sitemap"; exit 1; }
-          grep -q 'frutjam@next' components/button.html || { echo "no beta banner"; exit 1; }
+          # The banner names the package to install, from src/lib/frutjam-tag.mjs.
+          pkg=$(node --input-type=module -e "import('../src/lib/frutjam-tag.mjs').then((m) => console.log(m.FRUTJAM_PACKAGE))")
+          grep -q "<code>$pkg</code>" components/button.html || { echo "no beta banner naming $pkg"; exit 1; }
           grep -q "<link rel=\"canonical\" href=\"$SITE_URL/components/button\"" components/button.html || { echo "canonical is not $SITE_URL"; exit 1; }
           # Built against the repo's package, not the one on npm.
           want=$(node -p "require('../../package.json').version")

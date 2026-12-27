@@ -34,15 +34,17 @@ Move a Frutjam 2.x project to 4.0 with one command: npx frutjam migrate rewrites
 <Snippet view="code">
 
 ```bash
-npx frutjam@4 migrate --dry-run   # see the changes
-npx frutjam@4 migrate             # write them
-npm install frutjam@4
-npx frutjam migrate --check       # in CI: fails while a 2.x name is left
+# See the changes, then write them
+npx frutjam@%FRUTJAM_TAG% migrate --dry-run
+npx frutjam@%FRUTJAM_TAG% migrate
+npm install frutjam@%FRUTJAM_TAG%
+# In CI: fails while a 2.x name is left
+npx frutjam migrate --check
 ```
 
 </Snippet>
 
-Run it before you install 4.0: the codemod reads the installed version from your lockfile (npm, pnpm, Yarn or Bun), `node_modules` or `package.json`. On a 4.x project it skips the names that 4.0 reuses with another meaning (below), so a second run never touches 4.0 code. If you have already installed 4.0, run it once with `--from 2`. A project on frutjam 3.0.0 counts as 2.x: that version on npm is 2.x code, published as 3.0.0 by mistake, and the redesign is 4.0. In a monorepo, give it one app's folder (`npx frutjam migrate apps/web`): the version and the plugin's prefix come from the lockfile, `package.json` and stylesheets nearest to that folder.
+Run it before you install 4.0: the codemod reads the installed version from your lockfile (npm, pnpm, Yarn or Bun), `node_modules` or `package.json`. On a 4.x project it skips the names that 4.0 reuses with another meaning (below), so a second run never touches 4.0 code. If you have already installed 4.0, run it once with `--from 2`. A project on frutjam 3.0.0 counts as 2.x: that version on npm is 2.x code, published as 3.0.0 by mistake, and the redesign is 4.0. In a monorepo, give it one app's folder (`npx frutjam@%FRUTJAM_TAG% migrate apps/web`): the version and the plugin's prefix come from the lockfile, `package.json` and stylesheets nearest to that folder.
 
 ## What It Rewrites
 

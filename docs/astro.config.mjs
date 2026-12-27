@@ -8,6 +8,7 @@ import mdx from '@astrojs/mdx';
 import tailwindcss from '@tailwindcss/vite';
 import rehypeDocHeadings from './src/lib/rehype-doc-headings.mjs';
 import rehypeDocIntro from './src/lib/rehype-doc-intro.mjs';
+import remarkFrutjamTag from './src/lib/remark-frutjam-tag.mjs';
 import remarkSnippetFences from './src/lib/remark-snippet-fences.mjs';
 import imageVariants from './src/lib/image-variants.mjs';
 import { PREVIEW, SITE } from './src/lib/site-url.mjs';
@@ -180,7 +181,7 @@ export default defineConfig({
     // straight quotes. Doc code samples are highlighted by <Snippet>.
     syntaxHighlight: false,
     // remarkSnippetFences only acts on MDX <Snippet> elements.
-    processor: unified({ smartypants: false, remarkPlugins: [remarkSnippetFences], rehypePlugins: [rehypeDocHeadings, rehypeDocIntro] }),
+    processor: unified({ smartypants: false, remarkPlugins: [remarkFrutjamTag, remarkSnippetFences], rehypePlugins: [rehypeDocHeadings, rehypeDocIntro] }),
   },
   vite: {
     plugins: [tailwindcss()],

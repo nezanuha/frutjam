@@ -13,6 +13,7 @@ import Shell from '@/layouts/Shell.astro';
 import { categoryIn, docUrl, pageNavs, slugOf, type Category } from '@/lib/site';
 import { CATEGORY_COPY } from '@/lib/category-copy';
 import { langUrl, useTranslations } from '@/lib/i18n';
+import { FRUTJAM_PACKAGE } from '@/lib/frutjam-tag.mjs';
 
 const { category: source, lang } = Astro.props as { category: Category; lang: string };
 const t = useTranslations(lang);
@@ -21,8 +22,9 @@ const copy = CATEGORY_COPY[category.slug];
 const docs = (await pageNavs(lang)).find((c) => c.slug === category.slug)?.docs ?? [];
 const path = langUrl(lang, `/${category.slug}`);
 const installUrl = langUrl(lang, '/docs/installation');
-/** The placeholders the copy's links use. */
+/** The placeholders the copy uses: its links, and the package to install. */
 const links = {
+  package: FRUTJAM_PACKAGE,
   SITE_FULL_URL: '',
   install_url: installUrl,
   btn_url: langUrl(lang, '/components/button'),

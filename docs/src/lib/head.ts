@@ -11,6 +11,7 @@ import staticHead from '@/data/head.json';
 import { CATEGORIES, SITE, categoryIn, categoryOf, docUrl, flatDocs, langOf, pageNavs, type Doc, type Post } from './site';
 import { DEFAULT_LANG, isLang, langUrl, splitLang, useTranslations } from './i18n';
 import { CATEGORY_COPY, plainText } from './category-copy';
+import { FRUTJAM_PACKAGE } from './frutjam-tag.mjs';
 
 export interface HeadTag {
   tag: string;
@@ -97,7 +98,7 @@ function faqPage(slug: string, lang: string): HeadTag {
     '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: CATEGORY_COPY[slug].faq.map(({ q, a }) => ({
       '@type': 'Question', name: t(q),
-      acceptedAnswer: { '@type': 'Answer', text: plainText(t(a)) },
+      acceptedAnswer: { '@type': 'Answer', text: plainText(t(a, { package: FRUTJAM_PACKAGE })) },
     })),
   });
 }

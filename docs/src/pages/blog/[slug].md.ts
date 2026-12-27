@@ -9,6 +9,7 @@
  */
 import type { APIRoute, GetStaticPaths } from 'astro';
 import { SITE, publishedPosts, type Post } from '@/lib/site';
+import { withFrutjamTag } from '@/lib/frutjam-tag.mjs';
 
 /** Quoted for YAML: a colon or a quote in a title breaks the front matter. */
 const yaml = (value: string) => `"${value.replace(/\\/g, '\\\\').replace(/"/g, '\\"')}"`;
@@ -23,7 +24,7 @@ export function postMarkdown(post: Post): string {
     `canonical_url: ${url}`,
   ];
   if (post.data.image) lines.push(`cover_image: ${post.data.image}`);
-  lines.push('---', '', post.body?.trim() ?? '', '');
+  lines.push('---', '', withFrutjamTag(post.body?.trim() ?? ''), '');
   return lines.join('\n');
 }
 

@@ -25,6 +25,7 @@ the image URLs the Django site published keep working.
 - Interface strings: `src/data/i18n/<lang>.json`
 - Home page: its words in `src/lib/home-copy.ts` (translated in `src/data/i18n`), its layout in `src/components/HomePage.astro`
 - Cherry pages: `src/pages/products/cherry.astro`, `src/pages/<lang>/products/cherry.astro`
+- Install tag: `FRUTJAM_TAG` in `src/lib/frutjam-tag.mjs`, `next` during the 4.0 beta and `4` after 4.0.0. Pages and posts write `frutjam@%FRUTJAM_TAG%` and interface strings write `%(package)s`, so changing that one line moves every install command, the beta banner and the FAQ
 
 ```sh
 npm run i18n:status      # what is stale, missing, or edited by hand
