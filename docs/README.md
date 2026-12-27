@@ -6,6 +6,7 @@ The Frutjam website and documentation, built with Astro and Frutjam UI.
 npm install
 npm run dev     # http://localhost:4321
 npm run build   # static site in dist/
+npm test        # translation tooling; after a build, also ⌘K/Ctrl+K search on every page type and width
 ```
 
 ## Deploying

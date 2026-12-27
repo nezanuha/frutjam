@@ -411,8 +411,10 @@ async function initApp() {
 
   // ⌘K on a Mac, Ctrl+K elsewhere, on every page and at every width. e.code
   // is the key's place, so Caps Lock, Shift and a non-Latin layout (where K
-  // types another letter) open it too.
+  // types another letter) open it too. A field that uses the key itself, like
+  // the Markdown editor's Ctrl+K for a link, has already handled it.
   window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented) return;
     if ((e.metaKey || e.ctrlKey) && !e.altKey && (e.code === 'KeyK' || e.key.toLowerCase() === 'k')) {
       e.preventDefault();
       initializeSearch();
