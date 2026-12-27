@@ -1,0 +1,45 @@
+/* The figure beside the content instead of above it. A first figure takes the
+   inline start and is rounded on that side, a last one the inline end, so
+   the corners mirror in RTL. &[class] outranks the column and the corners
+   card sets, whatever order Tailwind writes the two in. */
+@utility card-horizontal {
+  &[class] {
+    flex-direction: row;
+
+    :where(figure:first-child) {
+      border-start-start-radius: inherit;
+      border-start-end-radius: unset;
+      border-end-start-radius: inherit;
+      border-end-end-radius: unset;
+    }
+
+    :where(figure:last-child) {
+      border-start-start-radius: unset;
+      border-start-end-radius: inherit;
+      border-end-start-radius: unset;
+      border-end-end-radius: inherit;
+    }
+  }
+}
+
+/* The figure above the content again, as card has it: for a card that is
+   horizontal only at some widths (card-horizontal max-sm:card-vertical). */
+@utility card-vertical {
+  &[class] {
+    flex-direction: column;
+
+    :where(figure:first-child) {
+      border-start-start-radius: inherit;
+      border-start-end-radius: inherit;
+      border-end-start-radius: unset;
+      border-end-end-radius: unset;
+    }
+
+    :where(figure:last-child) {
+      border-start-start-radius: unset;
+      border-start-end-radius: unset;
+      border-end-start-radius: inherit;
+      border-end-end-radius: inherit;
+    }
+  }
+}
