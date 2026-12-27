@@ -42,6 +42,18 @@
     transition: none;
   }
 
+  /* WebKit picks a dialog's autofocus field before it restyles a dialog that
+     stays rendered while closed, so focus stays behind it (on the trigger,
+     or on nothing). There a closed modal is not rendered, as a plain dialog
+     is not: it opens with focus inside, and closes at once instead of fading
+     out. CSS cannot ask how an engine focuses a dialog; hanging-punctuation
+     is a property only WebKit implements. */
+  @supports (hanging-punctuation: first) {
+    &:not([open]) {
+      display: none;
+    }
+  }
+
   /* Use the native backdrop for the background color */
   @variant backdrop {
     background-color: light-dark(

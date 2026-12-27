@@ -9,15 +9,19 @@
  * the dialog. So opening makes each of them visible at once; closing still
  * fades or slides them out.
  *
+ * WebKit also picks the field before it restyles a dialog that stays
+ * rendered while closed, as the modal and the drawer do so that they can
+ * animate out: focus stays on the trigger behind it, or on nothing. There a
+ * closed modal or drawer is not rendered (an @supports query only WebKit
+ * matches), so it closes at once instead of animating out.
+ *
  * Each one here opens twice (the first open and a reopen), with motion and
  * with reduced motion, through the CDN bundle and the Tailwind plugin build.
- * Every time, a field focused by script as it opens takes focus, and so does
- * its autofocus field, except where the engine itself does not autofocus in
- * a dialog that stays rendered while closed, as the modal and the drawer do:
- * WebKit chooses the field before it restyles the dialog. That is measured
- * on a plain <dialog> without Frutjam, reported, and only then the modal's
- * and drawer's autofocus is not required. With motion, they animate in, and
- * closing they stay visible while they animate out.
+ * Every time its autofocus field takes focus, and so does a field focused by
+ * script as it opens. Whether the engine autofocuses in a dialog that stays
+ * rendered is measured on a plain <dialog> without Frutjam: where it does,
+ * a closed modal or drawer must stay rendered and animate out; where it does
+ * not, it must not be rendered. With motion, they animate in either way.
  *
  * Playwright drives Chromium (the installed Chrome), Firefox and WebKit. An
  * engine that is not installed is skipped (`npx playwright install firefox
@@ -135,6 +139,7 @@ const RUN = async (overlays) => {
   for (const [id, open, close, entering, leaving] of overlays) {
     const el = document.getElementById(id);
     const field = document.getElementById(`${id}-field`);
+    const closedDisplay = getComputedStyle(el).display;
     for (let i = 1; i <= 2; i++) {
       el[open]();
       const focused = document.activeElement?.id || document.activeElement?.tagName.toLowerCase();
@@ -149,7 +154,7 @@ const RUN = async (overlays) => {
       const during = target && getComputedStyle(target).visibility;
       await settle(el);
       const after = target && getComputedStyle(target).visibility;
-      out.push({ id, i, focused, scripted, enterStart, enterEnd, during, after });
+      out.push({ id, i, closedDisplay, focused, scripted, enterStart, enterEnd, during, after });
     }
   }
   return out;
@@ -175,13 +180,15 @@ test('modal, drawer and popover focus their autofocus field on every open, in ev
             const rendered = Object.fromEntries(OVERLAYS.map((o) => [o[0], o[5]]));
             for (const r of await page.evaluate(RUN, OVERLAYS)) {
               const where = `${build}, ${motion ? 'motion' : 'reduced motion'}: ${r.id}, open ${r.i}`;
+              if (r.focused !== `${r.id}-field`) failures.push(`${where}: focus is on ${r.focused}, not the autofocus field`);
               if (!r.scripted) failures.push(`${where}: its field does not take focus from a script as it opens`);
-              if ((autofocus || !rendered[r.id]) && r.focused !== `${r.id}-field`) failures.push(`${where}: focus is on ${r.focused}, not the autofocus field`);
               if (motion && r.enterStart === r.enterEnd) failures.push(`${where}: appears at once (${r.enterEnd}), it does not animate in`);
-              if (motion && r.during && r.during !== 'visible') failures.push(`${where}: hidden at once on closing, so it does not animate out`);
+              if (rendered[r.id] && autofocus && r.closedDisplay === 'none') failures.push(`${where}: not rendered while closed, so it cannot animate out, in an engine that would focus it rendered`);
+              if (rendered[r.id] && !autofocus && r.closedDisplay !== 'none') failures.push(`${where}: rendered while closed (${r.closedDisplay}) in an engine that then does not focus its field`);
+              if (motion && autofocus && r.during && r.during !== 'visible') failures.push(`${where}: hidden at once on closing, so it does not animate out`);
               if (r.after && r.after !== 'hidden') failures.push(`${where}: still ${r.after} after closing`);
             }
-            if (!autofocus && motion && build === 'bundle') t.diagnostic(`${engine} does not autofocus in a dialog that stays rendered while closed, even a plain one: the modal's and drawer's autofocus is not checked here, a scripted focus is`);
+            if (!autofocus && motion && build === 'bundle') t.diagnostic(`${engine} does not autofocus in a dialog that stays rendered while closed, even a plain one: there a closed modal or drawer is not rendered, and closes without animating`);
           } finally {
             await ctx.close();
           }
