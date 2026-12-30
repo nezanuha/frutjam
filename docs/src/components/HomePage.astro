@@ -1,152 +1,507 @@
 ---
 /**
- * The home page, in every language, in the docs layout (layouts/Shell.astro)
- * and with the docs-layout block's restraint: the title, a lead and three
- * buttons, then rich-text sections with a live example, cards and the
- * questions, and "On this page" beside them. The words are in
- * lib/home-copy.ts.
+ * The home page, in every language: the docs layout (layouts/Shell.astro),
+ * edge to edge, in library classes and Tailwind utilities only. The words are
+ * in lib/home-copy.ts; the live examples are code and stay in English, as in
+ * the docs.
  *
  * Rendered by src/pages/index.astro and src/pages/[lang]/index.astro.
  */
 import Shell from '@/layouts/Shell.astro';
 import Snippet from '@/components/Snippet.astro';
-import { HOME, HOME_EXAMPLE, type HomeCard } from '@/lib/home-copy';
+import ColorScale from '@/components/ColorScale.astro';
+import { HOME } from '@/lib/home-copy';
+import { FRUTJAM_VERSION, publishedPosts } from '@/lib/site';
 import { FRUTJAM_PACKAGE } from '@/lib/frutjam-tag.mjs';
-import { publishedPosts } from '@/lib/site';
 import { DEFAULT_LANG, langUrl, useTranslations } from '@/lib/i18n';
 import { getCollection } from 'astro:content';
 
 const { lang } = Astro.props as { lang: string };
 const t = useTranslations(lang);
-const path = langUrl(lang, '/');
 const posts = (await publishedPosts()).slice(0, 3);
 
 /** A link inside the site: this language's page if there is one, else English's. */
 const pages = new Set((await getCollection('docs', (e) => e.id.startsWith(`${lang}/`))).map((e) => `/${e.id.slice(lang.length + 1)}`));
-const local = (href: string) => (lang !== DEFAULT_LANG && (href.startsWith('/products/') || pages.has(href)) ? langUrl(lang, href) : href);
-const cards = (list: HomeCard[]) => list.map((c) => ({ ...c, href: c.href && local(c.href) }));
-const whatsNew = cards(HOME.whatsNew.cards);
-const around = cards(HOME.around.cards);
-const migration = local('/docs/migration');
+const SHARED = ['/components', '/docs', '/blocks', '/plugins'];
+const local = (href: string) => (lang !== DEFAULT_LANG && (href.startsWith('/products/') || SHARED.includes(href) || pages.has(href)) ? langUrl(lang, href) : href);
 
-const sections = [
-  { id: 'one-class', text: t(HOME.oneClass.heading) },
-  { id: 'ways-in', text: t(HOME.waysIn.heading) },
-  { id: 'whats-new', text: t(HOME.whatsNew.heading) },
-  { id: 'server-rendered', text: t(HOME.serverRendered.heading) },
-  { id: 'around', text: t(HOME.around.heading) },
-  { id: 'faq', text: t('Frequently asked questions') },
-  ...(posts.length ? [{ id: 'blog', text: t(HOME.blog.heading) }] : []),
-  { id: 'open', text: t(HOME.open.heading) },
-];
----
+// The classes these build (btn-primary, card-accent...) are written out in the
+// component pages, which docs.css scans.
+const COLORS = ['primary', 'secondary', 'accent', 'neutral', 'info', 'success', 'warning', 'error'];
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+const cls = (base: string, color: string, style = '') => [base, `${base}-${color}`, style && `${base}-${style}`].filter(Boolean).join(' ');
 
-<Shell path={path}>
-  <article class="max-w-3xl">
-    <header class="mb-12">
-      <p class="para-sm text-muted mb-3">{t(HOME.kicker)}</p>
-      <h1 class="heading-1 mb-4">{t(HOME.title)}</h1>
-      <p class="para mb-6" set:html={t(HOME.lead)} />
-      <div class="flex flex-wrap gap-2 mb-4">
-        <a href={langUrl(lang, '/docs/installation')} class="btn btn-primary">{t(HOME.start)}</a>
-        <a href={langUrl(lang, '/components')} class="btn btn-outline">{t(HOME.browse)}</a>
-        <a href={migration} class="btn btn-ghost">{t(HOME.upgrade)}</a>
-      </div>
-      <p class="para-sm text-muted">{t(HOME.engines)}</p>
-    </header>
+const THEMES = ['snowberry', 'darkberry', 'light', 'dark'];
 
-    <div class="rich-text">
-      <h2 id="one-class">{t(HOME.oneClass.heading)}</h2>
-      <p>{t(HOME.oneClass.text)}</p>
-      <Snippet id="home-example" code={HOME_EXAMPLE} />
+const ICONS: Record<string, string> = {
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+  contrast: '<circle cx="12" cy="12" r="10"/><path d="M12 18a6 6 0 0 0 0-12v12z"/>',
+  palette: '<circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.9 0 1.6-.7 1.6-1.7 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1a1.6 1.6 0 0 1 1.6-1.7h2c3.1 0 5.6-2.5 5.6-5.6C22 6 17.5 2 12 2z"/>',
+  layout: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18M9 21V9"/>',
+  density: '<path d="M21 6H3M21 12H3M21 18H3"/>',
+  arrows: '<path d="M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4"/>',
+  code: '<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',
+  layers: '<path d="m12 2 9 5-9 5-9-5zM3 12l9 5 9-5M3 17l9 5 9-5"/>',
+  globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"/>',
+  blocks: '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>',
+  wand: '<path d="m21.6 3.6-1.2-1.2a1.2 1.2 0 0 0-1.7 0L2.4 18.6a1.2 1.2 0 0 0 0 1.7l1.3 1.3a1.2 1.2 0 0 0 1.7 0L21.6 5.4a1.2 1.2 0 0 0 0-1.8M14 7l3 3M5 6v4M19 14v4M10 2v2M7 8H3M21 16h-4M11 3H9"/>',
+};
 
-      <h2 id="ways-in">{t(HOME.waysIn.heading)}</h2>
-      <p>{t(HOME.waysIn.text)}</p>
-      <dl>
-        {HOME.waysIn.ways.map(([term, text]) => (
-          <Fragment>
-            <dt>{t(term)}</dt>
-            <dd set:html={t(text)} />
-          </Fragment>
-        ))}
-      </dl>
-      <p><a href={langUrl(lang, '/docs/installation')}>{t(HOME.waysIn.guide)}</a></p>
-
-      <h2 id="whats-new">{t(HOME.whatsNew.heading)}</h2>
-      <p>{t(HOME.whatsNew.text)}</p>
-      <ul class="grid gap-3 sm:grid-cols-2">
-        {whatsNew.map((card, i) => (
-          <li>
-            <article class="card card-outline card-sm h-full" aria-labelledby={`new-${i}`}>
-              <div class="card-content">
-                <h3 class="card-title heading-sm" id={`new-${i}`}>{card.href ? <a class="card-link" href={card.href}>{t(card.title)}</a> : t(card.title)}</h3>
-                <p class="para-sm text-muted" set:html={t(card.text, { package: FRUTJAM_PACKAGE })} />
-              </div>
-            </article>
-          </li>
-        ))}
-      </ul>
-
-      <h2 id="server-rendered">{t(HOME.serverRendered.heading)}</h2>
-      <p>{t(HOME.serverRendered.text)}</p>
-
-      <h2 id="around">{t(HOME.around.heading)}</h2>
-      <ul class="grid gap-3 sm:grid-cols-2">
-        {around.map((card, i) => (
-          <li>
-            <article class="card card-outline card-sm h-full" aria-labelledby={`around-${i}`}>
-              <div class="card-content">
-                <h3 class="card-title heading-sm" id={`around-${i}`}><a class="card-link" href={card.href}>{t(card.title)}</a></h3>
-                <p class="para-sm text-muted">{t(card.text)}</p>
-              </div>
-            </article>
-          </li>
-        ))}
-      </ul>
-
-      <h2 id="faq">{t('Frequently asked questions')}</h2>
-      <div class="accordion">
-        {HOME.faq.map(([q, a], i) => (
-          <details name="home-faq" open={i === 0}>
-            <summary>{t(q)}</summary>
-            <div class="accordion-content">
-              <p class="para-sm" set:html={t(a)} />
-            </div>
-          </details>
-        ))}
-      </div>
-
-      {posts.length > 0 && (
-        <Fragment>
-          <h2 id="blog">{t(HOME.blog.heading)}</h2>
-          <ul class="grid gap-3 sm:grid-cols-3">
-            {posts.map((post) => (
-              <li>
-                <article class="card card-outline card-sm h-full" aria-labelledby={`post-${post.id}`} lang="en">
-                  <div class="card-content">
-                    <h3 class="card-title heading-sm" id={`post-${post.id}`}><a class="card-link" href={`/blog/${post.id}`}>{post.data.title}</a></h3>
-                  </div>
-                </article>
-              </li>
-            ))}
-          </ul>
-          <p><a href="/blog">{t(HOME.blog.all)}</a></p>
-        </Fragment>
-      )}
-
-      <h2 id="open">{t(HOME.open.heading)}</h2>
-      <p>{t(HOME.open.text)}</p>
-      <div class="flex flex-wrap gap-2">
-        <a href="https://github.com/nezanuha/frutjam" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">{t(HOME.open.github)}</a>
-        <a href="https://discord.gg/FvjytjQSSZ" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm">{t(HOME.open.discord)}</a>
+const PLAN_HTML = `<div class="card card-outline w-full max-w-xs">
+  <div class="card-content">
+    <h3 class="card-title">Monthly plan</h3>
+    <p class="para-sm">Cancel whenever you like.</p>
+    <div class="card-actions">
+      <button class="btn btn-primary btn-sm">Choose</button>
+    </div>
+  </div>
+</div>`;
+const PLAN_REACT = `export function Plan() {
+  return (
+    <div className="card card-outline w-full max-w-xs">
+      <div className="card-content">
+        <h3 className="card-title">Monthly plan</h3>
+        <p className="para-sm">Cancel whenever you like.</p>
+        <div className="card-actions">
+          <button className="btn btn-primary btn-sm">Choose</button>
+        </div>
       </div>
     </div>
-  </article>
+  );
+}`;
+const PLAN_VUE = `<template>
+${PLAN_HTML.replace(/^/gm, '  ')}
+</template>`;
 
-  <nav slot="aside" class="toc toc-rail toc-spy" aria-labelledby="toc-title" id="toc-menu">
-    <h2 class="toc-title" id="toc-title">{t('On this page')}</h2>
-    <ul class="toc-list">
-      {sections.map(({ id, text }, i) => <li><a class="toc-link" href={`#${id}`} aria-current={i === 0 ? 'location' : undefined}>{text}</a></li>)}
-    </ul>
-  </nav>
+/** The tiles of "Try them here": [component, its markup]. */
+const TILES = [
+  ['tooltip', '<span class="tooltip" data-tip="Still no JavaScript"><button type="button" class="btn btn-sm btn-outline">Hover me</button></span>'],
+  ['popover', '<span class="popover popover-top-center"><button type="button" popovertarget="home-pop" class="popover-toggle btn btn-sm btn-outline">Click me</button><span popover id="home-pop" class="popover-content para-sm">Opened by the browser, not a script.</span></span>'],
+  ['radial-progress', '<div class="radial-progress radial-progress-primary" style="--radial-progress-value:72" role="progressbar" aria-valuenow="72" aria-valuemin="0" aria-valuemax="100" aria-label="Example">72%</div>'],
+  ['loading', '<span class="flex items-center gap-4"><span class="loading loading-primary" role="status" aria-label="Loading"></span><span class="loading loading-dots loading-secondary" aria-hidden="true"></span><span class="loading loading-bars loading-accent" aria-hidden="true"></span></span>'],
+  ['rating', `<span class="rating rating-sm sm:rating-md rating-warning" role="radiogroup" aria-label="Rating">${[1, 2, 3, 4, 5].map((n) => `<input type="radio" name="home-rate" class="rating-item mask mask-shape-star" aria-label="${n} star${n > 1 ? 's' : ''}"${n === 4 ? ' checked' : ''}>`).join('')}</span>`],
+  ['kbd', '<span class="flex items-center gap-1.5"><kbd class="kbd">Ctrl</kbd> <kbd class="kbd">K</kbd></span>'],
+  ['steps', '<ul class="steps w-full"><li class="step step-primary">Cart</li><li class="step step-primary">Pay</li><li class="step">Done</li></ul>'],
+  ['chat', '<div class="w-full"><div class="chat chat-start chat-sm"><div class="chat-bubble">Is it live?</div></div><div class="chat chat-end chat-sm"><div class="chat-bubble chat-bubble-primary">Just now.</div></div></div>'],
+];
+
+const SECTION = 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24';
+const H2 = 'heading-3xl lg:heading-4xl text-balance';
+const LEAD = 'para-lg text-muted text-pretty max-w-2xl mt-3 mb-10';
+const LABEL = 'para-xs font-medium text-muted';
+---
+
+<Shell path={langUrl(lang, '/')} wide>
+
+  <!-- Hero -->
+  <section class="relative isolate overflow-hidden border-b border-line">
+    <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,var(--color-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-line)_1px,transparent_1px)] bg-size-[44px_44px] mask-[radial-gradient(ellipse_80%_60%_at_50%_0%,black,transparent)]" aria-hidden="true"></div>
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_45%_40%_at_20%_0%,color-mix(in_oklch,var(--color-primary)_20%,transparent),transparent),radial-gradient(ellipse_40%_40%_at_85%_5%,color-mix(in_oklch,var(--color-accent)_16%,transparent),transparent)]" aria-hidden="true"></div>
+
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 pt-16 lg:pt-24 text-center">
+      <a href={local('/docs/migration')} class="badge badge-pill badge-outline bg-base mb-7">
+        <span class="status status-xs status-success" aria-hidden="true"></span>
+        <span>v{FRUTJAM_VERSION}</span> <span class="text-muted">{t(HOME.whatsNew)}</span>
+      </a>
+      <h1 class="heading-4xl sm:heading-5xl lg:heading-7xl text-balance max-w-5xl mx-auto">{t(HOME.title)}</h1>
+      <p class="para-lg sm:para-xl text-muted text-pretty max-w-2xl mx-auto mt-6" set:html={t(HOME.lead)} />
+      <div class="flex flex-wrap justify-center gap-3 mt-8">
+        <a href={local('/docs/installation')} class="btn btn-primary btn-pill btn-lg">{t(HOME.start)}</a>
+        <a href={local('/components')} class="btn btn-outline btn-pill btn-lg bg-base">{t(HOME.browse)}</a>
+      </div>
+      <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 mt-7 para-sm text-muted">
+        {['Tailwind CSS v4', 'UnoCSS', t(HOME.waysIn.noBuild)].map((name) => (
+          <li class="inline-flex items-center gap-1.5">
+            <svg class="size-4 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.check} />{name}
+          </li>
+        ))}
+      </ul>
+
+      {/* A whole screen, live: every part is a component. */}
+      <div class="card card-outline shadow-(--elevation-overlay) mt-14 text-start rounded-b-none border-b-0 overflow-hidden" lang="en" translate="no" role="group" aria-label="A deployments screen built with Frutjam">
+        <div class="flex items-center gap-3 border-b border-line px-4 py-3 bg-sunken">
+          <span class="flex gap-1.5" aria-hidden="true"><span class="status status-error"></span><span class="status status-warning"></span><span class="status status-success"></span></span>
+          <span class="para-xs text-muted mx-auto pe-10">deployments.html</span>
+        </div>
+        <div class="grid lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div class="p-4 sm:p-6 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <h2 class="heading-lg">Deployments</h2>
+              <div class="flex gap-2">
+                <button type="button" class="btn btn-outline btn-sm">View logs</button>
+                <button type="button" class="btn btn-primary btn-sm">Deploy</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-5">
+              {[['Requests', '1.2M', 'badge-success', '+12%'], ['Errors', '0.02%', 'badge-success', '-4%'], ['Latency', '84 ms', 'badge-warning', '+3 ms'], ['Uptime', '99.98%', 'badge-info', '30 days']].map(([label, value, tone, delta]) => (
+                <div class="surface surface-outline surface-rounded p-3">
+                  <p class={LABEL}>{label}</p>
+                  <p class="heading-xl tabular-nums mt-1">{value}</p>
+                  <span class={`badge badge-xs badge-soft ${tone} mt-2`}>{delta}</span>
+                </div>
+              ))}
+            </div>
+            <div class="overflow-x-auto scrollbar-thin mt-5" tabindex="0" role="region" aria-label="Services">
+              <table class="table table-sm">
+                <thead><tr><th scope="col">Service</th><th scope="col" class="max-sm:hidden">Owner</th><th scope="col">Build</th><th scope="col">State</th></tr></thead>
+                <tbody>
+                  {[['api-gateway', 'AK', 'primary', 100, 'success', 'Live'], ['billing-worker', 'RM', 'secondary', 62, 'warning', 'Building'], ['search-indexer', 'JD', 'accent', 18, 'error', 'Failed']].map(([name, who, tone, value, state, text]) => (
+                    <tr>
+                      <td class="font-medium">{name}</td>
+                      <td class="max-sm:hidden"><span class={`avatar avatar-xs avatar-circle avatar-${tone}`}>{who}</span></td>
+                      <td><progress class={`progress progress-${state} w-20 sm:w-24`} value={value} max="100" aria-label={`${name} build`}>{value}%</progress></td>
+                      <td><span class={`badge badge-sm badge-soft badge-${state}`}>{text}</span></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="border-t lg:border-t-0 lg:border-s border-line p-4 sm:p-6 grid sm:grid-cols-2 lg:grid-cols-1 gap-5 content-start">
+            <div class="alert alert-info alert-soft alert-sm w-full sm:max-lg:col-span-2"><span>Next release is Thursday.</span></div>
+            <label class="grid gap-1.5"><span class="para-sm font-medium">Branch</span>
+              <select class="select select-sm w-full"><option>main</option><option>staging</option></select>
+            </label>
+            <div class="grid gap-3 content-start">
+              <label class="flex items-center justify-between gap-3 para-sm">Auto deploy<input type="checkbox" class="toggle toggle-primary toggle-sm" checked></label>
+              <label class="flex items-center justify-between gap-3 para-sm">Run tests first<input type="checkbox" class="toggle toggle-success toggle-sm" checked></label>
+              <label class="flex items-center justify-between gap-3 para-sm">Notify the team<input type="checkbox" class="toggle toggle-sm"></label>
+            </div>
+            <div class="flex items-center gap-3 max-sm:hidden">
+              <div class="flex gap-1" aria-hidden="true">
+                <span class="avatar avatar-sm avatar-circle avatar-primary">AK</span><span class="avatar avatar-sm avatar-circle avatar-secondary">RM</span><span class="avatar avatar-sm avatar-circle avatar-accent">JD</span>
+              </div>
+              <span class="para-sm text-muted">3 people online</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Numbers -->
+  <section class="border-b border-line" aria-label={t(HOME.numbers.label)}>
+    <dl class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-10 grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+      {HOME.numbers.list.map(([value, label]) => (
+        <div class="flex flex-col-reverse"><dt class="para-sm text-muted mt-1">{t(label)}</dt><dd class="heading-3xl lg:heading-4xl tabular-nums">{value}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <!-- One class -->
+  <section class={SECTION} aria-labelledby="one-class">
+    <h2 id="one-class" class={H2}>{t(HOME.oneClass.heading)}</h2>
+    <p class={LEAD} set:html={t(HOME.oneClass.text)} />
+    <div class="grid md:grid-cols-3 gap-5">
+      <article class="card card-outline overflow-hidden">
+        <div lang="en" translate="no" class="bg-sunken border-b border-line grid place-items-center gap-3 min-h-52 p-6 content-center">
+          <div class="flex flex-wrap justify-center gap-2"><button type="button" class="btn btn-primary">Save</button><button type="button" class="btn btn-outline">Cancel</button></div>
+          <div class="flex flex-wrap justify-center gap-2"><button type="button" class="btn btn-soft btn-primary btn-sm">Draft</button><button type="button" class="btn btn-ghost btn-sm">Discard</button></div>
+        </div>
+        <div class="card-content"><h3 class="card-title heading-md">{t(HOME.oneClass.cards[0][0])}</h3><p class="para-sm text-muted" set:html={t(HOME.oneClass.cards[0][1])} /></div>
+      </article>
+      <article class="card card-outline overflow-hidden">
+        <div lang="en" translate="no" class="bg-sunken border-b border-line grid gap-4 min-h-52 p-6 content-center">
+          <div class="alert alert-success alert-soft alert-sm w-full"><span>Changes saved.</span></div>
+          <div class="flex flex-wrap gap-2"><span class="badge badge-soft">Draft</span><span class="badge badge-primary badge-soft">In review</span><span class="badge badge-success badge-soft">Published</span></div>
+          <progress class="progress progress-primary w-full" value="68" max="100" aria-label="Example progress">68%</progress>
+        </div>
+        <div class="card-content"><h3 class="card-title heading-md">{t(HOME.oneClass.cards[1][0])}</h3><p class="para-sm text-muted" set:html={t(HOME.oneClass.cards[1][1])} /></div>
+      </article>
+      <article class="card card-outline overflow-hidden">
+        <div lang="en" translate="no" class="bg-sunken border-b border-line grid min-h-52 p-6 content-center">
+          <div class="accordion bg-base">
+            <details name="home-native" open><summary>Shipping</summary><div class="accordion-content"><p class="para-sm">Arrives in 2 to 4 days.</p></div></details>
+            <details name="home-native"><summary>Returns</summary><div class="accordion-content"><p class="para-sm">Free for 30 days.</p></div></details>
+          </div>
+        </div>
+        <div class="card-content"><h3 class="card-title heading-md">{t(HOME.oneClass.cards[2][0])}</h3><p class="para-sm text-muted" set:html={t(HOME.oneClass.cards[2][1])} /></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Color variations -->
+  <section class="bg-sunken border-y border-line" aria-labelledby="colors">
+    <div class={SECTION}>
+      <h2 id="colors" class={H2}>{t(HOME.colors.heading)}</h2>
+      <p class={LEAD} set:html={t(HOME.colors.text)} />
+      <div class="card card-outline p-4 sm:p-6">
+        <div class="tabs tabs-xs sm:tabs-md tabs-underline max-sm:[&>.tab]:px-1.5">
+          <input type="radio" name="home-colors" class="tab" aria-label={t(HOME.colors.tabs.buttons)} checked>
+          <div class="tab-content pt-6">
+            <div class="grid gap-6">
+              {HOME.colors.styles.map(([label, style]) => (
+                <div class="grid gap-3 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-center">
+                  <div><p class="para-sm font-medium">{t(label)}</p><p class="para-xs text-muted mt-1"><code>{style ? `btn-primary btn-${style}` : 'btn-primary'}</code></p></div>
+                  <div class="flex flex-wrap gap-2">{COLORS.map((c) => <button type="button" class={cls('btn', c, style)}>{cap(c)}</button>)}</div>
+                </div>
+              ))}
+              <div class="grid gap-3 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-center">
+                <p class="para-sm font-medium">{t(HOME.colors.sizes)}</p>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" class="btn btn-primary btn-xs">Extra small</button><button type="button" class="btn btn-primary btn-sm">Small</button><button type="button" class="btn btn-primary">Medium</button><button type="button" class="btn btn-primary btn-lg">Large</button><button type="button" class="btn btn-primary btn-pill">Pill</button><button type="button" class="btn btn-dashed">Dashed</button>
+                  <button type="button" class="btn btn-primary btn-circle" aria-label="Confirm"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.check} /></button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <input type="radio" name="home-colors" class="tab" aria-label={t(HOME.colors.tabs.badges)}>
+          <div class="tab-content pt-6">
+            <div class="grid gap-6">
+              {HOME.colors.styles.map(([label, style]) => (
+                <div class="grid gap-3 lg:grid-cols-[13rem_minmax(0,1fr)] lg:items-center">
+                  <div><p class="para-sm font-medium">{t(label)}</p><p class="para-xs text-muted mt-1"><code>{style ? `badge-primary badge-${style}` : 'badge-primary'}</code></p></div>
+                  <div class="flex flex-wrap gap-2">{COLORS.map((c) => <span class={cls('badge', c, style)}>{cap(c)}</span>)}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <input type="radio" name="home-colors" class="tab" aria-label={t(HOME.colors.tabs.alerts)}>
+          <div class="tab-content pt-6">
+            <div class="grid sm:grid-cols-2 gap-3">
+              {[['info', 'A new version is available.'], ['success', 'Your changes are saved.'], ['warning', 'Your trial ends in 3 days.'], ['error', 'The payment did not go through.']].map(([c, text]) => (
+                <Fragment>{['', 'soft'].map((style) => <div class={`${cls('alert', c, style)} w-full`}><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS[c === 'success' ? 'check' : 'info']} /><span>{text}</span></div>)}</Fragment>
+              ))}
+            </div>
+          </div>
+
+          <input type="radio" name="home-colors" class="tab" aria-label={t(HOME.colors.tabs.cards)}>
+          <div class="tab-content pt-6">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {COLORS.map((c) => (
+                <div class={`${cls('card', c)} card-sm`}><div class="card-content"><h3 class="card-title">{cap(c)}</h3><p class="para-sm">The text color comes with it.</p></div></div>
+              ))}
+            </div>
+          </div>
+
+          <input type="radio" name="home-colors" class="tab" aria-label={t(HOME.colors.tabs.forms)}>
+          <div class="tab-content pt-6">
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-7">
+              {COLORS.map((c, i) => (
+                <div class="grid gap-3 content-start">
+                  <p class={LABEL}>{cap(c)}</p>
+                  <div class="flex items-center gap-4">
+                    <input type="checkbox" class={cls('checkbox', c)} checked aria-label={`${c} checkbox`}>
+                    <input type="radio" name={`home-radio-${c}`} class={cls('radio', c)} checked aria-label={`${c} radio`}>
+                    <input type="checkbox" class={cls('toggle', c)} checked aria-label={`${c} toggle`}>
+                  </div>
+                  <input type="range" class={`${cls('range', c)} w-full`} min="0" max="100" value={30 + i * 8} aria-label={`${c} range`}>
+                  <progress class={`${cls('progress', c)} w-full`} value={30 + i * 8} max="100" aria-label={`${c} progress`}></progress>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Playground -->
+  <section class={SECTION} aria-labelledby="try">
+    <h2 id="try" class={H2}>{t(HOME.tryThem.heading)}</h2>
+    <p class={LEAD} set:html={t(HOME.tryThem.text)} />
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      {TILES.map(([name, html]) => (
+        <div class:list={['surface surface-outline surface-rounded p-4 flex flex-col min-h-36 sm:min-h-44', (name === 'steps' || name === 'chat') && 'max-sm:col-span-2']}>
+          <a href={local(`/components/${name}`)} class="link link-neutral link-hover link-sm self-start">{cap(name).replace('-', ' ')}</a>
+          <div class="grow grid place-items-center pt-3" set:html={html} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Install -->
+  <section class="bg-sunken border-y border-line" aria-labelledby="install">
+    <div class={`${SECTION} grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-14 gap-y-10`}>
+      <div>
+        <h2 id="install" class={H2}>{t(HOME.waysIn.heading)}</h2>
+        <p class="para-lg text-muted text-pretty mt-3" set:html={t(HOME.waysIn.text)} />
+        <ul class="grid gap-3 mt-7 para-sm">
+          {HOME.waysIn.points.map((text) => (
+            <li class="flex gap-2.5"><svg class="size-5 shrink-0 text-success" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={ICONS.check} />{t(text)}</li>
+          ))}
+        </ul>
+        <a href={local('/docs/installation')} class="btn btn-primary mt-8">{t(HOME.waysIn.guide)}</a>
+      </div>
+      <div class="card card-outline p-4 sm:p-6 min-w-0">
+        <div class="tabs tabs-xs sm:tabs-md tabs-underline max-sm:[&>.tab]:px-1.5">
+          <input type="radio" name="home-install" class="tab" aria-label="Tailwind CSS" checked>
+          <div class="tab-content pt-5"><div class="grid gap-4 min-w-0">
+            <Snippet view="code" id="home-tw-1" lang="bash" code={`npm i -D ${FRUTJAM_PACKAGE}`} />
+            <Snippet view="code" id="home-tw-2" lang="css" code={`@import "tailwindcss";\n@plugin "frutjam";`} />
+          </div></div>
+          <input type="radio" name="home-install" class="tab" aria-label="UnoCSS">
+          <div class="tab-content pt-5"><div class="grid gap-4 min-w-0">
+            <Snippet view="code" id="home-uno-1" lang="bash" code={`npm i -D ${FRUTJAM_PACKAGE}`} />
+            <Snippet view="code" id="home-uno-2" lang="javascript" code={`import { defineConfig, presetWind4 } from 'unocss';\nimport { presetFrutjam } from 'frutjam/unocss';\n\nexport default defineConfig({\n  presets: [presetWind4(), presetFrutjam()],\n});`} />
+          </div></div>
+          <input type="radio" name="home-install" class="tab" aria-label={t(HOME.waysIn.noBuild)}>
+          <div class="tab-content pt-5"><div class="grid gap-4 min-w-0">
+            <Snippet view="code" id="home-cdn" lang="html" code={`<link rel="stylesheet"\n  href="https://cdn.jsdelivr.net/npm/${FRUTJAM_PACKAGE}/dist/frutjam.components.css">`} />
+          </div></div>
+        </div>
+        <p class="para-sm font-medium mt-6 mb-2">{t(HOME.waysIn.then)}</p>
+        <Snippet view="code" id="home-markup" lang="html" code={`<button class="btn btn-primary">Save</button>`} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Stacks -->
+  <section class={SECTION} aria-labelledby="stacks">
+    <h2 id="stacks" class={H2}>{t(HOME.stacks.heading)}</h2>
+    <p class={LEAD} set:html={t(HOME.stacks.text)} />
+    <div class="grid lg:grid-cols-2 gap-8 lg:gap-14 items-start">
+      <div class="min-w-0"><Snippet id="home-stack" html={PLAN_HTML} react={PLAN_REACT} vue={PLAN_VUE} /></div>
+      <dl class="grid sm:grid-cols-2 gap-x-8">
+        {HOME.stacks.list.map(([name, text]) => (
+          <div class="border-t border-line py-5"><dt class="heading-sm">{name}</dt><dd class="para-sm text-muted mt-1">{t(text)}</dd></div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Theming -->
+  <section class="bg-sunken border-y border-line" aria-labelledby="themes">
+    <div class={SECTION}>
+      <h2 id="themes" class={H2}>{t(HOME.themes.heading)}</h2>
+      <p class={LEAD} set:html={t(HOME.themes.text)} />
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {THEMES.map((theme) => (
+          <div class="card card-outline" data-theme={theme}>
+            <div class="card-content">
+              <h3 class="card-title heading-sm">{cap(theme)}</h3>
+              <p class="para-xs text-muted"><code>data-theme="{theme}"</code></p>
+              <div class="flex gap-1.5 my-2" aria-hidden="true">{COLORS.map((c) => <span class={`status status-lg status-${c}`}></span>)}</div>
+              <progress class="progress progress-primary w-full" value="64" max="100" aria-label={`${theme} progress`}></progress>
+              <div class="card-actions mt-2"><button type="button" class="btn btn-primary btn-sm">Save</button><button type="button" class="btn btn-outline btn-sm">Cancel</button></div>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-8 lg:gap-14 items-center mt-16 lg:mt-24">
+        <div>
+          <h3 class="heading-2xl text-balance">{t(HOME.themes.scale)}</h3>
+          <p class="para text-muted text-pretty mt-3" set:html={t(HOME.themes.scaleText)} />
+          <div class="flex flex-wrap gap-3 mt-6"><a href={local('/docs/themes')} class="btn btn-primary">{t(HOME.themes.themesLink)}</a><a href={local('/docs/colors')} class="btn btn-outline">{t(HOME.themes.colorsLink)}</a></div>
+        </div>
+        <div class="min-w-0"><Snippet view="code" id="home-theme" lang="css" code={`[data-theme="mytheme"] {\n  --color-primary: oklch(55% 0.25 260);\n  --color-on-primary: oklch(98% 0 0);\n}`} /></div>
+      </div>
+      <div class="card card-outline p-4 sm:p-6 mt-10"><ColorScale /></div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class={SECTION} aria-labelledby="features">
+    <h2 id="features" class={H2}>{t(HOME.features.heading)}</h2>
+    <p class={LEAD} set:html={t(HOME.features.text)} />
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-10">
+      {HOME.features.list.map(({ icon, title, text, href }) => (
+        <div>
+          <span class="avatar avatar-sm avatar-rounded bg-primary-soft text-on-primary-soft" aria-hidden="true"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={ICONS[icon]} /></span>
+          <h3 class="heading-md mt-4">{href ? <a class="link link-neutral link-hover" href={local(href)}>{t(title)}</a> : t(title)}</h3>
+          <p class="para-sm text-muted text-pretty mt-1.5" set:html={t(text, { package: FRUTJAM_PACKAGE })} />
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Tools -->
+  <section class="bg-sunken border-y border-line" aria-labelledby="tools">
+    <div class={SECTION}>
+      <h2 id="tools" class={H2}>{t(HOME.tools.heading)}</h2>
+      <p class={LEAD} set:html={t(HOME.tools.text)} />
+      <div class="grid lg:grid-cols-2 gap-5">
+        <article class="card card-outline card-lg min-w-0"><div class="card-content min-w-0">
+          <span class="badge badge-primary badge-soft badge-sm self-start">Cherry MCP</span>
+          <h3 class="card-title heading-xl">{t(HOME.tools.cherry.title)}</h3>
+          <p class="para-sm text-muted">{t(HOME.tools.cherry.text)}</p>
+          <div class="my-2"><Snippet view="code" id="home-cherry" lang="bash" code="claude mcp add frutjam-cherry -- npx -y frutjam-cherry@latest" /></div>
+          <div class="card-actions mt-auto"><a href={local('/products/cherry')} class="btn btn-primary">{t(HOME.tools.cherry.link)}</a></div>
+        </div></article>
+        <article class="card card-outline card-lg min-w-0"><div class="card-content min-w-0">
+          <span class="badge badge-soft badge-sm self-start">{t('Markdown editor')}</span>
+          <h3 class="card-title heading-xl">{t(HOME.tools.markdown.title)}</h3>
+          <p class="para-sm text-muted">{t(HOME.tools.markdown.text)}</p>
+          <div class="my-2"><Snippet view="code" id="home-md" lang="bash" code="npm install markdown-text-editor" /></div>
+          <div class="card-actions mt-auto"><a href={local('/plugins/markdown-editor')} class="btn btn-outline">{t(HOME.tools.markdown.link)}</a></div>
+        </div></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Library -->
+  <section class={SECTION} aria-labelledby="library">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+      <div><h2 id="library" class={H2}>{t(HOME.library.heading)}</h2><p class="para-lg text-muted mt-3" set:html={t(HOME.library.text)} /></div>
+      <a href={local('/components')} class="btn btn-outline">{t(HOME.browse)}</a>
+    </div>
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {HOME.library.groups.map(([title, text, names]) => (
+        <div class="card card-outline"><div class="card-content">
+          <h3 class="card-title heading-md">{t(title)}</h3>
+          <p class="para-sm text-muted">{t(text)}</p>
+          <ul class="flex flex-wrap gap-2 mt-3">
+            {names.map((name) => <li><a href={local(`/components/${name}`)} class="badge badge-soft">{cap(name).replace('-', ' ')}</a></li>)}
+          </ul>
+        </div></div>
+      ))}
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="bg-sunken border-y border-line" aria-labelledby="faq">
+    <div class={`${SECTION} grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-14 gap-y-8`}>
+      <div><h2 id="faq" class={H2}>{t('Frequently asked questions')}</h2><a href="https://discord.gg/FvjytjQSSZ" target="_blank" rel="noopener noreferrer" class="btn btn-outline mt-6">{t(HOME.open.discord)}</a></div>
+      <div class="accordion bg-base">
+        {HOME.faq.map(([q, a], i) => (
+          <details name="home-faq" open={i === 0}><summary>{t(q)}</summary><div class="accordion-content"><p class="para-sm" set:html={t(a)} /></div></details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Blog -->
+  {posts.length > 0 && (
+    <section class={SECTION} aria-labelledby="blog">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-10"><h2 id="blog" class={H2}>{t(HOME.blog.heading)}</h2><a href="/blog" class="btn btn-outline">{t(HOME.blog.all)}</a></div>
+      <div class="grid md:grid-cols-3 gap-5">
+        {posts.map((post) => (
+          <article class="card card-outline"><div class="card-content">
+            <h3 class="card-title heading-md text-balance"><a class="card-link" href={`/blog/${post.id}`}>{post.data.title}</a></h3>
+            <p class="para-sm text-muted line-clamp-3">{post.data.description}</p>
+          </div></article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- Open source -->
+  <section class="border-t border-line" aria-labelledby="open">
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8 py-16 grid lg:grid-cols-[minmax(0,1fr)_auto] items-center gap-8">
+      <div>
+        <h2 id="open" class="heading-2xl">{t(HOME.open.heading)}</h2>
+        <p class="para text-muted text-pretty max-w-3xl mt-3">{t(HOME.open.text)}</p>
+      </div>
+      <a href="https://github.com/nezanuha/frutjam" class="btn btn-outline justify-self-start">{t(HOME.open.github)}</a>
+    </div>
+  </section>
+
+  <!-- Close -->
+  <section class="relative isolate overflow-hidden border-t border-line text-center" aria-labelledby="start">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_90%_at_50%_100%,color-mix(in_oklch,var(--color-primary)_18%,transparent),transparent)]" aria-hidden="true"></div>
+    <div class={SECTION}>
+      <h2 id="start" class="heading-3xl lg:heading-5xl text-balance">{t(HOME.close.heading)}</h2>
+      <p class="para-lg text-muted text-balance max-w-xl mx-auto mt-4">{t(HOME.close.text)}</p>
+      <div class="max-w-md mx-auto mt-8 text-start"><Snippet view="code" id="home-close" lang="bash" code={`npm i -D ${FRUTJAM_PACKAGE}`} /></div>
+      <div class="flex flex-wrap justify-center gap-3 mt-6">
+        <a href={local('/docs/installation')} class="btn btn-primary btn-pill btn-lg">{t(HOME.start)}</a>
+        <a href={local('/components')} class="btn btn-outline btn-pill btn-lg bg-base">{t(HOME.browse)}</a>
+      </div>
+    </div>
+  </section>
 </Shell>

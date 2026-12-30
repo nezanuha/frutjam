@@ -10,6 +10,8 @@
 import { docUrl, pageNavs } from '@/lib/site';
 import { langUrl, splitLang, useTranslations } from '@/lib/i18n';
 
+/** On a wide page it is only the drawer below 64rem. */
+const { wide = false } = Astro.props as { wide?: boolean };
 const { lang, path } = splitLang(Astro.url.pathname);
 const t = useTranslations(lang);
 const [, currentCategory] = path.split('/');
@@ -23,7 +25,7 @@ const resources = [
 ];
 ---
 
-<aside id="site-nav" class="app-shell-sidebar sidebar" popover aria-label={t('Documentation')}>
+<aside id="site-nav" class:list={['app-shell-sidebar sidebar', wide && 'lg:hidden!']} popover aria-label={t('Documentation')}>
   <div class="sidebar-header">
     <button type="button" class="app-shell-toggle btn btn-ghost btn-sm btn-circle" popovertarget="site-nav" popovertargetaction="hide" aria-label={t('Close navigation')} autofocus>
       <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>

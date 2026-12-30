@@ -22,9 +22,11 @@ interface Props {
   path: string;
   /** Canonical and hreflang links; off for the legal and error pages, as on frutjam.com. */
   links?: boolean;
+  /** The home page: the main column runs edge to edge, and from 64rem the navigation is the header's alone (below it, still the drawer). */
+  wide?: boolean;
 }
 
-const { path, links = true } = Astro.props;
+const { path, links = true, wide = false } = Astro.props;
 const { lang } = splitLang(path);
 const t = useTranslations(lang);
 // Rendered first: a page passes the slot even when it has nothing to put in
@@ -46,7 +48,7 @@ const bannerText = t('4.0 beta docs: install %(package)s. For 2.x, go to %(site)
 <html lang={lang} dir={dirOf(lang)} data-theme="darkberry">
   <Head path={path} links={links} />
   <body>
-    <div class="app-shell">
+    <div class:list={['app-shell', wide && 'lg:[--_app-shell-sidebar-column:0px]!']}>
       {/* Inside the shell, so an open drawer makes it inert with the rest; out
           of flow (sr-only, then fixed), so it takes no grid cell. */}
       <a href="#main-content" class="btn btn-primary btn-sm sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-50">{t('Skip to main content')}</a>
@@ -65,15 +67,15 @@ const bannerText = t('4.0 beta docs: install %(package)s. For 2.x, go to %(site)
           </div>
         </div>
       )}
-      <SiteHeader />
-      <SiteSidebar />
-      <main id="main-content" class="app-shell-main" tabindex="-1">
+      <SiteHeader wide={wide} />
+      <SiteSidebar wide={wide} />
+      <main id="main-content" class:list={['app-shell-main', wide && 'p-0!']} tabindex="-1">
         <slot />
       </main>
       {aside && (
         <aside class="app-shell-aside" aria-label={t('On this page')} set:html={aside} />
       )}
-      <SiteFooter />
+      <SiteFooter wide={wide} />
     </div>
     <p id="site-status" class="sr-only" role="status"></p>
     <script is:inline type="application/json" id="site-strings" set:html={JSON.stringify(scriptStrings).replace(/</g, '\\u003c')} />
