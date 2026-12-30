@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **Chat: `chat-end` reaches the right edge.** In a row wider than the message, the free space went to the avatar's column, so a sent message sat away from the edge, or near the left one. It now goes to the message's column, as in `chat-start`.
+
 ## [4.0.0-beta.2] - 2026-12-27
 
 The second 4.0 beta, on the npm dist-tag `next` like the first: install it with `npm install frutjam@next`.
