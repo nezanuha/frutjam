@@ -1,21 +1,34 @@
 ---
 /**
- * The site footer in the docs layout (app-shell-footer), as quiet as the
- * docs-layout block's: one line about Frutjam, then the site's links in a
- * row, grouped as before, each group a list with its own name.
+ * The site footer in the docs layout (app-shell-footer): who we are and
+ * where to find us, the site's links in columns, then the legal line. Its
+ * columns follow the footer's own width (container queries), because the
+ * docs' sidebar takes a share of the window. On the home page it lines up
+ * with the page's sections.
  */
+import Logo from './Logo.astro';
+import { BRAND_ICONS } from '@/lib/brand-icons';
+import { FRUTJAM_VERSION } from '@/lib/site';
 import { langUrl, splitLang, useTranslations } from '@/lib/i18n';
 
+const { wide = false } = Astro.props as { wide?: boolean };
 const { lang } = splitLang(Astro.url.pathname);
 const t = useTranslations(lang);
+const GITHUB = 'https://github.com/nezanuha/frutjam';
+const social: Array<[keyof typeof BRAND_ICONS, string, string]> = [
+  ['github', 'GitHub', GITHUB],
+  ['discord', 'Discord', 'https://discord.gg/FvjytjQSSZ'],
+  ['x', 'X', 'https://x.com/frutjamUI'],
+  ['npm', 'npm', 'https://www.npmjs.com/package/frutjam'],
+];
 const columns = [
   {
     title: t('Explore'),
     links: [
       [langUrl(lang, '/components'), t('Components')],
       [langUrl(lang, '/docs'), t('Docs')],
-      [langUrl(lang, '/plugins'), t('Plugins')],
       [langUrl(lang, '/blocks'), t('Blocks')],
+      [langUrl(lang, '/plugins'), t('Plugins')],
       ['/blog', t('Blog')],
     ],
   },
@@ -24,52 +37,76 @@ const columns = [
     links: [
       [langUrl(lang, '/products/cherry'), 'Cherry MCP'],
       [langUrl(lang, '/plugins/markdown-editor'), 'Markdown Editor'],
-      ['https://nezanuha.com/contact', t('Contact us')],
-      ['https://github.com/nezanuha/frutjam/issues/new?template=blog-pitch.yml', t('Write for Us')],
     ],
   },
   {
     title: t('Resources'),
     links: [
-      ['https://github.com/nezanuha/frutjam', 'GitHub'],
-      ['https://github.com/nezanuha/frutjam/releases', t('Releases')],
-      ['https://github.com/nezanuha/frutjam/blob/main/CHANGELOG.md', t('Changelog')],
-      ['https://peerlist.io/frutjam', 'Peerlist'],
-    ],
-  },
-  {
-    title: t('Community'),
-    links: [
-      ['https://discord.gg/FvjytjQSSZ', 'Discord'],
-      ['https://x.com/frutjamUI', 'X'],
-      ['https://www.npmjs.com/package/frutjam', 'npm'],
+      [`${GITHUB}/releases`, t('Releases')],
+      [`${GITHUB}/blob/main/CHANGELOG.md`, t('Changelog')],
       ['https://app.unpkg.com/frutjam', 'unpkg'],
       ['https://www.jsdelivr.com/package/npm/frutjam', 'jsDelivr'],
       ['https://play.tailwindcss.com/EtZ5y0s86G', 'Tailwind Play'],
     ],
   },
   {
-    title: t('Legal'),
+    title: t('Community'),
     links: [
-      ['/terms', t('Terms of Use')],
-      ['/privacy-policy', t('Privacy Policy')],
+      ['https://discord.gg/FvjytjQSSZ', 'Discord'],
+      ['https://peerlist.io/frutjam', 'Peerlist'],
+      [`${GITHUB}/issues/new?template=blog-pitch.yml`, t('Write for Us')],
+      ['https://nezanuha.com/contact', t('Contact us')],
     ],
   },
 ];
-const external = (href: string) => href.startsWith('https://');
+const newTab = (href: string) => (href.startsWith('https://') ? { target: '_blank', rel: 'noopener noreferrer' } : {});
 ---
 
-<footer class="app-shell-footer">
-  <p class="para-sm text-muted">{t('A standards-first UI library built on Tailwind CSS.')}</p>
-  <div class="flex flex-wrap gap-x-8 gap-y-3 mt-4">
-    {columns.map((column) => (
-      <nav aria-label={column.title}>
-        <ul class="flex flex-wrap gap-x-4 gap-y-1">
-          {column.links.map(([href, label]) => (
-            <li><a href={href} class="link link-neutral link-hover link-sm" {...(external(href) ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>{label}</a></li>
+<footer class:list={['app-shell-footer relative isolate overflow-hidden bg-sunken pt-12 pb-8', wide && 'px-0!']}>
+  <div class="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-primary to-transparent" aria-hidden="true"></div>
+  <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_50%_60%_at_15%_0%,color-mix(in_oklch,var(--color-primary)_10%,transparent),transparent),radial-gradient(ellipse_40%_50%_at_90%_0%,color-mix(in_oklch,var(--color-accent)_7%,transparent),transparent)]" aria-hidden="true"></div>
+
+  <div class:list={['@container', wide && 'mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8']}>
+    <div class="grid gap-x-12 gap-y-10 @4xl:grid-cols-[minmax(0,2fr)_minmax(0,5fr)]">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <a href={langUrl(lang, '/')} class="flex items-center gap-2.5 heading-lg"><Logo class="size-8" />Frutjam</a>
+          <span class="badge badge-xs badge-soft">v{FRUTJAM_VERSION}</span>
+        </div>
+        <p class="para-sm text-muted text-pretty max-w-xs mt-3">{t('A standards-first UI library built on Tailwind CSS.')}</p>
+        <ul class="flex flex-wrap gap-2 mt-5">
+          {social.map(([icon, name, href]) => (
+            <li>
+              <a href={href} class="btn btn-outline btn-sm btn-circle bg-base" aria-label={name} {...newTab(href)}>
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={BRAND_ICONS[icon]} /></svg>
+              </a>
+            </li>
           ))}
         </ul>
+      </div>
+
+      <div class="grid grid-cols-2 gap-x-6 gap-y-8 @2xl:grid-cols-4">
+        {columns.map((column, i) => (
+          <nav aria-labelledby={`footer-${i}`}>
+            <p id={`footer-${i}`} class="para-sm font-semibold text-on-base">{column.title}</p>
+            <ul class="grid gap-2.5 mt-4">
+              {column.links.map(([href, label]) => (
+                <li><a href={href} class="link link-hover link-sm text-muted hover:text-on-base" {...newTab(href)}>{label}</a></li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line mt-10 pt-6">
+      <p class="para-sm text-muted">© {new Date().getFullYear()} Frutjam. {t('Open source, MIT licensed')}</p>
+      <nav aria-label={t('Legal')}>
+        <ul class="flex flex-wrap gap-x-6 gap-y-2">
+          <li><a href="/terms" class="link link-hover link-sm text-muted hover:text-on-base">{t('Terms of Use')}</a></li>
+          <li><a href="/privacy-policy" class="link link-hover link-sm text-muted hover:text-on-base">{t('Privacy Policy')}</a></li>
+        </ul>
       </nav>
-    ))}
+    </div>
   </div>
 </footer>
