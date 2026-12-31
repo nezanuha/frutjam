@@ -904,16 +904,17 @@ describe("interaction states", () => {
         // Top-level component rules only (inside @layer at most).
         if (!(r.parent.type === "root" || (r.parent.type === "atrule" && r.parent.name === "layer"))) return
         if (!OURS.has(r.selector.match(/^\.([\w-]+)/)?.[1])) return
-        let moves = false, reduces = false
-        r.walkDecls(/^transition(-property|-duration)?$/, d => {
-          let reduced = false
-          for (let n = d.parent; n && n !== r; n = n.parent) if (n.type === "atrule" && /prefers-reduced-motion/.test(n.params)) reduced = true
-          if (!reduced && !/^(none|0s)$/.test(d.value)) moves = true
+        r.walkDecls(/^transition(-duration)?$/, d => {
+          // Every duration comes from a --motion-* token.
+          if (/(^|[\s,(])[1-9][\d.]*m?s\b/.test(d.value.replace(/\) 75ms/g, ")"))) missing.push(`${r.selector} ${d.prop}: ${d.value}`)
         })
-        r.walkAtRules("media", m => { if (/prefers-reduced-motion: ?reduce|prefers-reduced-motion: ?no-preference/.test(m.params)) reduces = true })
-        if (moves && !reduces) missing.push(r.selector)
       })
       expect(missing).toEqual([])
+      // And one rule sets the tokens to 0ms, over a theme's own.
+      const reduced = decls(css, "--motion-fast").find(d => d.at.some(c => /prefers-reduced-motion: ?reduce/.test(c)))
+      expect(reduced?.value).toBe("0ms")
+      expect(css).toMatch(/--motion-medium: 0ms !important/)
+      expect(css).toMatch(/--motion-slow: 0ms !important/)
     })
   })
 
@@ -947,6 +948,11 @@ describe("interaction states", () => {
       plugin({ logs: false, ...opts }).handler({ addBase: o => base.push(o), addUtilities: o => utils.push(o), matchUtilities: () => {}, addVariant: () => {}, theme: () => ({}) })
       return { base: JSON.stringify(base), utils: Object.assign({}, ...utils) }
     }
+    it("ships the motion and layer tokens, and the reduced-motion rule, in its base styles", async () => {
+      const { base } = await collect({})
+      for (const t of ['"--motion-fast":"120ms"', '"--motion-medium":"200ms"', '"--motion-slow":"300ms"', '"--z-header":"40"', '"--z-tooltip":"1020"']) expect(base, t).toContain(t)
+      expect(base).toMatch(/"@media \(prefers-reduced-motion: reduce\)":\{":root,[^"]*:host,[^"]*\[data-theme\]":\{"--motion-fast":"0ms !important"/)
+    })
     it("ships the interaction tokens in its base styles", async () => {
       const { base } = await collect({})
       for (const t of ["--color-tint-hover", "--color-tint-pressed", "--focus-ring-width", "--focus-ring-offset", "--disabled-opacity"]) expect(base, t).toContain(`"${t}"`)
@@ -957,7 +963,7 @@ describe("interaction states", () => {
       expect(keys).toContain("@media (hover: hover)")
       expect(keys.some(k => k.includes(".btn-active") && k.includes("aria-pressed"))).toBe(true)
       expect(keys).toContain("&:focus-visible")
-      expect(keys).toContain("@media (prefers-reduced-motion: reduce)")
+      expect(utils[".btn"]["transition-duration"] ?? utils[".btn"].transitionDuration).toBe("var(--motion-fast)")
       expect(Object.keys(utils[".menu-item"]).some(k => k.includes(".menu-active") && k.includes("aria-current"))).toBe(true)
     })
     it("keeps both of two identical nested blocks in one rule", async () => {

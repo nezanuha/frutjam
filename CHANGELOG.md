@@ -10,14 +10,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Breaking changes
 
 - **Corners go by role.** Everything of one kind has the same corners: 8px on a control, 12px on a surface and 14px on an overlay. `card`, `table` and `menu` go from 16px to 12px, `popover-content`, `combobox-list` and the open `select` list from 8px to 12px, `modal-content` from 16px to 14px, and the top of a `drawer-bottom` from 8px to 14px. `badge` is fully round, like `tag`: `badge-rounded` gives it soft corners (8 to 12px by size) and `badge-square` keeps 8px, both as before. For an old corner, put a Tailwind class on the element: `rounded-2xl` is 16px and `rounded-field` 8px.
+- **`header` is on layer 40, not 999**, like the app shell header, so Tailwind's `z-50` lifts something over it and an open popover lies over it. A `tooltip` is on the top layer (1020, was 50), a `toast` over a modal (1010, was 1000) and `modal` on the drawer's (1000, was 999). To put a header back, use `z-999` or set `--z-header`.
 
 ### Added
 
 - **`--radius-box` and `--radius-overlay`**, beside `--radius-field`: the corners of a surface (12px) and of an overlay (14px), 3 and 3.5 times the theme's `--border-radius`, with the utilities `rounded-box` and `rounded-overlay`. Set one in a theme to change every component of that role.
+- **Layer tokens**: `--z-header`, `--z-popover`, `--z-overlay`, `--z-toast` and `--z-tooltip` say what lies over what. Use one for an element of your own with `z-(--z-header)`.
+- **Motion tokens**: every transition reads `--motion-fast` (120ms, for color and tints), `--motion-medium` (200ms, for what opens or turns) or `--motion-slow` (300ms, for drawers), and `--motion-ease`. Components used nine different durations from 75 to 350ms. With `prefers-reduced-motion` one rule sets the three to `0ms`, in a theme with its own durations too.
 - **`npm run test:visual`** (for contributors) draws every documented example with the last release and with the working tree, in light and dark, left to right and right to left, and writes a page with the pictures that differ.
 
 ### Fixed
 
+- **Loaders and skeletons follow `prefers-reduced-motion`.** They kept their full speed. `loading` now turns slowly, as a loader that stands still says nothing, and `skeleton` stands still. The bouncing, pinging and fading examples on the status and marquee pages use `motion-safe:`.
 - **Badge: `badge-square` and `badge-circle` are 1:1 at every size.** With a size class, `badge-square` shrank to a dot of 2 to 12px, and one character in a `badge-circle` made an oval. Both are now at least as wide as they are tall, for a character or an icon. An empty badge is still a dot.
 - **Chat: `chat-end` reaches the right edge.** In a row wider than the message, the free space went to the avatar's column, so a sent message sat away from the edge, or near the left one. It now goes to the message's column, as in `chat-start`.
 

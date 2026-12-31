@@ -80,8 +80,8 @@
   user-select: none;
   list-style: none;
   transition-property: color, background-color;
-  transition-duration: 150ms;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease);
 
   & > :where(svg:first-child) {
     flex: none;
@@ -142,7 +142,7 @@
     border-right: 1.5px solid currentColor;
     border-bottom: 1.5px solid currentColor;
     rotate: 45deg;
-    transition: rotate 200ms ease, margin 200ms ease;
+    transition: rotate var(--motion-medium) var(--motion-ease), margin var(--motion-medium) var(--motion-ease);
   }
 
   &:where(details[open] > summary)::after {
@@ -153,14 +153,6 @@
   /* The path to the current page: the group that holds it reads in on-base. */
   &:where(details:has(.sidebar-item:where([aria-current]:not([aria-current="false"]), .sidebar-active)) > summary) {
     color: var(--color-on-base);
-  }
-
-  @variant motion-reduce {
-    transition: none;
-
-    &::after {
-      transition: none;
-    }
   }
 
   @media (forced-colors: active) {
