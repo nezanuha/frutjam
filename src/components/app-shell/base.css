@@ -104,7 +104,7 @@
   grid-area: header;
   position: sticky;
   inset-block-start: 0;
-  z-index: 40;
+  z-index: var(--z-header);
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
@@ -167,9 +167,9 @@
       box-shadow: var(--elevation-overlay);
       translate: var(--_app-shell-drawer-from, -100%) 0;
       transition:
-        translate 200ms ease-out,
-        display 200ms allow-discrete,
-        overlay 200ms allow-discrete;
+        translate var(--motion-medium) var(--motion-ease),
+        display var(--motion-medium) allow-discrete,
+        overlay var(--motion-medium) allow-discrete;
 
       &:not(:popover-open) {
         display: none;
@@ -185,10 +185,6 @@
 
       &::backdrop {
         background-color: oklch(0 0 0 / 45%);
-      }
-
-      @variant motion-reduce {
-        transition: none;
       }
     }
   }

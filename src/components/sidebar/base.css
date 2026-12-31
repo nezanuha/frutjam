@@ -40,18 +40,12 @@
     block-size: 0;
     overflow-y: clip;
     transition:
-      block-size 200ms ease,
-      content-visibility 200ms allow-discrete;
+      block-size var(--motion-medium) var(--motion-ease),
+      content-visibility var(--motion-medium) allow-discrete;
   }
 
   & :where(details[open])::details-content {
     block-size: auto;
-  }
-
-  @variant motion-reduce {
-    & :where(details)::details-content {
-      transition: none;
-    }
   }
 }
 
@@ -115,7 +109,7 @@
      margins on its children, so a list inside keeps its own margins. */
   padding-inline: var(--_sidebar-padding-inline, 1rem);
   border-block-start: 1px solid var(--color-line);
-  transition: padding-block-end 200ms ease;
+  transition: padding-block-end var(--motion-medium) var(--motion-ease);
 
   &[open] {
     padding-block-end: 0.75rem;
@@ -137,7 +131,7 @@
     list-style: none;
     cursor: pointer;
     user-select: none;
-    transition: background-color 150ms;
+    transition: background-color var(--motion-fast) var(--motion-ease);
 
     /* A chevron drawn from two borders. It points down, then up, so nothing
        mirrors in RTL: the borders are physical on purpose. */
@@ -150,7 +144,7 @@
       border-right: 1.5px solid var(--color-on-base-muted);
       border-bottom: 1.5px solid var(--color-on-base-muted);
       rotate: 45deg;
-      transition: rotate 200ms ease, margin 200ms ease;
+      transition: rotate var(--motion-medium) var(--motion-ease), margin var(--motion-medium) var(--motion-ease);
     }
 
     &::-webkit-details-marker {
@@ -166,23 +160,11 @@
       outline: var(--focus-ring-width) solid var(--color-ring);
       outline-offset: calc(var(--focus-ring-width) * -1);
     }
-
-    @variant motion-reduce {
-      transition: none;
-
-      &::after {
-        transition: none;
-      }
-    }
   }
 
   &[open] > summary::after {
     rotate: 225deg;
     margin-block-start: 0.25rem;
-  }
-
-  @variant motion-reduce {
-    transition: none;
   }
 
   /* The last group closes the list with a line of its own. */

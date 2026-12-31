@@ -206,3 +206,54 @@ To change some values of Snowberry or Darkberry, write the same selectors in `@l
 ```
 
 </Snippet>
+
+## Motion
+
+Every transition in Frutjam reads three durations and one easing, so a theme can make the whole library quicker, slower or still.
+
+<DocTable wrapper="overflow-x-auto" table="table table-sm">
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `--motion-fast` | `120ms` | Color, edge and tint changes: hover, press, focus |
+| `--motion-medium` | `200ms` | What opens, turns or slides a little: modal, popover, tooltip, toast, accordion, collapsible, toggle |
+| `--motion-slow` | `300ms` | Drawer, countdown digits |
+| `--motion-ease` | `cubic-bezier(0.2, 0, 0, 1)` | The easing of all of them |
+
+</DocTable>
+
+For someone whose system asks for reduced motion, the three durations are `0ms`, also in a theme that sets its own. Loaders keep turning, slowly, and skeletons stand still. Read the same variables in your own CSS and it follows. Tailwind's `transition` and `animate-*` classes are yours to guard: write `motion-safe:animate-ping`.
+
+<Snippet view="code">
+
+```css
+@layer base {
+  [data-theme="mytheme"] {
+    --motion-medium: 150ms;
+  }
+}
+
+.my-panel {
+  transition: opacity var(--motion-medium) var(--motion-ease);
+}
+```
+
+</Snippet>
+
+## Layers
+
+What lies over what on a page comes from five variables:
+
+<DocTable wrapper="overflow-x-auto" table="table table-sm">
+
+| Variable | Default | Used by |
+| --- | --- | --- |
+| `--z-header` | `40` | Header, app shell header |
+| `--z-popover` | `100` | Popover, combobox list |
+| `--z-overlay` | `1000` | Modal, drawer |
+| `--z-toast` | `1010` | Toast |
+| `--z-tooltip` | `1020` | Tooltip |
+
+</DocTable>
+
+To put an element of your own on one of them, use the variable in a Tailwind class: `z-(--z-header)` for a sticky bar. `z-50` lies over the header and under a popover. A dialog opened with `showModal()` or a command button, and an element with `popover`, are above all of these, as the browser puts them in its top layer.

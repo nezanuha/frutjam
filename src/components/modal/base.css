@@ -20,7 +20,7 @@
   height: 100%;
   max-width: none;
   max-height: none;
-  z-index: 999;
+  z-index: var(--z-overlay);
   padding: 0.75rem;
   overflow: hidden;
   overscroll-behavior: contain;
@@ -35,12 +35,8 @@
      to visible is still hidden at its start, so its autofocus field, or a
      field focused by script as it opens, could not take focus. */
   transition:
-    visibility var(--_modal-visibility-duration, 200ms) ease allow-discrete,
-    overlay 200ms ease allow-discrete;
-
-  @variant motion-reduce {
-    transition: none;
-  }
+    visibility var(--_modal-visibility-duration, var(--motion-medium)) var(--motion-ease) allow-discrete,
+    overlay var(--motion-medium) var(--motion-ease) allow-discrete;
 
   /* WebKit picks a dialog's autofocus field before it restyles a dialog that
      stays rendered while closed, so focus stays behind it (on the trigger,
@@ -61,11 +57,7 @@
       color-mix(in oklch, black 10%, var(--color-base-400) 40%)
     );
     opacity: 0;
-    transition: opacity 200ms ease-out;
-
-    @variant motion-reduce {
-      transition: none;
-    }
+    transition: opacity var(--motion-medium) var(--motion-ease);
   }
 
   &[open] {

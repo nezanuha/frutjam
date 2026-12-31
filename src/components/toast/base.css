@@ -4,7 +4,7 @@
 /* Toast container — positions a stack of alerts on screen */
 @utility toast {
   position: fixed;
-  z-index: 1000;
+  z-index: var(--z-toast);
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -27,23 +27,12 @@
     max-inline-size: min(var(--toast-width, 24rem), 100%);
 
     transition:
-      translate 200ms ease-out,
-      opacity 200ms ease-out;
+      translate var(--motion-medium) var(--motion-ease),
+      opacity var(--motion-medium) var(--motion-ease);
 
     @starting-style {
       translate: var(--_toast-slide-translate, 0 0.5rem);
       opacity: 0;
-    }
-  }
-
-  @variant motion-reduce {
-    & > * {
-      transition: none;
-
-      @starting-style {
-        translate: none;
-        opacity: 1;
-      }
     }
   }
 }

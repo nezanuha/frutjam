@@ -12,7 +12,7 @@
   padding: 0.6rem;
   visibility: var(--_popover-hover-visibility, hidden);
   opacity: var(--_popover-hover-opacity, 0);
-  z-index: 100;
+  z-index: var(--z-popover);
 
   width: max-content;
   max-width: min(20rem, 90vw);
@@ -35,10 +35,11 @@
 
   transition-property: opacity, visibility, transform;
   transition-behavior: allow-discrete;
-  transition-duration: 0.2s;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: var(--motion-medium);
+  transition-timing-function: var(--motion-ease);
   transition-delay: var(--_popover-hover-transition-delay, revert);
 
+  /* Without this, the delay of a hover popover would stay. */
   @variant motion-reduce {
     transition: none;
   }

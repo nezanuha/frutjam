@@ -87,6 +87,11 @@ async function evaluate(dir, file, port, expression, { states, force = '[data-pr
     return JSON.parse(result.value);
   };
   try {
+    // A big page can take longer than that: wait until it is parsed and styled.
+    for (let i = 0; i < 100; i++) {
+      if (await run(`JSON.stringify(document.readyState !== 'loading' && location.protocol === 'file:' && [...document.querySelectorAll('link[rel=stylesheet]')].every((l) => l.sheet))`)) break;
+      await new Promise((r) => setTimeout(r, 100));
+    }
     // Hover styles exist only under (hover: hover): a run without a mouse
     // stops here rather than report every hover style as missing.
     assertDesktopPointer(await run(`JSON.stringify(${POINTER_JS})`), 'Chrome');

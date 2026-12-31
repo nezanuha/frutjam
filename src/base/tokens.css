@@ -194,6 +194,28 @@
        *-disabled class. */
     --disabled-opacity: 0.5;
 
+    /* ── Layers ──────────────────────────────────────────────────────── */
+    /* What lies over what on a page: a sticky header, then popovers and
+       lists, then modals and drawers, then toasts, then tooltips. The header
+       stays below Tailwind's z-50, so one class lifts something over it.
+       Inside a component the order is local and small (0 to 10). A dialog
+       opened with showModal() and a [popover] are above all of these: the
+       browser puts them in its top layer. */
+    --z-header: 40;
+    --z-popover: 100;
+    --z-overlay: 1000;
+    --z-toast: 1010;
+    --z-tooltip: 1020;
+
+    /* ── Motion ──────────────────────────────────────────────────────── */
+    /* Fast for a color, an edge or a tint, medium for what opens, turns or
+       slides a little, slow for a drawer. One easing: quick to start, soft
+       to stop. */
+    --motion-fast: 120ms;
+    --motion-medium: 200ms;
+    --motion-slow: 300ms;
+    --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+
     /* ── App shell ────────────────────────────────────────────────────── */
     /* The header's height (also the sticky offset of the sidebar and aside,
        and how far an anchor lands below the top), the two column widths, and
@@ -458,5 +480,18 @@
     --color-error-800: color-mix(in oklch, var(--palette-shade-dark-color) 50%, var(--color-error) 50%);
     --color-error-900: color-mix(in oklch, var(--palette-shade-dark-color) 65%, var(--color-error) 35%);
     --color-error-950: color-mix(in oklch, var(--palette-shade-dark-color) 80%, var(--color-error) 20%);
+  }
+
+  /* Every transition in Frutjam reads the three durations, so this one rule
+     stops them all for people who ask for less motion, in a theme that sets
+     its own durations too. */
+  @media (prefers-reduced-motion: reduce) {
+    :root,
+    :host,
+    [data-theme] {
+      --motion-fast: 0ms !important;
+      --motion-medium: 0ms !important;
+      --motion-slow: 0ms !important;
+    }
   }
 }

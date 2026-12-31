@@ -25,7 +25,7 @@
   outline-style: solid; */
   position: relative;
   transition-property: background-color, box-shadow;
-  transition-duration: 350ms;
+  transition-duration: var(--motion-medium);
   flex-shrink: 0;
   cursor: pointer;
   appearance: none;
@@ -38,8 +38,8 @@
     background-color: currentcolor;
     transform: rotate(45deg);
     transition:
-      transform 300ms,
-      background-color 100ms;
+      transform var(--motion-medium) var(--motion-ease),
+      background-color var(--motion-fast) var(--motion-ease);
     display: block;
     width: 100%;
     height: 100%;
@@ -51,14 +51,6 @@
   @variant focus-visible {
     outline: var(--focus-ring-width) solid var(--color-ring);
     outline-offset: var(--focus-ring-offset);
-  }
-
-  @variant motion-reduce {
-    transition: none;
-
-    &::before {
-      transition: none;
-    }
   }
 
   @variant checked-or-aria-checked {
