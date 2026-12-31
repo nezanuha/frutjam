@@ -149,7 +149,7 @@ describe("semantic tokens", () => {
       // Tailwind's own `--color-x: var(--color-x)` passthrough is not a value.
       const real = definitions(cssTokens, `--color-${t}`).filter(v => v !== `var(--color-${t})`)
       expect(real.length, `no derived value for --color-${t}`).toBeGreaterThan(0)
-      expect(real.join(" ")).toMatch(/color-mix|light-dark|var\(--color-(primary|on-base|base|[a-z]+-[0-9]+)\)/)
+      expect(real.join(" ")).toMatch(/color-mix|light-dark|var\(--color-(primary|on-base|base|[a-z]+-[0-9]+|primary-line)\)/)
     })
   }
 

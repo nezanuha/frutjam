@@ -43,6 +43,15 @@ import { ROOT, page, inChrome } from './lib/chrome.mjs';
 const THEMES = ['light', 'dark', 'snowberry', 'darkberry'];
 
 /**
+ * Themes of one brand color, at the two ends of what a brand can be. Every
+ * component is measured in these too, as a component that uses a role color
+ * where it needs a safe one passes with the tuned palettes. brand.test.mjs
+ * measures the tokens for more brands.
+ */
+const ONE_COLOR = { 'one-color navy': '#0b1f4d', 'one-color yellow': '#fde047', 'one-color navy-dark': '#0b1f4d', 'one-color yellow-dark': '#fde047' };
+const ONE_COLOR_CSS = `<style>@layer base { ${Object.entries(ONE_COLOR).map(([name, color]) => `[data-theme="${name}"] { ${name.endsWith('-dark') ? '--scheme-color: dark; ' : ''}--color-primary: ${color}; }`).join(' ')} }</style>`;
+
+/**
  * Themes this suite deliberately does not measure, each with the reason.
  * Every theme defined under src/theme has to be in THEMES or here; the last
  * test in this file fails on one that is in neither, so a theme cannot dodge
@@ -115,7 +124,7 @@ function buildLabelPage(theme) {
     const id = ['chat-code', color || 'default'].join('.');
     cells.push(`<div class="chat chat-start"><div class="chat-bubble${color && ` chat-bubble-${color}`}">Try <code data-probe="${id}" data-fg="color" data-min="${WCAG_AA_NORMAL_TEXT}">btn</code></div></div>`);
   }
-  return page(theme, cells.join('\n'));
+  return page(theme, cells.join('\n'), ONE_COLOR_CSS);
 }
 
 // ── Test 2 page: tokens and control boundaries on every surface ──────────
@@ -205,7 +214,7 @@ function buildBoundaryPage(theme) {
   <span ${probe('text on-base-subtle on base-soft', 'color', T)} style="color:var(--color-on-base-subtle)">Aa</span>
 </div></section>`);
 
-  return page(theme, groups.join('\n'));
+  return page(theme, groups.join('\n'), ONE_COLOR_CSS);
 }
 
 /**
@@ -315,7 +324,7 @@ const MEASURE = `(() => {
 })()`;
 
 /** One page per theme, measured with MEASURE. */
-const measureThemes = (t, buildPage) => inChrome(t, Object.fromEntries(THEMES.map((th) => [th, buildPage(th)])), MEASURE);
+const measureThemes = (t, buildPage) => inChrome(t, Object.fromEntries([...THEMES, ...Object.keys(ONE_COLOR)].map((th) => [th, buildPage(th)])), MEASURE);
 
 function failuresOf(results) {
   const failures = [];

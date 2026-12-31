@@ -151,7 +151,34 @@ Use Tailwind's `dark:` prefix, it activates on both `data-theme="dark"` and `dat
 
 ## Custom Themes
 
-Create your own theme by defining CSS variables inside a `[data-theme]` selector, in `@layer base`. Give every color its `--color-on-*` text color as well: Frutjam does not calculate a missing one. See the [Configuration](/docs/configuration) page for the full variable reference.
+Create your own theme by defining CSS variables inside a `[data-theme]` selector, in `@layer base`.
+
+### A Theme from One Brand Color
+
+One color is enough. Everything you leave out follows from `--color-primary`: the page, the text and the grays take a trace of its hue, secondary and accent are the brand with its hue turned, the four status colors are Frutjam's own, and every color gets black or white text, whichever stands out more.
+
+<Snippet view="code">
+
+```css
+@layer base {
+  [data-theme="acme"] {
+    --color-primary: #0f766e;
+  }
+
+  [data-theme="acme-dark"] {
+    --scheme-color: dark;
+    --color-primary: #2dd4bf;
+  }
+}
+```
+
+</Snippet>
+
+Text, edges and the focus ring stay readable for any brand color, from navy to pale yellow. The automated tests measure 16 of them, black and white included, in a light and a dark theme: 4.5:1 for text and 3:1 for control edges.
+
+### Choose Every Color
+
+Set any of the other variables to replace what Frutjam works out. A color you set without its `--color-on-*` gets black or white text; when you set the pair yourself, check its contrast. The [Colors](/docs/colors#theme-css-variables) page lists every variable and its default.
 
 <Snippet view="code">
 

@@ -27,7 +27,7 @@ Frutjam uses CSS custom properties as design tokens for all colors. Every color 
 
 Frutjam defines the following semantic color roles. Each color has a matching `on-{color}` token for accessible foreground text.
 
-<RawHtml html={"<div class=\"not-prose\"><div role=\"alert\" class=\"alert alert-sm alert-info alert-soft mb-4\"><span><strong>WCAG AA text contrast in the built-in themes.</strong> Every <code>on-{color}</code> pair in Snowberry and Darkberry is hand-tuned in OKLCH to pass WCAG AA text contrast (4.5:1). Unlike libraries that compute foreground colors automatically, Frutjam gives you explicit pairs: when you write your own theme, check the contrast of each pair you set.</span></div></div>"} />
+<RawHtml html={"<div class=\"not-prose\"><div role=\"alert\" class=\"alert alert-sm alert-info alert-soft mb-4\"><span><strong>WCAG AA text contrast in the built-in themes.</strong> Every <code>on-{color}</code> pair in Snowberry and Darkberry is hand-tuned in OKLCH to pass WCAG AA text contrast (4.5:1). In a theme of your own, a color without an <code>on-{color}</code> gets black or white text, whichever stands out more, and that always reaches 4.5:1. When you set a pair yourself, check its contrast.</span></div></div>"} />
 
 <DocTable wrapper="overflow-x-auto" table="table table-sm">
 
@@ -47,7 +47,7 @@ Frutjam defines the following semantic color roles. Each color has a matching `o
 
 ## Color Scale (50–950)
 
-Base and every role but neutral generate an 11-step scale, computed from your root theme variables with `color-mix()` in OKLCH rather than at build time. Set a brand color and all eleven steps follow from it, so you never set them by hand. Neutral is a role only: `bg-neutral`, `btn-neutral` and `text-on-neutral` are Frutjam's, while `neutral-50` to `neutral-950` are Tailwind's gray palette (see [Base Steps and Tailwind's Grays](#base-steps-and-tailwinds-grays)).
+Base and every role but neutral have an 11-step scale, computed in the browser from your theme's variables in OKLCH rather than at build time. Set a brand color and all eleven steps follow from it, so you never set them by hand. Neutral is a role only: `bg-neutral`, `btn-neutral` and `text-on-neutral` are Frutjam's, while `neutral-50` to `neutral-950` are Tailwind's gray palette (see [Base Steps and Tailwind's Grays](#base-steps-and-tailwinds-grays)).
 
 Each step is a CSS variable and a Tailwind utility at once: use `var(--color-primary-700)` in your own CSS, or `bg-primary-700` in markup. Hover a swatch to see both names.
 
@@ -71,19 +71,21 @@ Because the steps are computed from your theme rather than hard-coded, this grid
 
 | CSS Variable | Description |
 | --- | --- |
-| `--color-{color}-50` | 80% of the light shade, 20% of the color |
-| `--color-{color}-100` | 65% light, 35% color |
-| `--color-{color}-200` | 50% light, 50% color |
-| `--color-{color}-300` | 35% light, 65% color |
-| `--color-{color}-400` | 18% light, 82% color |
-| `--color-{color}-500` | the color itself, same as `--color-{color}` |
-| `--color-{color}-600` | 18% of the dark shade, 82% color |
-| `--color-{color}-700` | 34% dark, 66% color |
-| `--color-{color}-800` | 50% dark, 50% color |
-| `--color-{color}-900` | 65% dark, 35% color |
-| `--color-{color}-950` | 80% dark, 20% color |
+| `--color-{color}-50` | Lightness 97%, the faintest tint |
+| `--color-{color}-100` | Lightness 93.5%, the soft background in a light theme |
+| `--color-{color}-200` | Lightness 88% |
+| `--color-{color}-300` | Lightness 80%, text and marks in a dark theme |
+| `--color-{color}-400` | Lightness 70%, edges in a dark theme |
+| `--color-{color}-500` | The color itself, same as `--color-{color}` |
+| `--color-{color}-600` | Lightness 50%, edges in a light theme |
+| `--color-{color}-700` | Lightness 45%, text and marks in a light theme |
+| `--color-{color}-800` | Lightness 38% |
+| `--color-{color}-900` | Lightness 32% |
+| `--color-{color}-950` | Lightness 24%, the darkest shade |
 
 </DocTable>
+
+Every step keeps the hue of your color and has a lightness of its own, the same for every color and in every theme. So a step does the same job whatever the brand: `700` is as dark in a yellow theme as in a navy one, and both are readable as text on `50` and `100`, at 4.5:1 or more. Only when your color itself is lighter than a light step, or darker than a dark one, does that step move past it, so the order always holds.
 
 The base steps are mixed differently: from `--color-base` toward `--color-on-base`, 4% of the text color at `base-50` up to 92% at `base-950`. So `base-50` is always the step nearest the page and `base-950` the one nearest the text, in a light theme and a dark one alike.
 
@@ -181,7 +183,7 @@ Frutjam 2.x redefined `text-base` as a color (`--color-body`), which broke Tailw
 
 ## Semantic Tokens
 
-Beyond the role colors, every theme gets a set of tokens for the parts of an interface: the canvas behind the page, surfaces above and below it, two quieter text tiers, two border strengths, interaction fills and the focus ring. They are derived from the theme's own colors, so a theme that sets only `--color-base`, `--color-on-base` and `--color-primary` still gets all of them, and a theme can set any of them directly. Each has a short utility.
+Beyond the role colors, every theme gets a set of tokens for the parts of an interface: the canvas behind the page, surfaces above and below it, two quieter text tiers, two border strengths, interaction fills and the focus ring. They are derived from the theme's own colors, so a theme that sets only `--color-primary` still gets all of them, and a theme can set any of them directly. Each has a short utility.
 
 <DocTable wrapper="overflow-x-auto" table="table table-sm">
 
@@ -198,7 +200,7 @@ Beyond the role colors, every theme gets a set of tokens for the parts of an int
 | `border-{color}-strong` `divide-{color}-strong` | `--color-{color}-line` | A role-colored edge for a control or a mark that identifies one |
 | `bg-base-hover` `bg-base-pressed` | `--color-base-hover` `--color-base-pressed` | Hover and pressed fills on a base surface |
 | `bg-base-selected` | `--color-base-selected` | A selected row or item, tinted with primary |
-| `ring-ring` | `--color-ring` | The focus ring color, primary by default |
+| `ring-ring` | `--color-ring` | The focus ring color, by default the shade of primary that reaches 3:1 |
 | `shadow-raised` `shadow-floating` `shadow-overlay` | `--elevation-raised` … | Three elevation levels: on the page, anchored to a control, above the page |
 
 </DocTable>
@@ -287,45 +289,38 @@ State-aware variants for interactive elements, automatically adapting to light a
 | --- | --- |
 | `--color-{color}-soft` | Subtle tinted background for soft variants |
 | `--color-on-{color}-soft` | Text color for use on soft backgrounds |
-| `--color-{color}-active` | Darkened/lightened shade for hover and active states |
+| `--color-{color}-active` | The color for hover and active states: a shade away from its `on-` color, so the text on it only gets easier to read |
 | `--color-body` | Computed body text color (slightly softened from `on-base`) |
 
 </DocTable>
 
 ## Theme CSS Variables
 
-These are the root tokens you define when creating a custom theme. All other color tokens, the scales and the semantic tokens above included, are computed automatically from these; set one of them in your theme to override it.
+These are the root tokens of a theme. Set `--color-primary` and the ones you care about; the last column says what the rest become. All other color tokens, the scales and the semantic tokens above included, are computed from these; set one of them in your theme to override it.
 
 <DocTable wrapper="overflow-x-auto" table="table table-sm">
 
-| CSS Variable | Description |
-| --- | --- |
-| `--scheme-color` | Color scheme: `light` or `dark` |
-| `--border-radius` | Base border radius for components |
-| `--color-base` | Page background color |
-| `--color-on-base` | Default text color on base background |
-| `--color-neutral` | Neutral surface color |
-| `--color-on-neutral` | Text color on neutral surfaces |
-| `--color-primary` | Primary brand color |
-| `--color-on-primary` | Text color on primary backgrounds |
-| `--color-secondary` | Secondary brand color |
-| `--color-on-secondary` | Text color on secondary backgrounds |
-| `--color-accent` | Accent color |
-| `--color-on-accent` | Text color on accent backgrounds |
-| `--color-info` | Info color |
-| `--color-on-info` | Text color on info backgrounds |
-| `--color-success` | Success color |
-| `--color-on-success` | Text color on success backgrounds |
-| `--color-warning` | Warning color |
-| `--color-on-warning` | Text color on warning backgrounds |
-| `--color-error` | Error color |
-| `--color-on-error` | Text color on error backgrounds |
+| CSS Variable | Description | When you leave it out |
+| --- | --- | --- |
+| `--scheme-color` | Color scheme: `light` or `dark` | `light` |
+| `--border-radius` | Base border radius for components | `0.25rem` |
+| `--color-primary` | Primary brand color | Frutjam's indigo |
+| `--color-secondary` | Secondary brand color | Primary with its hue turned back 72 degrees, and quieter |
+| `--color-accent` | Accent color | Primary with its hue turned on 78 degrees |
+| `--color-base` | Page background color | White, or a near black with a trace of primary |
+| `--color-on-base` | Default text color on base background | Near black or near white, with a trace of primary |
+| `--color-neutral` | Neutral surface color | Near black, or near white in a dark theme |
+| `--color-info` | Info color | Frutjam's blue |
+| `--color-success` | Success color | Frutjam's green |
+| `--color-warning` | Warning color | Frutjam's amber |
+| `--color-error` | Error color | Frutjam's red |
+| `--color-on-{color}` | Text color on each of the colors above but base | Black or white, whichever stands out more |
 
 </DocTable>
 
 ## Custom Theme Example
 
-Override root tokens to create a custom theme. Frutjam computes all scales and states automatically.
+One brand color makes a theme: see [A Theme from One Brand Color](/docs/themes#a-theme-from-one-brand-color). To choose every color yourself, set all the root tokens. Frutjam computes the scales and states either way.
 
 <Snippet view="code">
 

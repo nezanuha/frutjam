@@ -390,7 +390,7 @@ for (const theme of ["darkberry", "snowberry"]) {
 // Deprecated 2.x palette. Kept out of THEMES so the `themes` default never
 // includes it; the plugin adds it only for `classicTheme: true`. Its own
 // module (frutjam/themes/frutjam-classic) is opt-in by being imported.
-const CLASSIC_THEME = cssToJsObject(await runPostCSS(readFile(join(srcDir, "theme/legacy/frutjam-classic.css"))))
+const CLASSIC_THEME = hoistBaseLayer(cssToJsObject(await runPostCSS(readFile(join(srcDir, "theme/legacy/frutjam-classic.css")))))
 writeDist(join(distDir, "themes/frutjam-classic/object.js"), `export default ${toJSON(CLASSIC_THEME)};\n`)
 writeDist(join(distDir, "themes/frutjam-classic/index.js"), [
   `// Deprecated: the 2.x palette, removed in 5.0. Does not meet WCAG AA.`,
