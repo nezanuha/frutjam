@@ -114,6 +114,6 @@ If you are tired of JS-heavy interfaces and messy class clusters slowing down yo
 - [Button](/components/button)
 - [Modal](/components/modal)
 - [Card](/components/card)
-- [Navbar](/components/navbar)
+- [Header](/components/header)
 - [Installation guide](/docs/installation)
 - [Themes](/docs/themes)

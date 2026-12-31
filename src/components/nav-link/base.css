@@ -1,0 +1,74 @@
+/*
+ * One link of a site's navigation: an <a>, or a <button> that opens a menu.
+ * Quiet text on a 32px target, a tint under the pointer, and the page you are
+ * on in the selected tint, marked with aria-current="page" and nothing else,
+ * so what is seen and what a screen reader says cannot disagree.
+ *
+ * It lays out nothing around it. A row is Tailwind's `flex gap-1` on the list;
+ * a header's columns are header-start, header-center and header-end.
+ */
+@utility nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--size-field-sm);
+  margin: 0;
+  padding-block: 0.25rem;
+  padding-inline: 0.75rem;
+  border: 0;
+  border-radius: var(--radius-field);
+  background: none;
+  font: inherit;
+  font-size: var(--text-field-md);
+  font-weight: 500;
+  line-height: 1.43;
+  white-space: nowrap;
+  text-decoration: none;
+  color: var(--color-on-base-muted);
+  cursor: pointer;
+  transition-property: color, background-color;
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--motion-ease);
+
+  & > :where(svg) {
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+  }
+
+  @variant hover-enabled {
+    background-color: var(--color-tint-hover);
+    color: var(--color-on-base);
+  }
+
+  @variant active-enabled {
+    background-color: var(--color-tint-pressed);
+  }
+
+  /* The current page: aria-current with any value but "false", in the same
+     tint as menu-active and sidebar-active. */
+  &:where([aria-current]:not([aria-current="false"])) {
+    background-color: var(--color-base-selected);
+    color: var(--color-on-base);
+
+    /* The system palette drops the tint. */
+    @variant forced-colors {
+      text-decoration: underline;
+      text-underline-offset: 0.25em;
+    }
+  }
+
+  @variant focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:where(:disabled, [disabled], [aria-disabled="true"]) {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  &:where([aria-disabled="true"]) {
+    pointer-events: none;
+  }
+}

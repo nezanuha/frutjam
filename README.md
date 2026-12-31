@@ -136,7 +136,7 @@ Without Cherry, AI assistants (Claude Code, Cursor, GitHub Copilot) hallucinate 
 - [Combobox](https://frutjam.com/components/combobox)
 
 ### Layout & Navigation
-- [Navbar](https://frutjam.com/components/navbar)
+- [Nav Link](https://frutjam.com/components/nav-link)
 - [App Shell](https://frutjam.com/components/app-shell)
 - [Sidebar](https://frutjam.com/components/sidebar)
 - [Table of Contents](https://frutjam.com/components/toc)

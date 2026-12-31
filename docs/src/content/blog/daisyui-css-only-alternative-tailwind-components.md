@@ -311,7 +311,7 @@ Most component class names carry over directly:
 | `alert` | `alert` |
 | `modal` | `modal` |
 | `drawer` | `drawer` |
-| `navbar` | `navbar` |
+| `navbar` | `header`, with `nav-link` on the links |
 | `menu` | `menu` |
 | `accordion` | `accordion` |
 | `tabs` | `tabs` |
@@ -381,5 +381,5 @@ Both are free, MIT licensed, and framework-agnostic. The question is how far the
 - [Card](/components/card)
 - [Modal](/components/modal)
 - [Badge](/components/badge)
-- [Navbar](/components/navbar)
+- [Header](/components/header)
 - [Alert](/components/alert)

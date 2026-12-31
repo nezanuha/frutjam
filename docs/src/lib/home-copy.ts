@@ -133,7 +133,7 @@ export const HOME = {
     text: 'Pick a component to see its examples and code.',
     groups: [
       ['Actions and forms', 'Every control shares one height scale, so they line up in a row.', ['button', 'input', 'select', 'checkbox', 'radio', 'toggle', 'range', 'textarea', 'combobox', 'rating']],
-      ['Navigation', 'From a tab strip to a whole site frame.', ['app-shell', 'navbar', 'sidebar', 'menu', 'tabs', 'breadcrumb', 'pagination', 'steps', 'toc', 'link']],
+      ['Navigation', 'From a tab strip to a whole site frame.', ['app-shell', 'nav-link', 'sidebar', 'menu', 'tabs', 'breadcrumb', 'pagination', 'steps', 'toc', 'link']],
       ['Overlays', 'Built on native dialog and popover.', ['modal', 'drawer', 'popover', 'tooltip', 'toast', 'collapsible', 'accordion']],
       ['Feedback', 'Say what is happening, in the right color.', ['alert', 'banner', 'badge', 'status', 'progress', 'radial-progress', 'loading', 'skeleton', 'empty-state']],
       ['Data display', 'For dashboards, feeds and docs.', ['table', 'stat', 'timeline', 'chat', 'avatar', 'tag', 'kbd', 'code-block', 'diff', 'countdown']],

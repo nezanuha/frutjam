@@ -38,6 +38,7 @@
  *                  against the probe's own fill, outset ones against what is
  *                  behind it)
  *   data-fill      translucent | tint | solid | none: what hover and press do
+ *   data-lifts     muted text that goes to the full text color under the pointer
  *   data-solid     with tint: the solid button of the same role
  *   data-same      a group whose computed styles must be identical
  *   data-unlike    a probe whose styles this one must differ from (so a
@@ -133,6 +134,17 @@ function body() {
 <li><button class="menu-item" aria-disabled="true" data-probe="menu.aria-disabled" data-disabled data-same="menu-disabled">Item</button></li>
 </ul>
 <i data-probe="token.base-selected" style="display:block;width:8px;height:8px;background-color:var(--color-base-selected)"></i>`);
+
+  // Nav links: hover tint, the current page, disabled. aria-current="false" is not current.
+  out.push(`<nav>
+<a href="#" class="nav-link" data-probe="nav.link" data-text data-ring data-fill="translucent" data-lifts>Link</a>
+<button class="nav-link" data-probe="nav.button" data-same="nav-rest" data-text data-ring data-fill="translucent" data-lifts>Link</button>
+<a href="#" class="nav-link" aria-current="false" data-probe="nav.not-current" data-same="nav-rest" data-text data-ring data-fill="translucent" data-lifts>Link</a>
+<a href="#" class="nav-link" aria-current="page" data-probe="nav.current" data-same="nav-current" data-unlike="nav.link" data-text data-ring>Link</a>
+<a href="#" class="nav-link" aria-current="true" data-probe="nav.current-true" data-same="nav-current" data-text data-ring>Link</a>
+<button class="nav-link" disabled data-probe="nav.disabled" data-disabled data-same="nav-disabled">Link</button>
+<button class="nav-link" aria-disabled="true" data-probe="nav.aria-disabled" data-disabled data-same="nav-disabled">Link</button>
+</nav>`);
 
   // Tabs, in the two styles that paint the selected tab differently.
   for (const s of ['underline', 'box', 'lift']) {
@@ -375,7 +387,7 @@ test('a soft or tinted control keeps its text color under the pointer', { timeou
   const failures = [];
   for (const theme of Object.keys(r)) {
     for (const [probe, rest] of r[theme].rest) {
-      if (!['tint', 'translucent'].includes(rest.d.fill)) continue;
+      if (!['tint', 'translucent'].includes(rest.d.fill) || 'lifts' in rest.d) continue;
       for (const state of ['hover', 'active']) {
         const m = r[theme][state].get(probe);
         if (m.sig.split(' | ')[1] !== rest.sig.split(' | ')[1]) failures.push(`${theme} ${probe} ${state} changes the text color, as a flip to the solid style would`);

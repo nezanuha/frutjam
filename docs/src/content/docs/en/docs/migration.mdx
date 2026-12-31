@@ -98,6 +98,134 @@ The codemod changes names, not looks. After the upgrade the same markup looks di
 
 [Shapes](/docs/shapes#corners-by-role) has the corners of every role.
 
+## Navbar, Before and After
+
+`navbar` is gone. It laid out a list of links and styled none of them, so it was a flex row with eight names. In a [header](/components/header) the header's slots place the list, elsewhere Tailwind does, and the links themselves have a class of their own: [`nav-link`](/components/nav-link), with its hover and focus looks and a tint on the page marked `aria-current="page"`. The codemod lists every `navbar` class and does not change it, as the markup changes shape. These are the three ways it was used.
+
+### A Header Row
+
+The row becomes `header-content`, and each group goes in the slot it belongs to: `navbar-start`, `navbar-center` and `navbar-end` are `header-start`, `header-center` and `header-end`.
+
+2.x:
+
+<Snippet view="code">
+
+```html
+<header class="header">
+  <nav class="navbar items-center px-4">
+    <a class="heading-lg" href="#">Acme</a>
+    <div class="navbar navbar-center">
+      <ul class="navbar-list gap-x-6">
+        <li><a class="link link-sm link-hover" href="#">Docs</a></li>
+        <li><a class="link link-sm link-hover" href="#">Pricing</a></li>
+      </ul>
+    </div>
+    <a class="btn btn-primary btn-sm" href="#">Sign up</a>
+  </nav>
+</header>
+```
+
+</Snippet>
+
+4.0:
+
+<Snippet>
+
+```html
+<header class="header">
+  <div class="header-content">
+    <div class="header-start">
+      <a class="heading-lg" href="#">Acme</a>
+    </div>
+    <nav class="header-center" aria-label="Main">
+      <ul class="flex gap-1">
+        <li><a class="nav-link" href="#" aria-current="page">Docs</a></li>
+        <li><a class="nav-link" href="#">Pricing</a></li>
+      </ul>
+    </nav>
+    <div class="header-end">
+      <a class="btn btn-primary btn-sm" href="#">Sign up</a>
+    </div>
+  </div>
+</header>
+```
+
+</Snippet>
+
+### A Vertical List
+
+`navbar-top`, `navbar-middle` and `navbar-bottom` stacked the links. That is a [menu](/components/menu); for the navigation of an application, use the [sidebar](/components/sidebar), whose `sidebar-nav` also scrolls. If the list sat in a box taller than itself, `flex flex-col` with `justify-start`, `justify-center` or `justify-end` on the box puts it where the three classes did.
+
+2.x:
+
+<Snippet view="code">
+
+```html
+<nav class="navbar navbar-top h-56">
+  <ul class="navbar-list">
+    <li><a class="link link-sm link-hover" href="#">Profile</a></li>
+    <li><a class="link link-sm link-hover" href="#">Billing</a></li>
+    <li><a class="link link-sm link-hover" href="#">Team</a></li>
+  </ul>
+</nav>
+```
+
+</Snippet>
+
+4.0:
+
+<Snippet>
+
+```html
+<nav class="flex flex-col justify-start h-56 w-48" aria-label="Settings">
+  <ul class="menu w-full">
+    <li><a class="menu-item" href="#" aria-current="page">Profile</a></li>
+    <li><a class="menu-item" href="#">Billing</a></li>
+    <li><a class="menu-item" href="#">Team</a></li>
+  </ul>
+</nav>
+```
+
+</Snippet>
+
+### A Row of Links
+
+`navbar-list` becomes `flex` on the list, `navbar-start`, `navbar-center` and `navbar-end` become `justify-start`, `justify-center` and `justify-end`, and each link takes `nav-link`. A `nav-link` has padding of its own, so the gap gets smaller: `gap-1` stands in for `gap-x-6`.
+
+2.x:
+
+<Snippet view="code">
+
+```html
+<nav class="navbar navbar-center">
+  <ul class="navbar-list gap-x-6">
+    <li><a class="link link-xs link-hover" href="#">Overview</a></li>
+    <li><a class="link link-xs link-hover" href="#">Activity</a></li>
+    <li><a class="link link-xs link-hover" href="#">Files</a></li>
+  </ul>
+</nav>
+```
+
+</Snippet>
+
+4.0:
+
+<Snippet>
+
+```html
+<nav class="w-full" aria-label="Project">
+  <ul class="flex justify-center gap-1">
+    <li><a class="nav-link" href="#" aria-current="page">Overview</a></li>
+    <li><a class="nav-link" href="#">Activity</a></li>
+    <li><a class="nav-link" href="#">Files</a></li>
+  </ul>
+</nav>
+```
+
+</Snippet>
+
+To keep the 2.x look of a link, leave its `link link-xs link-hover` classes on it and change only the list.
+
 ## Names 4.0 Reuses
 
 These 2.x names are also valid in 4.0, with another meaning, so they are rewritten only when the project is on 2.x or `--from 2` is given. `text-base` is Tailwind's 1rem font size again (use `text-on-base` for the default text color), the `neutral-{step}` utilities are Tailwind's gray palette (the themed grays are `base-{step}`, see [Colors](/docs/colors#base-steps-and-tailwinds-grays)), and the `-rounded` shapes mean the same on every component (see [Shapes](/docs/shapes)).
@@ -174,6 +302,19 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 | `--color-rate-empty` | `--color-rating-empty` | Follows the class rename. |
 
 `{role}`: primary, secondary, accent, neutral, info, success, warning, error.
+
+### Navbar
+
+| 2.x | 4.0 | Notes |
+| --- | --- | --- |
+| `navbar` | reported for you to check | `header-content` in a header, or Tailwind's `flex w-full`: it was only a full-width flex row. |
+| `navbar-start` | reported for you to check | `header-start` in a header, or `justify-start` on the list. |
+| `navbar-center` | reported for you to check | `header-center` in a header, or `justify-center` on the list. |
+| `navbar-end` | reported for you to check | `header-end` in a header, or `justify-end` on the list. |
+| `navbar-top` | reported for you to check | `menu` for a vertical list, or `sidebar-nav` in a sidebar. |
+| `navbar-middle` | reported for you to check | `menu` for a vertical list, or `sidebar-nav` in a sidebar. |
+| `navbar-bottom` | reported for you to check | `menu` for a vertical list, or `sidebar-nav` in a sidebar. |
+| `navbar-list` | reported for you to check | A plain list with Tailwind's `flex gap-1`, and `nav-link` on each link. |
 
 ### Duplicates, no-ops and stray names
 
@@ -432,6 +573,7 @@ For theme authors: `--border-radius`, `--radius-field`, `--radius-box`, `--radiu
 - `alert-rounded`, `badge-rounded`: redefined: softer corners, never fully round (the codemod rewrites the 2.x names to -pill first).
 - `input-rounded`, `tag-pill`: complete the shape set.
 - `surface-soft`, `surface-strong`: replace `surface-1` and `surface-2`.
+- `nav-link`: one link of a header or a list of links, with its hover, focus and `aria-current` looks; replaces navbar, which only laid out the list.
 - `combobox`, `combobox-neutral`: root class, to carry `combobox-open` and the color; neutral completes the roles.
 - `rounded-field`, `rounded-box`, `rounded-overlay`: the theme's corners for a control (`--radius-field`, 8px), a surface such as a card (`--radius-box`, 12px) and an overlay such as a modal (`--radius-overlay`, 14px).
 - `collapsible-open`, `drawer-open`, `swap-on`, `swap-off`, `swap-active`, `swap-indeterminate`, `tooltip-open`, `combobox-open`, `combobox-active`: state classes that were only selectors are now utilities: editors suggest them and they take the prefix.
