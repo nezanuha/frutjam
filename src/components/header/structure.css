@@ -5,15 +5,14 @@
   gap: 0.75rem;
   width: 100%;
   height: 100%;
-  padding-inline: 1rem;
   padding-block: var(--_header-padding-block, 0.5rem);
 
-  @variant sm {
-    padding-inline: 2rem;
-  }
-
-  @variant lg {
-    padding-inline: 4rem;
+  /* The app shell's gutter, 1rem on a phone, so a logo lines up with a
+     sidebar or a column at the edge. At zero specificity, because on a page
+     laid out in a wrapper the header takes the same wrapper class, and then
+     the wrapper's padding and width count: header-content wrapper-xl. */
+  :where(&) {
+    padding-inline: clamp(1rem, 3vw, var(--app-shell-gutter, 1.5rem));
   }
 }
 
