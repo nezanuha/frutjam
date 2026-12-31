@@ -70,3 +70,17 @@ test('kbd has one edge, stat-value the heading weight, an avatar covers a fifth 
   assert.equal(m.avatar.marginStart, '-8px');
   assert.equal(m['avatar-quarter'].marginStart, '-10px');
 });
+
+test('header-content has the shell gutter, and lines up with a wrapper when it has its class', async (t) => {
+  const header = (k, cls = '') => `<header class="header"><div class="header-content ${cls}" data-t="${k}"><div class="header-start"><a href="#" data-t="${k}-logo">Acme</a></div></div></header>`;
+  const html = `${header('plain')}<div class="app-shell"><div class="app-shell-header" data-t="shell"></div></div>
+    ${header('old', 'wrapper-full')}${['wrapper', 'wrapper-xl', 'wrapper-md'].map((w) => `${header(w, w)}<main class="${w}"><p data-t="${w}-text">Text</p></main>`).join('')}`;
+  for (const [width, gutter, old] of [[375, '16px', '16px'], [700, '21px', '32px'], [1440, '24px', '64px']]) {
+    const m = await render(t, html, width);
+    if (!m) return;
+    assert.equal(m.plain.paddingStart, gutter, `at ${width}px`);
+    assert.equal(m.shell.paddingStart, gutter, `the shell's header at ${width}px`);
+    assert.equal(m.old.paddingStart, old, `wrapper-full at ${width}px`);
+    for (const w of ['wrapper', 'wrapper-xl', 'wrapper-md']) assert.equal(m[`${w}-logo`].start, m[`${w}-text`].start, `${w} at ${width}px`);
+  }
+});
