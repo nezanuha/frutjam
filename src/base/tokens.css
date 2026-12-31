@@ -50,6 +50,47 @@
 @layer theme {
   :root,
   [data-theme] {
+    /* ── Defaults ────────────────────────────────────────────────────── */
+    /* What a theme leaves out. One brand color is enough: the page, the text
+       and the grays take its hue, secondary and accent are the brand turned
+       72 degrees one way and 78 the other, and the four status colors are the
+       built-in ones. The built-in themes set every one of these themselves. */
+    --border-radius: 0.25rem;
+    --color-primary: light-dark(oklch(0.51 0.23 272), oklch(0.68 0.16 275));
+    --color-secondary: light-dark(
+      oklch(from var(--color-primary) 0.52 min(0.11, c) calc(h - 72)),
+      oklch(from var(--color-primary) 0.62 min(0.1, c) calc(h - 72))
+    );
+    --color-accent: light-dark(
+      oklch(from var(--color-primary) 0.56 min(0.21, c) calc(h + 78)),
+      oklch(from var(--color-primary) 0.7 min(0.17, c) calc(h + 78))
+    );
+    --color-info: light-dark(oklch(0.54 0.17 250), oklch(0.68 0.14 250));
+    --color-success: light-dark(oklch(0.53 0.13 152), oklch(0.68 0.15 152));
+    --color-warning: oklch(0.8 0.16 80);
+    --color-error: light-dark(oklch(0.55 0.21 27), oklch(0.66 0.19 25));
+
+    --color-base: light-dark(white, oklch(from var(--color-primary) 0.185 min(0.007, c) h));
+    --color-on-base: light-dark(
+      oklch(from var(--color-primary) 0.21 min(0.01, c) h),
+      oklch(from var(--color-primary) 0.965 min(0.003, c) h)
+    );
+    --color-neutral: light-dark(
+      oklch(from var(--color-primary) 0.21 min(0.01, c) h),
+      oklch(from var(--color-primary) 0.94 min(0.004, c) h)
+    );
+
+    /* Black or white, whichever stands out more from the fill. y is the
+       fill's luminance, and at 0.18 both reach 4.5:1, so one always does. */
+    --color-on-neutral: color(from var(--color-neutral) xyz-d65 calc(0.9505 * clamp(0, calc((0.18 - y) * 10000), 1)) clamp(0, calc((0.18 - y) * 10000), 1) calc(1.089 * clamp(0, calc((0.18 - y) * 10000), 1)));
+    --color-on-primary: color(from var(--color-primary) xyz-d65 calc(0.9505 * clamp(0, calc((0.18 - y) * 10000), 1)) clamp(0, calc((0.18 - y) * 10000), 1) calc(1.089 * clamp(0, calc((0.18 - y) * 10000), 1)));
+    --color-on-secondary: color(from var(--color-secondary) xyz-d65 calc(0.9505 * clamp(0, calc((0.18 - y) * 10000), 1)) clamp(0, calc((0.18 - y) * 10000), 1) calc(1.089 * clamp(0, calc((0.18 - y) * 10000), 1)));
+    --color-on-accent: color(from var(--color-accent) xyz-d65 calc(0.9505 * clamp(0, calc((0.18 - y) * 10000), 1)) clamp(0, calc((0.18 - y) * 10000), 1) calc(1.089 * clamp(0, calc((0.18 - y) * 10000), 1)));
+    --color-on-info: color(from var(--color-info) xyz-d65 calc(0.9505 * clamp(0, calc((0.18 - y) * 10000), 1)) clamp(0, calc((0.18 - y) * 10000), 1) calc(1.089 * clamp(0, calc((0.18 - y) * 10000), 1)));
+    --color-on-success: color(from var(--color-success) xyz-d65 calc(0.9505 * clamp(0, calc((0.18 - y) * 10000), 1)) clamp(0, calc((0.18 - y) * 10000), 1) calc(1.089 * clamp(0, calc((0.18 - y) * 10000), 1)));
+    --color-on-warning: color(from var(--color-warning) xyz-d65 calc(0.9505 * clamp(0, calc((0.18 - y) * 10000), 1)) clamp(0, calc((0.18 - y) * 10000), 1) calc(1.089 * clamp(0, calc((0.18 - y) * 10000), 1)));
+    --color-on-error: color(from var(--color-error) xyz-d65 calc(0.9505 * clamp(0, calc((0.18 - y) * 10000), 1)) clamp(0, calc((0.18 - y) * 10000), 1) calc(1.089 * clamp(0, calc((0.18 - y) * 10000), 1)));
+
     /* ── Surfaces ────────────────────────────────────────────────────── */
     --color-canvas: light-dark(
       color-mix(in oklch, var(--color-on-base) 3%, var(--color-base)),
@@ -109,7 +150,7 @@
     --color-line-strong: color-mix(in oklch, var(--color-on-base) 50%, var(--color-base));
 
     /* ── Focus ring ──────────────────────────────────────────────────── */
-    --color-ring: var(--color-primary);
+    --color-ring: var(--color-primary-line);
 
     /* ── Role colors safe for text ───────────────────────────────────── */
     --color-neutral-text:   light-dark(var(--_neutral-700),   var(--_neutral-300));
@@ -118,7 +159,7 @@
     --color-accent-text:    light-dark(var(--color-accent-700),    var(--color-accent-300));
     --color-info-text:      light-dark(var(--color-info-700),      var(--color-info-300));
     --color-success-text:   light-dark(var(--color-success-700),   var(--color-success-300));
-    --color-warning-text:   light-dark(var(--color-warning-800),   var(--color-warning-300));
+    --color-warning-text:   light-dark(var(--color-warning-700),   var(--color-warning-300));
     --color-error-text:     light-dark(var(--color-error-700),     var(--color-error-300));
 
     /* ── Syntax colors (code-block) ──────────────────────────────────── */
@@ -136,17 +177,15 @@
 
     /* ── Role colors safe for edges ──────────────────────────────────── */
     /* For a role's edge, track or other mark that identifies a control: at
-       least 3:1 on every surface (WCAG 1.4.11; scripts/contrast.test.mjs).
-       The hover step clears it for every role but warning, whose yellow is
-       too light on a light page. */
+       least 3:1 on every surface (WCAG 1.4.11; scripts/contrast.test.mjs). */
     --color-neutral-line:   var(--color-neutral-active);
-    --color-primary-line:   var(--color-primary-active);
-    --color-secondary-line: var(--color-secondary-active);
-    --color-accent-line:    var(--color-accent-active);
-    --color-info-line:      var(--color-info-active);
-    --color-success-line:   var(--color-success-active);
-    --color-warning-line:   light-dark(var(--color-warning-700), var(--color-warning-active));
-    --color-error-line:     var(--color-error-active);
+    --color-primary-line:   light-dark(var(--color-primary-600), var(--color-primary-400));
+    --color-secondary-line: light-dark(var(--color-secondary-600), var(--color-secondary-400));
+    --color-accent-line:    light-dark(var(--color-accent-600), var(--color-accent-400));
+    --color-info-line:      light-dark(var(--color-info-600), var(--color-info-400));
+    --color-success-line:   light-dark(var(--color-success-600), var(--color-success-400));
+    --color-warning-line:   light-dark(var(--color-warning-600), var(--color-warning-400));
+    --color-error-line:     light-dark(var(--color-error-600), var(--color-error-400));
 
     /* ── Corners, by role ────────────────────────────────────────────── */
     /* A control, a surface (card, table, menu, popover) and an overlay
@@ -269,9 +308,6 @@
 @layer base {
   :root,
   [data-theme] {
-    --palette-shade-light-color: white;
-    --palette-shade-dark-color: black;
-
     --color-body: color-mix(in oklch, currentColor 80%, transparent);
 
     -webkit-font-smoothing: antialiased;
@@ -305,8 +341,16 @@
     --color-base-900: color-mix(in oklch, var(--color-on-base) 86%, var(--color-base) 14%);
     --color-base-950: color-mix(in oklch, var(--color-on-base) 92%, var(--color-base)  8%);
 
-    /* ── Neutral soft / active ───────────────────────────────────────── */
-    --color-neutral-soft:    light-dark(var(--_neutral-50), color-mix(in srgb, var(--color-neutral) 20%, var(--color-base) 80%));
+    /* ── Role scales ─────────────────────────────────────────────────── */
+    /* Step 500 is the role color. Every other step keeps its hue and has a
+       lightness of its own, the same for every role and every theme, so 700
+       is dark enough to read on a light surface and 300 light enough on a
+       dark one, however light or dark the brand is. A color past a step's
+       lightness pushes that step along, so the order always holds. Chroma
+       fades toward both ends, as very light and very dark colors have little. */
+
+    /* ── Neutral ─────────────────────────────────────────────────────────── */
+    --color-neutral-soft:    light-dark(var(--_neutral-200), color-mix(in srgb, var(--color-neutral) 20%, var(--color-base) 80%));
     --color-on-neutral-soft: light-dark(var(--_neutral-700), var(--_neutral-300));
 
     /* Neutral is the inverse of base, near black in a light theme and near
@@ -315,171 +359,128 @@
        hover and press in both. */
     --color-neutral-active: color-mix(in oklab, var(--color-base) 18%, var(--color-neutral) 82%);
 
-    /* ── Neutral scale (private) ─────────────────────────────────────
-       Only for the neutral role's own soft, text and variant colors.
+    /* Private: only for the neutral role's own soft, text and variant colors.
        Never --color-neutral-*: those are Tailwind's gray palette, and
        defining them here would repaint every neutral-* utility. */
-    --_neutral-50:  color-mix(in oklch, var(--palette-shade-light-color) 80%, var(--color-neutral) 20%);
-    --_neutral-200: color-mix(in oklch, var(--palette-shade-light-color) 50%, var(--color-neutral) 50%);
-    --_neutral-300: color-mix(in oklch, var(--palette-shade-light-color) 35%, var(--color-neutral) 65%);
-    --_neutral-400: color-mix(in oklch, var(--palette-shade-light-color) 18%, var(--color-neutral) 82%);
-    --_neutral-600: color-mix(in oklch, var(--palette-shade-dark-color) 18%, var(--color-neutral) 82%);
-    --_neutral-700: color-mix(in oklch, var(--palette-shade-dark-color) 34%, var(--color-neutral) 66%);
-    --_neutral-800: color-mix(in oklch, var(--palette-shade-dark-color) 50%, var(--color-neutral) 50%);
+    --_neutral-50:  oklch(from var(--color-neutral) max(0.97, calc(l + 0.15)) calc(c * 0.1) h);
+    --_neutral-200: oklch(from var(--color-neutral) max(0.88, calc(l + 0.09)) calc(c * 0.35) h);
+    --_neutral-300: oklch(from var(--color-neutral) max(0.8, calc(l + 0.06)) calc(c * 0.6) h);
+    --_neutral-400: oklch(from var(--color-neutral) max(0.7, calc(l + 0.03)) calc(c * 0.85) h);
+    --_neutral-600: oklch(from var(--color-neutral) min(0.5, calc(l - 0.03)) c h);
+    --_neutral-700: oklch(from var(--color-neutral) min(0.45, calc(l - 0.06)) calc(c * 0.92) h);
+    --_neutral-800: oklch(from var(--color-neutral) min(0.38, calc(l - 0.09)) calc(c * 0.75) h);
 
-    /* ── Primary soft / active ───────────────────────────────────────── */
-    --color-primary-soft:    light-dark(var(--color-primary-50), color-mix(in srgb, var(--color-primary) 20%, var(--color-base) 80%));
+    /* ── Primary ─────────────────────────────────────────────────────────── */
+    --color-primary-soft:    light-dark(var(--color-primary-100), color-mix(in srgb, var(--color-primary) 20%, var(--color-base) 80%));
     --color-on-primary-soft: light-dark(var(--color-primary-700), var(--color-primary-300));
-
-    --color-primary-active: light-dark(
-      color-mix(in oklch, var(--palette-shade-dark-color)  15%, var(--color-primary) 85%),
-      color-mix(in oklch, var(--palette-shade-light-color) 15%, var(--color-primary) 85%)
-    );
-
-    /* ── Primary scale ───────────────────────────────────────────────── */
-    --color-primary-50:  color-mix(in oklch, var(--palette-shade-light-color) 80%, var(--color-primary) 20%);
-    --color-primary-100: color-mix(in oklch, var(--palette-shade-light-color) 65%, var(--color-primary) 35%);
-    --color-primary-200: color-mix(in oklch, var(--palette-shade-light-color) 50%, var(--color-primary) 50%);
-    --color-primary-300: color-mix(in oklch, var(--palette-shade-light-color) 35%, var(--color-primary) 65%);
-    --color-primary-400: color-mix(in oklch, var(--palette-shade-light-color) 18%, var(--color-primary) 82%);
+    --color-primary-active:  color-mix(in oklch, var(--color-primary) 85%, oklch(from var(--color-on-primary) clamp(0, calc((0.6 - l) * 1000), 1) 0 none));
+    --color-primary-50:  oklch(from var(--color-primary) max(0.97, calc(l + 0.15)) calc(c * 0.1) h);
+    --color-primary-100: oklch(from var(--color-primary) max(0.935, calc(l + 0.12)) calc(c * 0.2) h);
+    --color-primary-200: oklch(from var(--color-primary) max(0.88, calc(l + 0.09)) calc(c * 0.35) h);
+    --color-primary-300: oklch(from var(--color-primary) max(0.8, calc(l + 0.06)) calc(c * 0.6) h);
+    --color-primary-400: oklch(from var(--color-primary) max(0.7, calc(l + 0.03)) calc(c * 0.85) h);
     --color-primary-500: var(--color-primary);
-    --color-primary-600: color-mix(in oklch, var(--palette-shade-dark-color) 18%, var(--color-primary) 82%);
-    --color-primary-700: color-mix(in oklch, var(--palette-shade-dark-color) 34%, var(--color-primary) 66%);
-    --color-primary-800: color-mix(in oklch, var(--palette-shade-dark-color) 50%, var(--color-primary) 50%);
-    --color-primary-900: color-mix(in oklch, var(--palette-shade-dark-color) 65%, var(--color-primary) 35%);
-    --color-primary-950: color-mix(in oklch, var(--palette-shade-dark-color) 80%, var(--color-primary) 20%);
+    --color-primary-600: oklch(from var(--color-primary) min(0.5, calc(l - 0.03)) c h);
+    --color-primary-700: oklch(from var(--color-primary) min(0.45, calc(l - 0.06)) calc(c * 0.92) h);
+    --color-primary-800: oklch(from var(--color-primary) min(0.38, calc(l - 0.09)) calc(c * 0.75) h);
+    --color-primary-900: oklch(from var(--color-primary) min(0.32, calc(l - 0.12)) calc(c * 0.58) h);
+    --color-primary-950: oklch(from var(--color-primary) min(0.24, calc(l - 0.15)) calc(c * 0.4) h);
 
-    /* ── Secondary soft / active ─────────────────────────────────────── */
-    --color-secondary-soft:    light-dark(var(--color-secondary-50), color-mix(in srgb, var(--color-secondary) 20%, var(--color-base) 80%));
+    /* ── Secondary ───────────────────────────────────────────────────────── */
+    --color-secondary-soft:    light-dark(var(--color-secondary-100), color-mix(in srgb, var(--color-secondary) 20%, var(--color-base) 80%));
     --color-on-secondary-soft: light-dark(var(--color-secondary-700), var(--color-secondary-300));
-
-    --color-secondary-active: light-dark(
-      color-mix(in oklch, var(--palette-shade-dark-color)  15%, var(--color-secondary) 85%),
-      color-mix(in oklch, var(--palette-shade-light-color) 15%, var(--color-secondary) 85%)
-    );
-
-    /* ── Secondary scale ─────────────────────────────────────────────── */
-    --color-secondary-50:  color-mix(in oklch, var(--palette-shade-light-color) 80%, var(--color-secondary) 20%);
-    --color-secondary-100: color-mix(in oklch, var(--palette-shade-light-color) 65%, var(--color-secondary) 35%);
-    --color-secondary-200: color-mix(in oklch, var(--palette-shade-light-color) 50%, var(--color-secondary) 50%);
-    --color-secondary-300: color-mix(in oklch, var(--palette-shade-light-color) 35%, var(--color-secondary) 65%);
-    --color-secondary-400: color-mix(in oklch, var(--palette-shade-light-color) 18%, var(--color-secondary) 82%);
+    --color-secondary-active:  color-mix(in oklch, var(--color-secondary) 85%, oklch(from var(--color-on-secondary) clamp(0, calc((0.6 - l) * 1000), 1) 0 none));
+    --color-secondary-50:  oklch(from var(--color-secondary) max(0.97, calc(l + 0.15)) calc(c * 0.1) h);
+    --color-secondary-100: oklch(from var(--color-secondary) max(0.935, calc(l + 0.12)) calc(c * 0.2) h);
+    --color-secondary-200: oklch(from var(--color-secondary) max(0.88, calc(l + 0.09)) calc(c * 0.35) h);
+    --color-secondary-300: oklch(from var(--color-secondary) max(0.8, calc(l + 0.06)) calc(c * 0.6) h);
+    --color-secondary-400: oklch(from var(--color-secondary) max(0.7, calc(l + 0.03)) calc(c * 0.85) h);
     --color-secondary-500: var(--color-secondary);
-    --color-secondary-600: color-mix(in oklch, var(--palette-shade-dark-color) 18%, var(--color-secondary) 82%);
-    --color-secondary-700: color-mix(in oklch, var(--palette-shade-dark-color) 34%, var(--color-secondary) 66%);
-    --color-secondary-800: color-mix(in oklch, var(--palette-shade-dark-color) 50%, var(--color-secondary) 50%);
-    --color-secondary-900: color-mix(in oklch, var(--palette-shade-dark-color) 65%, var(--color-secondary) 35%);
-    --color-secondary-950: color-mix(in oklch, var(--palette-shade-dark-color) 80%, var(--color-secondary) 20%);
+    --color-secondary-600: oklch(from var(--color-secondary) min(0.5, calc(l - 0.03)) c h);
+    --color-secondary-700: oklch(from var(--color-secondary) min(0.45, calc(l - 0.06)) calc(c * 0.92) h);
+    --color-secondary-800: oklch(from var(--color-secondary) min(0.38, calc(l - 0.09)) calc(c * 0.75) h);
+    --color-secondary-900: oklch(from var(--color-secondary) min(0.32, calc(l - 0.12)) calc(c * 0.58) h);
+    --color-secondary-950: oklch(from var(--color-secondary) min(0.24, calc(l - 0.15)) calc(c * 0.4) h);
 
-    /* ── Accent soft / active ────────────────────────────────────────── */
-    --color-accent-soft:    light-dark(var(--color-accent-50), color-mix(in srgb, var(--color-accent) 20%, var(--color-base) 80%));
+    /* ── Accent ──────────────────────────────────────────────────────────── */
+    --color-accent-soft:    light-dark(var(--color-accent-100), color-mix(in srgb, var(--color-accent) 20%, var(--color-base) 80%));
     --color-on-accent-soft: light-dark(var(--color-accent-700), var(--color-accent-300));
-
-    --color-accent-active: light-dark(
-      color-mix(in oklch, var(--palette-shade-dark-color)  15%, var(--color-accent) 85%),
-      color-mix(in oklch, var(--palette-shade-light-color) 15%, var(--color-accent) 85%)
-    );
-
-    /* ── Accent scale ────────────────────────────────────────────────── */
-    --color-accent-50:  color-mix(in oklch, var(--palette-shade-light-color) 80%, var(--color-accent) 20%);
-    --color-accent-100: color-mix(in oklch, var(--palette-shade-light-color) 65%, var(--color-accent) 35%);
-    --color-accent-200: color-mix(in oklch, var(--palette-shade-light-color) 50%, var(--color-accent) 50%);
-    --color-accent-300: color-mix(in oklch, var(--palette-shade-light-color) 35%, var(--color-accent) 65%);
-    --color-accent-400: color-mix(in oklch, var(--palette-shade-light-color) 18%, var(--color-accent) 82%);
+    --color-accent-active:  color-mix(in oklch, var(--color-accent) 85%, oklch(from var(--color-on-accent) clamp(0, calc((0.6 - l) * 1000), 1) 0 none));
+    --color-accent-50:  oklch(from var(--color-accent) max(0.97, calc(l + 0.15)) calc(c * 0.1) h);
+    --color-accent-100: oklch(from var(--color-accent) max(0.935, calc(l + 0.12)) calc(c * 0.2) h);
+    --color-accent-200: oklch(from var(--color-accent) max(0.88, calc(l + 0.09)) calc(c * 0.35) h);
+    --color-accent-300: oklch(from var(--color-accent) max(0.8, calc(l + 0.06)) calc(c * 0.6) h);
+    --color-accent-400: oklch(from var(--color-accent) max(0.7, calc(l + 0.03)) calc(c * 0.85) h);
     --color-accent-500: var(--color-accent);
-    --color-accent-600: color-mix(in oklch, var(--palette-shade-dark-color) 18%, var(--color-accent) 82%);
-    --color-accent-700: color-mix(in oklch, var(--palette-shade-dark-color) 34%, var(--color-accent) 66%);
-    --color-accent-800: color-mix(in oklch, var(--palette-shade-dark-color) 50%, var(--color-accent) 50%);
-    --color-accent-900: color-mix(in oklch, var(--palette-shade-dark-color) 65%, var(--color-accent) 35%);
-    --color-accent-950: color-mix(in oklch, var(--palette-shade-dark-color) 80%, var(--color-accent) 20%);
+    --color-accent-600: oklch(from var(--color-accent) min(0.5, calc(l - 0.03)) c h);
+    --color-accent-700: oklch(from var(--color-accent) min(0.45, calc(l - 0.06)) calc(c * 0.92) h);
+    --color-accent-800: oklch(from var(--color-accent) min(0.38, calc(l - 0.09)) calc(c * 0.75) h);
+    --color-accent-900: oklch(from var(--color-accent) min(0.32, calc(l - 0.12)) calc(c * 0.58) h);
+    --color-accent-950: oklch(from var(--color-accent) min(0.24, calc(l - 0.15)) calc(c * 0.4) h);
 
-    /* ── Info soft / active ──────────────────────────────────────────── */
-    --color-info-soft:    light-dark(var(--color-info-50), color-mix(in srgb, var(--color-info) 20%, var(--color-base) 80%));
+    /* ── Info ────────────────────────────────────────────────────────────── */
+    --color-info-soft:    light-dark(var(--color-info-100), color-mix(in srgb, var(--color-info) 20%, var(--color-base) 80%));
     --color-on-info-soft: light-dark(var(--color-info-700), var(--color-info-300));
-
-    --color-info-active: light-dark(
-      color-mix(in oklch, var(--palette-shade-dark-color)  15%, var(--color-info) 85%),
-      color-mix(in oklch, var(--palette-shade-light-color) 15%, var(--color-info) 85%)
-    );
-
-    /* ── Info scale ──────────────────────────────────────────────────── */
-    --color-info-50:  color-mix(in oklch, var(--palette-shade-light-color) 80%, var(--color-info) 20%);
-    --color-info-100: color-mix(in oklch, var(--palette-shade-light-color) 65%, var(--color-info) 35%);
-    --color-info-200: color-mix(in oklch, var(--palette-shade-light-color) 50%, var(--color-info) 50%);
-    --color-info-300: color-mix(in oklch, var(--palette-shade-light-color) 35%, var(--color-info) 65%);
-    --color-info-400: color-mix(in oklch, var(--palette-shade-light-color) 18%, var(--color-info) 82%);
+    --color-info-active:  color-mix(in oklch, var(--color-info) 85%, oklch(from var(--color-on-info) clamp(0, calc((0.6 - l) * 1000), 1) 0 none));
+    --color-info-50:  oklch(from var(--color-info) max(0.97, calc(l + 0.15)) calc(c * 0.1) h);
+    --color-info-100: oklch(from var(--color-info) max(0.935, calc(l + 0.12)) calc(c * 0.2) h);
+    --color-info-200: oklch(from var(--color-info) max(0.88, calc(l + 0.09)) calc(c * 0.35) h);
+    --color-info-300: oklch(from var(--color-info) max(0.8, calc(l + 0.06)) calc(c * 0.6) h);
+    --color-info-400: oklch(from var(--color-info) max(0.7, calc(l + 0.03)) calc(c * 0.85) h);
     --color-info-500: var(--color-info);
-    --color-info-600: color-mix(in oklch, var(--palette-shade-dark-color) 18%, var(--color-info) 82%);
-    --color-info-700: color-mix(in oklch, var(--palette-shade-dark-color) 34%, var(--color-info) 66%);
-    --color-info-800: color-mix(in oklch, var(--palette-shade-dark-color) 50%, var(--color-info) 50%);
-    --color-info-900: color-mix(in oklch, var(--palette-shade-dark-color) 65%, var(--color-info) 35%);
-    --color-info-950: color-mix(in oklch, var(--palette-shade-dark-color) 80%, var(--color-info) 20%);
+    --color-info-600: oklch(from var(--color-info) min(0.5, calc(l - 0.03)) c h);
+    --color-info-700: oklch(from var(--color-info) min(0.45, calc(l - 0.06)) calc(c * 0.92) h);
+    --color-info-800: oklch(from var(--color-info) min(0.38, calc(l - 0.09)) calc(c * 0.75) h);
+    --color-info-900: oklch(from var(--color-info) min(0.32, calc(l - 0.12)) calc(c * 0.58) h);
+    --color-info-950: oklch(from var(--color-info) min(0.24, calc(l - 0.15)) calc(c * 0.4) h);
 
-    /* ── Success soft / active ───────────────────────────────────────── */
-    --color-success-soft:    light-dark(var(--color-success-50), color-mix(in srgb, var(--color-success) 20%, var(--color-base) 80%));
+    /* ── Success ─────────────────────────────────────────────────────────── */
+    --color-success-soft:    light-dark(var(--color-success-100), color-mix(in srgb, var(--color-success) 20%, var(--color-base) 80%));
     --color-on-success-soft: light-dark(var(--color-success-700), var(--color-success-300));
-
-    --color-success-active: light-dark(
-      color-mix(in oklch, var(--palette-shade-dark-color)  15%, var(--color-success) 85%),
-      color-mix(in oklch, var(--palette-shade-light-color) 15%, var(--color-success) 85%)
-    );
-
-    /* ── Success scale ───────────────────────────────────────────────── */
-    --color-success-50:  color-mix(in oklch, var(--palette-shade-light-color) 80%, var(--color-success) 20%);
-    --color-success-100: color-mix(in oklch, var(--palette-shade-light-color) 65%, var(--color-success) 35%);
-    --color-success-200: color-mix(in oklch, var(--palette-shade-light-color) 50%, var(--color-success) 50%);
-    --color-success-300: color-mix(in oklch, var(--palette-shade-light-color) 35%, var(--color-success) 65%);
-    --color-success-400: color-mix(in oklch, var(--palette-shade-light-color) 18%, var(--color-success) 82%);
+    --color-success-active:  color-mix(in oklch, var(--color-success) 85%, oklch(from var(--color-on-success) clamp(0, calc((0.6 - l) * 1000), 1) 0 none));
+    --color-success-50:  oklch(from var(--color-success) max(0.97, calc(l + 0.15)) calc(c * 0.1) h);
+    --color-success-100: oklch(from var(--color-success) max(0.935, calc(l + 0.12)) calc(c * 0.2) h);
+    --color-success-200: oklch(from var(--color-success) max(0.88, calc(l + 0.09)) calc(c * 0.35) h);
+    --color-success-300: oklch(from var(--color-success) max(0.8, calc(l + 0.06)) calc(c * 0.6) h);
+    --color-success-400: oklch(from var(--color-success) max(0.7, calc(l + 0.03)) calc(c * 0.85) h);
     --color-success-500: var(--color-success);
-    --color-success-600: color-mix(in oklch, var(--palette-shade-dark-color) 18%, var(--color-success) 82%);
-    --color-success-700: color-mix(in oklch, var(--palette-shade-dark-color) 34%, var(--color-success) 66%);
-    --color-success-800: color-mix(in oklch, var(--palette-shade-dark-color) 50%, var(--color-success) 50%);
-    --color-success-900: color-mix(in oklch, var(--palette-shade-dark-color) 65%, var(--color-success) 35%);
-    --color-success-950: color-mix(in oklch, var(--palette-shade-dark-color) 80%, var(--color-success) 20%);
+    --color-success-600: oklch(from var(--color-success) min(0.5, calc(l - 0.03)) c h);
+    --color-success-700: oklch(from var(--color-success) min(0.45, calc(l - 0.06)) calc(c * 0.92) h);
+    --color-success-800: oklch(from var(--color-success) min(0.38, calc(l - 0.09)) calc(c * 0.75) h);
+    --color-success-900: oklch(from var(--color-success) min(0.32, calc(l - 0.12)) calc(c * 0.58) h);
+    --color-success-950: oklch(from var(--color-success) min(0.24, calc(l - 0.15)) calc(c * 0.4) h);
 
-    /* ── Warning soft / active ───────────────────────────────────────── */
-    --color-warning-soft:    light-dark(var(--color-warning-50), color-mix(in srgb, var(--color-warning) 20%, var(--color-base) 80%));
-    --color-on-warning-soft: light-dark(var(--color-warning-800), var(--color-warning-300));
-
-    --color-warning-active: light-dark(
-      color-mix(in oklch, var(--palette-shade-dark-color)  15%, var(--color-warning) 85%),
-      color-mix(in oklch, var(--palette-shade-light-color) 15%, var(--color-warning) 85%)
-    );
-
-    /* ── Warning scale ───────────────────────────────────────────────── */
-    --color-warning-50:  color-mix(in oklch, var(--palette-shade-light-color) 80%, var(--color-warning) 20%);
-    --color-warning-100: color-mix(in oklch, var(--palette-shade-light-color) 65%, var(--color-warning) 35%);
-    --color-warning-200: color-mix(in oklch, var(--palette-shade-light-color) 50%, var(--color-warning) 50%);
-    --color-warning-300: color-mix(in oklch, var(--palette-shade-light-color) 35%, var(--color-warning) 65%);
-    --color-warning-400: color-mix(in oklch, var(--palette-shade-light-color) 18%, var(--color-warning) 82%);
+    /* ── Warning ─────────────────────────────────────────────────────────── */
+    --color-warning-soft:    light-dark(var(--color-warning-100), color-mix(in srgb, var(--color-warning) 20%, var(--color-base) 80%));
+    --color-on-warning-soft: light-dark(var(--color-warning-700), var(--color-warning-300));
+    --color-warning-active:  color-mix(in oklch, var(--color-warning) 85%, oklch(from var(--color-on-warning) clamp(0, calc((0.6 - l) * 1000), 1) 0 none));
+    --color-warning-50:  oklch(from var(--color-warning) max(0.97, calc(l + 0.15)) calc(c * 0.1) h);
+    --color-warning-100: oklch(from var(--color-warning) max(0.935, calc(l + 0.12)) calc(c * 0.2) h);
+    --color-warning-200: oklch(from var(--color-warning) max(0.88, calc(l + 0.09)) calc(c * 0.35) h);
+    --color-warning-300: oklch(from var(--color-warning) max(0.8, calc(l + 0.06)) calc(c * 0.6) h);
+    --color-warning-400: oklch(from var(--color-warning) max(0.7, calc(l + 0.03)) calc(c * 0.85) h);
     --color-warning-500: var(--color-warning);
-    --color-warning-600: color-mix(in oklch, var(--palette-shade-dark-color) 18%, var(--color-warning) 82%);
-    --color-warning-700: color-mix(in oklch, var(--palette-shade-dark-color) 34%, var(--color-warning) 66%);
-    --color-warning-800: color-mix(in oklch, var(--palette-shade-dark-color) 50%, var(--color-warning) 50%);
-    --color-warning-900: color-mix(in oklch, var(--palette-shade-dark-color) 65%, var(--color-warning) 35%);
-    --color-warning-950: color-mix(in oklch, var(--palette-shade-dark-color) 80%, var(--color-warning) 20%);
+    --color-warning-600: oklch(from var(--color-warning) min(0.5, calc(l - 0.03)) c h);
+    --color-warning-700: oklch(from var(--color-warning) min(0.45, calc(l - 0.06)) calc(c * 0.92) h);
+    --color-warning-800: oklch(from var(--color-warning) min(0.38, calc(l - 0.09)) calc(c * 0.75) h);
+    --color-warning-900: oklch(from var(--color-warning) min(0.32, calc(l - 0.12)) calc(c * 0.58) h);
+    --color-warning-950: oklch(from var(--color-warning) min(0.24, calc(l - 0.15)) calc(c * 0.4) h);
 
-    /* ── Error soft / active ─────────────────────────────────────────── */
-    --color-error-soft:    light-dark(var(--color-error-50), color-mix(in srgb, var(--color-error) 20%, var(--color-base) 80%));
+    /* ── Error ───────────────────────────────────────────────────────────── */
+    --color-error-soft:    light-dark(var(--color-error-100), color-mix(in srgb, var(--color-error) 20%, var(--color-base) 80%));
     --color-on-error-soft: light-dark(var(--color-error-700), var(--color-error-300));
-
-    --color-error-active: light-dark(
-      color-mix(in oklch, var(--palette-shade-dark-color)  15%, var(--color-error) 85%),
-      color-mix(in oklch, var(--palette-shade-light-color) 15%, var(--color-error) 85%)
-    );
-
-    /* ── Error scale ─────────────────────────────────────────────────── */
-    --color-error-50:  color-mix(in oklch, var(--palette-shade-light-color) 80%, var(--color-error) 20%);
-    --color-error-100: color-mix(in oklch, var(--palette-shade-light-color) 65%, var(--color-error) 35%);
-    --color-error-200: color-mix(in oklch, var(--palette-shade-light-color) 50%, var(--color-error) 50%);
-    --color-error-300: color-mix(in oklch, var(--palette-shade-light-color) 35%, var(--color-error) 65%);
-    --color-error-400: color-mix(in oklch, var(--palette-shade-light-color) 18%, var(--color-error) 82%);
+    --color-error-active:  color-mix(in oklch, var(--color-error) 85%, oklch(from var(--color-on-error) clamp(0, calc((0.6 - l) * 1000), 1) 0 none));
+    --color-error-50:  oklch(from var(--color-error) max(0.97, calc(l + 0.15)) calc(c * 0.1) h);
+    --color-error-100: oklch(from var(--color-error) max(0.935, calc(l + 0.12)) calc(c * 0.2) h);
+    --color-error-200: oklch(from var(--color-error) max(0.88, calc(l + 0.09)) calc(c * 0.35) h);
+    --color-error-300: oklch(from var(--color-error) max(0.8, calc(l + 0.06)) calc(c * 0.6) h);
+    --color-error-400: oklch(from var(--color-error) max(0.7, calc(l + 0.03)) calc(c * 0.85) h);
     --color-error-500: var(--color-error);
-    --color-error-600: color-mix(in oklch, var(--palette-shade-dark-color) 18%, var(--color-error) 82%);
-    --color-error-700: color-mix(in oklch, var(--palette-shade-dark-color) 34%, var(--color-error) 66%);
-    --color-error-800: color-mix(in oklch, var(--palette-shade-dark-color) 50%, var(--color-error) 50%);
-    --color-error-900: color-mix(in oklch, var(--palette-shade-dark-color) 65%, var(--color-error) 35%);
-    --color-error-950: color-mix(in oklch, var(--palette-shade-dark-color) 80%, var(--color-error) 20%);
+    --color-error-600: oklch(from var(--color-error) min(0.5, calc(l - 0.03)) c h);
+    --color-error-700: oklch(from var(--color-error) min(0.45, calc(l - 0.06)) calc(c * 0.92) h);
+    --color-error-800: oklch(from var(--color-error) min(0.38, calc(l - 0.09)) calc(c * 0.75) h);
+    --color-error-900: oklch(from var(--color-error) min(0.32, calc(l - 0.12)) calc(c * 0.58) h);
+    --color-error-950: oklch(from var(--color-error) min(0.24, calc(l - 0.15)) calc(c * 0.4) h);
   }
 
   /* Every transition in Frutjam reads the three durations, so this one rule
