@@ -586,6 +586,17 @@ describe("control sizes and density", () => {
       for (const s of SIZES) for (const d of decls(css, `--size-field-${s}`)) expect(d.chain.join(" ")).not.toMatch(/data-theme/)
     })
 
+    it("--radius-box and --radius-overlay follow the theme's --border-radius and each role's components read them", () => {
+      for (const [name, times] of [["--radius-box", 3], ["--radius-overlay", 3.5]]) {
+        const def = decls(css, name).find(x => x.value.includes("--border-radius"))
+        expect(def.value, name).toBe(`calc(var(--border-radius) * ${times})`)
+        expect(def.chain[0], name).toMatch(/\[data-theme\]/)
+      }
+      for (const [sel, decl] of [[".card", "--radius-card: var(--radius-box);"], [".table", "--radius-table: var(--radius-box);"], [".menu", "--radius-menu: var(--radius-box);"], [".popover", "--radius-popover: var(--radius-box);"], [".combobox-list", "border-radius: var(--radius-box);"], [".modal", "--radius-modal: var(--radius-overlay);"]]) {
+        expect(own(css, sel), sel).toContain(decl)
+      }
+    })
+
     it("--radius-field follows the theme's --border-radius and every control reads it", () => {
       const def = decls(css, "--radius-field").find(x => x.value.includes("--border-radius"))
       expect(def.value).toBe("calc(var(--border-radius) * 2)")

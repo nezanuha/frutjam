@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+- **Corners go by role.** Everything of one kind has the same corners: 8px on a control, 12px on a surface and 14px on an overlay. `card`, `table` and `menu` go from 16px to 12px, `popover-content`, `combobox-list` and the open `select` list from 8px to 12px, `modal-content` from 16px to 14px, and the top of a `drawer-bottom` from 8px to 14px. `badge` is fully round, like `tag`: `badge-rounded` gives it soft corners (8 to 12px by size) and `badge-square` keeps 8px, both as before. For an old corner, put a Tailwind class on the element: `rounded-2xl` is 16px and `rounded-field` 8px.
+
+### Added
+
+- **`--radius-box` and `--radius-overlay`**, beside `--radius-field`: the corners of a surface (12px) and of an overlay (14px), 3 and 3.5 times the theme's `--border-radius`, with the utilities `rounded-box` and `rounded-overlay`. Set one in a theme to change every component of that role.
+- **`npm run test:visual`** (for contributors) draws every documented example with the last release and with the working tree, in light and dark, left to right and right to left, and writes a page with the pictures that differ.
+
 ### Fixed
 
 - **Chat: `chat-end` reaches the right edge.** In a row wider than the message, the free space went to the avatar's column, so a sent message sat away from the edge, or near the left one. It now goes to the message's column, as in `chat-start`.

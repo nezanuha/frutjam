@@ -1,16 +1,19 @@
+/* The badge is fully round by default, so the two shapes with corners start
+   from the control radius instead of the badge's own. */
 @utility badge-square {
+  --_badge-square-radius: var(--radius-field);
   --_badge-padding-inline: var(--_badge-square-padding-block, 0.375rem);
   --_badge-padding-block: var(--_badge-square-padding-block, 0.375rem);
   --_badge-width: var(--_badge-square-padding-block);
   --_badge-height: var(--_badge-square-padding-block);
 }
 
-/* -rounded is the same rule on every component: 1.5× the default radius, at
+/* -rounded is the same rule on every component: 1.5× the control radius, at
    most 40% of the single-line height so it never becomes a pill, and never
-   less than the default (a theme with large corners keeps them).
+   less than the control radius (a theme with large corners keeps them).
    The height is the badge's own: one line plus its padding. */
 @utility badge-rounded {
-  --_badge-radius: max(var(--radius-badge), min(calc(var(--radius-badge) * 1.5), calc((var(--_badge-font-size, 0.875rem) * var(--_badge-line-height, 1.5) + 2 * var(--_badge-padding-block, 0.375rem)) * 0.4)));
+  --_badge-radius: max(var(--radius-field), min(calc(var(--radius-field) * 1.5), calc((var(--_badge-font-size, 0.875rem) * var(--_badge-line-height, 1.5) + 2 * var(--_badge-padding-block, 0.375rem)) * 0.4)));
 }
 
 @utility badge-pill {

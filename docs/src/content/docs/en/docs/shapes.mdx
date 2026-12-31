@@ -30,10 +30,10 @@ A shape is a suffix on the component's own class: `btn-pill`, `badge-rounded`, `
 
 | Modifier | Means |
 | --- | --- |
-| `-square` | Looks like a square. On components with a natural width (btn, badge, input) it makes them 1:1 at every size, with the default corners. On 1:1 components (avatar, checkbox, radio) it gives the smallest corners, the theme's `--border-radius`. |
+| `-square` | Looks like a square. On components with a natural width (btn, badge, input) it makes them 1:1 at every size, with the corners of a control (8px). On 1:1 components (avatar, checkbox, radio) it gives the smallest corners, the theme's `--border-radius`. |
 | `-circle` | A circle: 1:1 and fully round. |
 | `-pill` | Fully round ends at the natural width. |
-| `-rounded` | Rounded corners, never fully round: 1.5× the component's default radius, at most 40% of its single-line height, never less than the default. On tag, whose default is the pill, it is the one shape with corners. |
+| `-rounded` | Rounded corners, never fully round: 1.5× the 8px of a control, at most 40% of the component's single-line height, never less than 8px. On tag, whose default is the pill, it is 6px. |
 
 {/* /generated:shape-meaning */}
 
@@ -67,7 +67,7 @@ Values are for the default theme. A dash means the component does not offer that
 | --- | --- | --- | --- | --- | --- |
 | `btn` | 8px | `btn-square`: 1:1, 8px | `btn-circle`: 1:1, round | `btn-pill`: round ends | `btn-rounded`: 12px; 11.2px at xs |
 | `input` | 8px | `input-square`: 1:1, 8px | — | `input-pill`: round ends | `input-rounded`: 12px; 11.2px at xs |
-| `badge` | 8px | `badge-square`: 1:1, 8px | `badge-circle`: 1:1, round | `badge-pill`: round ends | `badge-rounded`: 8px at xs, 9.4px at sm, 12px from md |
+| `badge` | round ends | `badge-square`: 1:1, 8px | `badge-circle`: 1:1, round | `badge-pill`: round ends | `badge-rounded`: 8px at xs, 9.4px at sm, 12px from md |
 | `alert` | 8px | — | — | `alert-pill`: round ends | `alert-rounded`: 10.4px at xs, 11.8px at sm, 12px from md |
 | `tag` | round ends | — | — | `tag-pill`: round ends | `tag-rounded`: 6px |
 | `avatar` | circle | `avatar-square`: 4px | `avatar-circle`: circle | — | `avatar-rounded`: 12px |
@@ -76,7 +76,7 @@ Values are for the default theme. A dash means the component does not offer that
 | `surface` | 0 | — | — | — | `surface-rounded`: 8px |
 | `skeleton` | 8px | — | `skeleton-circle`: 1:1, round | — | — |
 
-Default theme: `--border-radius` 4px, `--radius-field` 8px. Every value scales with the theme radius except the pill and the circle.
+Default theme: `--border-radius` 4px, `--radius-field` 8px, `--radius-box` 12px, `--radius-overlay` 14px. Every value scales with the theme radius except the pill and the circle.
 
 {/* /generated:shape-components */}
 
@@ -94,9 +94,39 @@ Some combinations are left out on purpose:
 
 {/* /generated:shape-not-offered */}
 
+## Corners by Role
+
+What a component is decides its corners, so everything of one kind matches. Three theme variables hold them, each with a utility for your own elements:
+
+<DocTable wrapper="overflow-x-auto" table="table table-sm">
+
+| Role | Variable | Utility | Default | Used by |
+| --- | --- | --- | --- | --- |
+| Control | `--radius-field` | `rounded-field` | 8px | Button, input, select, textarea, join, sidebar items |
+| Surface | `--radius-box` | `rounded-box` | 12px | Card, table, menu, popover, combobox and select lists, stats, code block, empty state, inset banner |
+| Overlay | `--radius-overlay` | `rounded-overlay` | 14px | Modal, the top of a bottom drawer |
+
+</DocTable>
+
+They are 2, 3 and 3.5 times the theme's `--border-radius`, so changing that one variable changes all of them. To change one role only, set its variable in your theme:
+
+<Snippet view="code">
+
+```css
+@layer base {
+  [data-theme="mytheme"] {
+    --radius-box: 1rem;
+  }
+}
+```
+
+</Snippet>
+
+Badges and tags are fully round, and so are avatars and radios.
+
 ## Any Other Radius
 
-Tailwind's `rounded-*` utilities override the radius of any component, and `rounded-field` is the theme's control radius, the one buttons, inputs and selects start from. Use it to match a custom element to the controls beside it.
+Tailwind's `rounded-*` utilities override the radius of any component. `rounded-field` gives an element of your own the corners of the controls beside it.
 
 <Snippet>
 
