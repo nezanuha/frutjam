@@ -50,14 +50,15 @@
  */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
-import { join, basename } from 'node:path';
+import { existsSync, readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import postcss from 'postcss';
 import tailwindcss from '@tailwindcss/postcss';
 import { ROOT, COLOR_JS, findChrome } from './lib/chrome.mjs';
 import { launchEngine } from './lib/pointer.mjs';
+import { PAGES, componentPages, examples, routeAssets } from './lib/examples.mjs';
 
 let pw = null;
 try { pw = await import('playwright'); } catch {}
@@ -69,8 +70,6 @@ const skip = (t, why) => (FULL ? assert.fail(why) : t.skip(why));
 const ENGINES = process.env.WCAG_ENGINES?.split(',').map((e) => e.trim()) ?? ['chromium', 'firefox', 'webkit'];
 const THEMES = ['light', 'dark', 'snowberry', 'darkberry'];
 const DIRS = ['ltr', 'rtl'];
-const PAGES = join(ROOT, 'docs', 'src', 'content', 'docs', 'en', 'components');
-const PUBLIC = join(ROOT, 'docs', 'public');
 
 /** The criteria, in the order they are reported. */
 const CRITERIA = ['1.4.3', '1.4.11', '2.4.7', '2.4.11', '2.5.8'];
@@ -85,20 +84,7 @@ const KNOWN = {
 
 // ── The examples ──────────────────────────────────────────────────────────
 
-/** Every previewed html example on a component's doc page, with the preview's own class. */
-function examples(name) {
-  const text = readFileSync(join(PAGES, `${name}.mdx`), 'utf8').replace(/\r\n/g, '\n');
-  const out = [];
-  for (const m of text.matchAll(/<Snippet([^>]*)>([\s\S]*?)<\/Snippet>/g)) {
-    if (/view="code"/.test(m[1])) continue;
-    const html = /```html\n([\s\S]*?)```/.exec(m[2]);
-    if (!html) continue;
-    out.push({ cls: /class="([^"]*)"/.exec(m[1])?.[1] ?? '', html: html[1] });
-  }
-  return out;
-}
-
-const ALL = readdirSync(PAGES).filter((f) => f.endsWith('.mdx')).map((f) => basename(f, '.mdx')).sort();
+const ALL = componentPages();
 // WCAG_COMPONENTS=btn,tag limits a run to some pages (the last test then checks only those).
 const COMPONENTS = process.env.WCAG_COMPONENTS ? ALL.filter((c) => process.env.WCAG_COMPONENTS.split(',').includes(c)) : ALL;
 
@@ -513,19 +499,6 @@ function browser(name) {
     })());
   }
   return browsers.get(name);
-}
-
-/** Pictures in the examples come from the docs' own public folder; nothing else is fetched. */
-async function routeAssets(ctx) {
-  await ctx.route('**/*', (route) => {
-    const url = new URL(route.request().url());
-    if (url.hostname === 'cdn.frutjam.com') {
-      const file = join(PUBLIC, decodeURIComponent(url.pathname));
-      if (existsSync(file)) return route.fulfill({ path: file });
-    }
-    if (url.protocol === 'data:' || url.protocol === 'about:') return route.continue();
-    return route.abort();
-  });
 }
 
 /**
