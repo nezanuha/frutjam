@@ -2,7 +2,8 @@
  * Corner sizes, by role. Everything of one kind has the same corners: a
  * control reads --radius-field (8px), a surface --radius-box (12px) and an
  * overlay --radius-overlay (14px), all multiples of the theme's
- * --border-radius (src/base/tokens.css). A badge is fully round, like a tag.
+ * --border-radius (src/base/tokens.css). A badge is fully round, like a tag,
+ * and a badge-square or badge-circle is as wide as it is tall at every size.
  *
  * Rendered with the built stylesheet in headless Chrome, with the default
  * theme's radius and with a theme twice as round, because -rounded and the
@@ -43,6 +44,7 @@ const ITEMS = [
       [`${cls} badge-rounded`, `<span class="${cls} badge-rounded" data-m>One</span>`, { xs: 8, sm: 9.4 }[s] ?? 12],
       [`${cls} badge-pill`, `<span class="${cls} badge-pill" data-m>One</span>`, ROUND],
       [`${cls} badge-circle`, `<span class="${cls} badge-circle" data-m>1</span>`, ROUND],
+      ...['square', 'circle'].map((shape) => [`${cls} badge-${shape} with an icon`, `<span class="${cls} badge-${shape}" data-m><svg width="16" height="16"></svg></span>`, shape === 'square' ? 8 : ROUND]),
     ];
   }),
   ['badge badge-square badge-rounded', '<span class="badge badge-square badge-rounded" data-m>1</span>', 12],
@@ -59,7 +61,7 @@ const ITEMS = [
 const body = ITEMS.map(([name, html]) => `<div data-item="${name}">${html}</div>`).join('\n');
 const READ = `JSON.stringify([...document.querySelectorAll('[data-item]')].map((item) => {
   const el = item.querySelector('[data-m]'), cs = getComputedStyle(el), r = el.getBoundingClientRect();
-  return [item.dataset.item, parseFloat(cs.borderTopLeftRadius), Math.min(r.width, r.height)];
+  return [item.dataset.item, parseFloat(cs.borderTopLeftRadius), Math.min(r.width, r.height), Math.max(r.width, r.height)];
 }))`;
 
 test('corners follow the role of a component', async (t) => {
@@ -71,7 +73,9 @@ test('corners follow the role of a component', async (t) => {
   const failures = [];
   for (const [theme, rows] of Object.entries(results)) {
     assert.equal(rows.length, ITEMS.length, 'every item rendered');
-    for (const [i, [name, radius, shortest]] of rows.entries()) {
+    for (const [i, [name, radius, shortest, longest]] of rows.entries()) {
+      if (/badge-(square|circle)/.test(name) && longest - shortest > 0.5) failures.push(`${theme}: ${name} is ${shortest} by ${longest}px, expected 1:1`);
+      if (/badge-(square|circle)/.test(name) && shortest < 17) failures.push(`${theme}: ${name} is only ${shortest}px`);
       const want = ITEMS[i][2];
       if (want === ROUND) {
         if (radius < shortest / 2) failures.push(`${theme}: ${name} has ${radius}px corners, expected fully round`);

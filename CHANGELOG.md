@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Badge: `badge-square` and `badge-circle` are 1:1 at every size.** With a size class, `badge-square` shrank to a dot of 2 to 12px, and one character in a `badge-circle` made an oval. Both are now at least as wide as they are tall, for a character or an icon. An empty badge is still a dot.
 - **Chat: `chat-end` reaches the right edge.** In a row wider than the message, the free space went to the avatar's column, so a sent message sat away from the edge, or near the left one. It now goes to the message's column, as in `chat-start`.
 
 ## [4.0.0-beta.2] - 2026-12-27
