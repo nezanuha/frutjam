@@ -94,3 +94,14 @@ test('an alert fills its row, and stays as wide as its text in a flex row, a toa
   for (const k of ['flex', 'toast']) assert.equal(m[k].width, m.fit.width, k);
   assert.ok(m.fit.width < 100);
 });
+
+test('an accordion title is 500, flush or not, and a class on the summary changes it', async (t) => {
+  const item = (k, cls = '') => `<details><summary class="${cls}" data-t="${k}">Title</summary><div class="accordion-content">Text</div></details>`;
+  const m = await render(t, `<div class="accordion">${item('plain')}${item('plain-heading', 'heading-md')}</div>
+    <div class="accordion accordion-flush">${item('flush')}${item('flush-normal', 'font-normal')}${item('flush-heading', 'heading-md')}</div>`);
+  if (!m) return;
+  assert.equal(m.plain.weight, '500');
+  assert.equal(m.flush.weight, '500');
+  assert.equal(m['flush-normal'].weight, '400');
+  for (const k of ['plain-heading', 'flush-heading']) assert.equal(m[k].weight, '600', k);
+});
