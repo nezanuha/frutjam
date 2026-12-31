@@ -46,3 +46,13 @@ test('typed text has weight 400', async (t) => {
   for (const k of ['medium', 'textarea-medium']) assert.equal(m[k].weight, '500', k);
   assert.equal(m.file.fileWeight, '500', 'the file button, like a btn');
 });
+
+test('a table is 14px, and text-base makes it 16px', async (t) => {
+  const body = (k) => `<thead><tr><th data-t="${k}-head">Name</th></tr></thead><tbody><tr><td data-t="${k}">Ada</td></tr></tbody>`;
+  const m = await render(t, `<table class="table">${body('plain')}</table><table class="table table-md">${body('md')}</table><table class="table text-base">${body('base')}</table>`);
+  if (!m) return;
+  assert.equal(m.plain.size, '14px');
+  assert.equal(m.md.size, '14px');
+  assert.equal(m.base.size, '16px');
+  assert.equal(m['plain-head'].size, '14px');
+});
