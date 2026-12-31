@@ -13,7 +13,7 @@
  * translated one (src/pages/[lang]/components/[slug].astro); links stay inside
  * the page's language.
  */
-import { getEntry, render } from 'astro:content';
+import { getCollection, getEntry, render } from 'astro:content';
 import Shell from '@/layouts/Shell.astro';
 import { fingerprint, skeleton } from '../../scripts/i18n-hash.mjs';
 import { lastCommitDate } from '@/lib/git-dates.mjs';
@@ -65,7 +65,9 @@ const outOfDate = Boolean(
 const updatedAt = lastCommitDate('docs', doc.id, 'mdx') ?? doc.data.updatedAt;
 const editUrl = `https://github.com/nezanuha/frutjam/edit/main/docs/src/content/docs/${doc.id}.mdx`;
 
-const related = (await Promise.all(doc.data.related.map((id) => getEntry('docs', `${lang}/${id}`)))).filter((d) => d !== undefined);
+// A new page is in English first: until it is translated, the other languages leave it out.
+const docsById = new Map((await getCollection('docs')).map((d) => [d.id, d]));
+const related = doc.data.related.map((id) => docsById.get(`${lang}/${id}`)).filter((d) => d !== undefined);
 const showCherry = ['components', 'blocks'].includes(category.slug);
 const arrow = (d: string) => `<svg class="size-4 rtl:-scale-x-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const BACK = arrow('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>');
