@@ -22,7 +22,7 @@ import DocTable from '@/components/DocTable.astro';
 
 Move a Frutjam 2.x project to 4.0 with one command: npx frutjam migrate rewrites renamed classes, utilities and CSS variables in HTML, templates, JSX, Vue, Svelte, Astro and CSS.
 
-4.0 is a clean break: a 2.x name that changed has no alias that keeps it working. Every rename is in one file that ships with the package, `rename-map.json`, and the codemod and the tables on this page are both made from it, so they cannot disagree. Changes to how components look, such as the new control sizes and palette, are not renames: they are listed in the [changelog](https://github.com/nezanuha/frutjam/blob/main/CHANGELOG.md).
+4.0 is a clean break: a 2.x name that changed has no alias that keeps it working. Every rename is in one file that ships with the package, `rename-map.json`, and the codemod and the tables on this page are both made from it, so they cannot disagree. Changes to how components look are not renames: the ones you are most likely to notice are under [What Looks Different](#what-looks-different), and all of them are in the [changelog](https://github.com/nezanuha/frutjam/blob/main/CHANGELOG.md).
 
 ## Upgrade in Four Steps
 
@@ -74,6 +74,24 @@ Nothing is guessed. The codemod leaves these as they are and lists them, with th
 | `--verbose` | Also lists the 2.x names found in prose |
 
 </DocTable>
+
+## What Looks Different
+
+The codemod changes names, not looks. After the upgrade the same markup looks different in these places. The last column gives the 2.x look back, on one element or, with a CSS variable, in a whole theme.
+
+<DocTable wrapper="overflow-x-auto" table="table table-sm">
+
+| What | 2.x | 4.0 | To keep the 2.x look |
+| --- | --- | --- | --- |
+| Corners of `card`, `table` and `menu` | 16px | 12px | `rounded-2xl`, or `--radius-box: 1rem` in the theme |
+| Corners of `popover-content` and `combobox-list` | 8px | 12px | `rounded-field` |
+| Corners of `modal-content` | 16px | 14px | `rounded-2xl`, or `--radius-overlay: 1rem` in the theme |
+| Top corners of `drawer-bottom` | 8px | 14px | `rounded-t-field` on `drawer-content` |
+| Corners of `badge` | 8px | fully round | `rounded-field`, or `badge-rounded` for soft corners |
+
+</DocTable>
+
+[Shapes](/docs/shapes#corners-by-role) has the corners of every role.
 
 ## Names 4.0 Reuses
 
@@ -392,7 +410,7 @@ A variable is public if someone would reasonably set it on one element; it is th
 | `--app-shell-header` | Header row height. |
 | `--app-shell-gutter` | Page gutter. |
 
-For theme authors: `--border-radius`, `--radius-field`, `--size-field-*`, `--text-field-*`, `--color-*`, `--elevation-*`, `--focus-ring-width`, `--focus-ring-offset`, `--disabled-opacity`, `--scheme-color`, `--heading-*`, `--body-size`, `--body-leading`, `--helper-size`, `--helper-leading`, `--caption-size`, `--caption-leading`.
+For theme authors: `--border-radius`, `--radius-field`, `--radius-box`, `--radius-overlay`, `--size-field-*`, `--text-field-*`, `--color-*`, `--elevation-*`, `--focus-ring-width`, `--focus-ring-offset`, `--disabled-opacity`, `--scheme-color`, `--heading-*`, `--body-size`, `--body-leading`, `--helper-size`, `--helper-leading`, `--caption-size`, `--caption-leading`.
 
 {/* /generated:public-variables */}
 
@@ -408,7 +426,7 @@ For theme authors: `--border-radius`, `--radius-field`, `--size-field-*`, `--tex
 - `input-rounded`, `tag-pill`: complete the shape set.
 - `surface-soft`, `surface-strong`: replace `surface-1` and `surface-2`.
 - `combobox`, `combobox-neutral`: root class, to carry `combobox-open` and the color; neutral completes the roles.
-- `rounded-field`: the theme's control radius (`--radius-field`), for use with rounded-* overrides.
+- `rounded-field`, `rounded-box`, `rounded-overlay`: the theme's corners for a control (`--radius-field`, 8px), a surface such as a card (`--radius-box`, 12px) and an overlay such as a modal (`--radius-overlay`, 14px).
 - `collapsible-open`, `drawer-open`, `swap-on`, `swap-off`, `swap-active`, `swap-indeterminate`, `tooltip-open`, `combobox-open`, `combobox-active`: state classes that were only selectors are now utilities: editors suggest them and they take the prefix.
 
 {/* /generated:additions */}

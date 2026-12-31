@@ -2806,12 +2806,12 @@
   ],
   "shapes": {
     "meaning": {
-      "square": "Looks like a square. On components with a natural width (btn, badge, input) it makes them 1:1 at every size, with the default corners. On 1:1 components (avatar, checkbox, radio) it gives the smallest corners, the theme's --border-radius.",
+      "square": "Looks like a square. On components with a natural width (btn, badge, input) it makes them 1:1 at every size, with the corners of a control (8px). On 1:1 components (avatar, checkbox, radio) it gives the smallest corners, the theme's --border-radius.",
       "circle": "A circle: 1:1 and fully round.",
       "pill": "Fully round ends at the natural width.",
-      "rounded": "Rounded corners, never fully round: 1.5× the component's default radius, at most 40% of its single-line height, never less than the default. On tag, whose default is the pill, it is the one shape with corners."
+      "rounded": "Rounded corners, never fully round: 1.5× the 8px of a control, at most 40% of the component's single-line height, never less than 8px. On tag, whose default is the pill, it is 6px."
     },
-    "values": "Default theme: --border-radius 4px, --radius-field 8px. Every value scales with the theme radius except the pill and the circle.",
+    "values": "Default theme: --border-radius 4px, --radius-field 8px, --radius-box 12px, --radius-overlay 14px. Every value scales with the theme radius except the pill and the circle.",
     "components": {
       "btn": {
         "default": "8px",
@@ -2827,7 +2827,7 @@
         "rounded": "12px; 11.2px at xs (new)"
       },
       "badge": {
-        "default": "8px",
+        "default": "round ends (was 8px)",
         "square": "1:1, 8px",
         "circle": "1:1, round",
         "pill": "round ends",
@@ -2875,7 +2875,7 @@
       "tag-square, tag-circle": "a tag holds text",
       "avatar-pill": "an avatar is 1:1"
     },
-    "override": "Tailwind's rounded-* overrides the radius of any component; rounded-field (new) is the theme's control radius."
+    "override": "Tailwind's rounded-* overrides the radius of any component; rounded-field, rounded-box and rounded-overlay (new) are the theme's corners for a control, a surface and an overlay."
   },
   "publicVariables": {
     "rule": "A variable is public if someone would reasonably set it on one element; it is then --{component}-{property}, documented, and stable. Theme slots (--color-{component}…, --radius-{component}) and theme tokens are public for theme authors. Everything else is --_{component}-{property}: private, may change in any release.",
@@ -2905,6 +2905,8 @@
     "themeTokens": [
       "--border-radius",
       "--radius-field",
+      "--radius-box",
+      "--radius-overlay",
       "--size-field-*",
       "--text-field-*",
       "--color-*",
@@ -2964,9 +2966,9 @@
       "why": "Root class, to carry combobox-open and the color; neutral completes the roles."
     },
     {
-      "name": "rounded-field",
+      "name": "rounded-field, rounded-box, rounded-overlay",
       "type": "utility",
-      "why": "The theme's control radius (--radius-field), for use with rounded-* overrides."
+      "why": "The theme's corners for a control (--radius-field, 8px), a surface such as a card (--radius-box, 12px) and an overlay such as a modal (--radius-overlay, 14px)."
     },
     {
       "name": "collapsible-open, drawer-open, swap-on, swap-off, swap-active, swap-indeterminate, tooltip-open, combobox-open, combobox-active",
