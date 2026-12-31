@@ -13,7 +13,7 @@ imageAlt: "타이포그래피 - Frutjam"
 createdAt: "2026-02-20T08:17:06.189826+00:00"
 updatedAt: "2026-07-13T09:55:52.442790+00:00"
 sourceHash: "4d694f4241c6"
-translationHash: "bfbbfaa5bc0f"
+translationHash: "6f2b47142e23"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -94,7 +94,7 @@ lg       → padding-inline: 4rem   (64px)
 <Snippet view="code">
 
 ```html
-<article class="wrapper-md py-10 prose prose-frutjam">
+<article class="wrapper-md py-10 rich-text">
   <h1>Article Title</h1>
   <p>Long-form content benefits from a narrower max-width for optimal line length.</p>
 </article>
@@ -162,78 +162,6 @@ Frutjam은 "자동" 크기 조정을 강제하지 않습니다. 대신 Tailwind�
 <p class="para-sm md:para-md lg:para-lg">
   Body text that stays comfortable on all devices.
 </p>
-```
-
-</Snippet>
-
-### 2\. 리치 텍스트(산문)
-
-Markdown 또는 CMS 콘텐츠를 렌더링할 때 `heading-lg`와 같은 클래스를 모든 태그에 수동으로 추가할 수는 없습니다. `prose-frutjam`은 공식 `@tailwindcss/typography` 플러그인을 Frutjam의 디자인 토큰과 연결하는 래퍼입니다. 따라서 스타일이 지정되지 않은 HTML 태그는 테마의 색상과 타이포그래피를 자동으로 상속합니다.
-
-#### 설정
-
-Tailwind v4 CSS에서 두 플러그인이 모두 활성화되어 있는지 확인하세요.
-
-<Snippet view="code">
-
-```css
-@import "tailwindcss";
-@plugin "frutjam";
-@plugin "@tailwindcss/typography";
-```
-
-</Snippet>
-
-#### 용법
-
-래퍼 요소에 `.prose` 및 `.prose-frutjam`을 모두 추가합니다. `.prose`는 타이포그래피 플러그인을 활성화합니다. `.prose-frutjam`은 Frutjam의 테마 토큰을 여기에 매핑합니다.
-
-<Snippet view="code">
-
-```html
-<article class="prose prose-frutjam max-w-none">
-  <h1>Article Title</h1>
-  <p>Body text, links, and lists all inherit Frutjam theme colors automatically.</p>
-  <ul>
-    <li>Links use your primary color</li>
-    <li>Blockquote borders use your primary color</li>
-    <li>Headings, body, and captions use semantic on-base colors</li>
-  </ul>
-</article>
-```
-
-</Snippet>
-
-#### 매핑되는 내용
-
-래퍼는 Frutjam 토큰을 사용하여 다음 산문 CSS 변수를 재정의합니다.
-
-<Snippet view="code">
-
-```css
-/* prose-frutjam maps these automatically */
-body text      → --color-body
-headings       → --color-on-base
-links          → --color-primary
-blockquotes    → --color-on-base  (text), --color-primary (border)
-bullets        → --color-neutral
-code           → --color-on-base
-captions       → --color-on-neutral
-```
-
-</Snippet>
-
-#### 다크 모드
-
-어두운 배경의 경우 `.prose-frutjam`과 함께 `.prose-invert`를 추가하세요. 반전 토큰도 Frutjam 색상에 매핑됩니다.
-
-<Snippet view="code">
-
-```html
-<article class="prose prose-frutjam prose-invert bg-neutral p-6 rounded-lg">
-  <h2>Dark Background Content</h2>
-  <p>Inverted tokens keep text legible on dark surfaces.</p>
-</article>
 ```
 
 </Snippet>

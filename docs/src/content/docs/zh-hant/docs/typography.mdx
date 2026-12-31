@@ -13,7 +13,7 @@ imageAlt: "版式 - Frutjam"
 createdAt: "2026-02-20T08:17:06.189826+00:00"
 updatedAt: "2026-07-13T09:55:52.442790+00:00"
 sourceHash: "4d694f4241c6"
-translationHash: "41c116b611e3"
+translationHash: "624d3950a054"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -94,7 +94,7 @@ lg       → padding-inline: 4rem   (64px)
 <Snippet view="code">
 
 ```html
-<article class="wrapper-md py-10 prose prose-frutjam">
+<article class="wrapper-md py-10 rich-text">
   <h1>Article Title</h1>
   <p>Long-form content benefits from a narrower max-width for optimal line length.</p>
 </article>
@@ -162,78 +162,6 @@ Frutjam 不會強迫「自動」調整大小。相反，它讓您可以使用 Ta
 <p class="para-sm md:para-md lg:para-lg">
   Body text that stays comfortable on all devices.
 </p>
-```
-
-</Snippet>
-
-### 2.富文本（散文）
-
-渲染 Markdown 或 CMS 內容時，您無法手動為每個標籤新增諸如 `heading-lg` 之類的類別。 `prose-frutjam` 是一個包裝器，它將官方 `@tailwindcss/typography` 外掛程式與 Frutjam 的設計令牌連接起來 - 因此無樣式的 HTML 標籤會自動繼承主題的顏色和版面配置。
-
-#### 設定
-
-確保這兩個插件在您的 Tailwind v4 CSS 中都處於活動狀態：
-
-<Snippet view="code">
-
-```css
-@import "tailwindcss";
-@plugin "frutjam";
-@plugin "@tailwindcss/typography";
-```
-
-</Snippet>
-
-#### 用法
-
-將 `.prose` 和 `.prose-frutjam` 加入包裝元素中。 `.prose` 啟動版式外掛程式； `.prose-frutjam` 將 Frutjam 的主題標記對應到它上面。
-
-<Snippet view="code">
-
-```html
-<article class="prose prose-frutjam max-w-none">
-  <h1>Article Title</h1>
-  <p>Body text, links, and lists all inherit Frutjam theme colors automatically.</p>
-  <ul>
-    <li>Links use your primary color</li>
-    <li>Blockquote borders use your primary color</li>
-    <li>Headings, body, and captions use semantic on-base colors</li>
-  </ul>
-</article>
-```
-
-</Snippet>
-
-#### 映射什麼
-
-包裝器使用 Frutjam 標記覆蓋以下散文 CSS 變數：
-
-<Snippet view="code">
-
-```css
-/* prose-frutjam maps these automatically */
-body text      → --color-body
-headings       → --color-on-base
-links          → --color-primary
-blockquotes    → --color-on-base  (text), --color-primary (border)
-bullets        → --color-neutral
-code           → --color-on-base
-captions       → --color-on-neutral
-```
-
-</Snippet>
-
-#### 深色模式
-
-新增 `.prose-invert` 與 `.prose-frutjam` 一起用於深色背景 - 反轉標記也對應到 Frutjam 顏色。
-
-<Snippet view="code">
-
-```html
-<article class="prose prose-frutjam prose-invert bg-neutral p-6 rounded-lg">
-  <h2>Dark Background Content</h2>
-  <p>Inverted tokens keep text legible on dark surfaces.</p>
-</article>
 ```
 
 </Snippet>

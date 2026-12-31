@@ -39,7 +39,7 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap(e =>
 const components = readdirSync(join(ROOT, "src", "components"))
 const FAMILIES = [
   ...components.map(n => n === "button" ? "btn" : n),
-  "rate", "tab", "step", "stats", "heading", "para", "wrapper", "prose-frutjam",
+  "rate", "tab", "step", "stats", "heading", "para", "wrapper",
 ]
 const COLORS = ["base", "on-base", "neutral", "on-neutral", "primary", "on-primary", "secondary", "on-secondary",
   "accent", "on-accent", "info", "on-info", "success", "on-success", "warning", "on-warning", "error", "on-error", "body",
@@ -91,7 +91,7 @@ const NOT_FRUTJAM = {
 const escapeClass = (cls) => cls.replace(/[^\w-]/g, ch => "\\" + ch)
 
 // Names 4.0 renamed or removed (packages/migrate/rename-map.json).
-const OLD = new Set(expandMap().filter(e => e.type !== "css-variable" && e.action !== "internal").map(e => e.old))
+const OLD = new Set(expandMap().filter(e => !["css-variable", "variant"].includes(e.type) && e.action !== "internal").map(e => e.old))
 // The migration guide quotes every one of them.
 const MIGRATION_GUIDE = "docs/src/content/docs/en/docs/migration.mdx"
 // Translations that are stale (docs/scripts/i18n-status.mjs): the English page

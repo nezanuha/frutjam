@@ -13,7 +13,7 @@ imageAlt: "Typografia - Frutjam"
 createdAt: "2026-02-20T08:17:06.189826+00:00"
 updatedAt: "2026-07-13T09:55:52.442790+00:00"
 sourceHash: "4d694f4241c6"
-translationHash: "6e1ad60d657e"
+translationHash: "1023275b4f15"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -94,7 +94,7 @@ Użyj `.wrapper-md`, aby uzyskać czytelny układ artykułów lub postów na blo
 <Snippet view="code">
 
 ```html
-<article class="wrapper-md py-10 prose prose-frutjam">
+<article class="wrapper-md py-10 rich-text">
   <h1>Article Title</h1>
   <p>Long-form content benefits from a narrower max-width for optimal line length.</p>
 </article>
@@ -162,78 +162,6 @@ Zawsze najpierw określ rozmiar swojego telefonu komórkowego (klasa bazowa), a 
 <p class="para-sm md:para-md lg:para-lg">
   Body text that stays comfortable on all devices.
 </p>
-```
-
-</Snippet>
-
-### 2\. Tekst bogaty (proza)
-
-Podczas renderowania treści Markdown lub CMS nie można ręcznie dodawać klas takich jak `heading-lg` do każdego tagu. `prose-frutjam` to opakowanie, które łączy oficjalną wtyczkę `@tailwindcss/typography` z tokenami projektowymi Frutjam — dzięki czemu tagi HTML bez stylu automatycznie dziedziczą kolory i typografię motywu.
-
-#### Organizować coś
-
-Upewnij się, że obie wtyczki są aktywne w CSS Tailwind v4:
-
-<Snippet view="code">
-
-```css
-@import "tailwindcss";
-@plugin "frutjam";
-@plugin "@tailwindcss/typography";
-```
-
-</Snippet>
-
-#### Stosowanie
-
-Dodaj zarówno `.prose`, jak i `.prose-frutjam` do elementu opakowania. `.prose` aktywuje wtyczkę typograficzną; `.prose-frutjam` mapuje na nim tokeny tematyczne Frutjama.
-
-<Snippet view="code">
-
-```html
-<article class="prose prose-frutjam max-w-none">
-  <h1>Article Title</h1>
-  <p>Body text, links, and lists all inherit Frutjam theme colors automatically.</p>
-  <ul>
-    <li>Links use your primary color</li>
-    <li>Blockquote borders use your primary color</li>
-    <li>Headings, body, and captions use semantic on-base colors</li>
-  </ul>
-</article>
-```
-
-</Snippet>
-
-#### Co zostaje zmapowane
-
-Opakowanie zastępuje następujące zmienne CSS prozy za pomocą tokenów Frutjam:
-
-<Snippet view="code">
-
-```css
-/* prose-frutjam maps these automatically */
-body text      → --color-body
-headings       → --color-on-base
-links          → --color-primary
-blockquotes    → --color-on-base  (text), --color-primary (border)
-bullets        → --color-neutral
-code           → --color-on-base
-captions       → --color-on-neutral
-```
-
-</Snippet>
-
-#### Tryb ciemny
-
-Dodaj `.prose-invert` wraz z `.prose-frutjam`, aby uzyskać ciemne tła — tokeny odwracania są również mapowane na kolory Frutjam.
-
-<Snippet view="code">
-
-```html
-<article class="prose prose-frutjam prose-invert bg-neutral p-6 rounded-lg">
-  <h2>Dark Background Content</h2>
-  <p>Inverted tokens keep text legible on dark surfaces.</p>
-</article>
 ```
 
 </Snippet>

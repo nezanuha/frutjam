@@ -80,6 +80,26 @@ test("a second pass over migrated files changes nothing", () => {
   }
 })
 
+test("prose-frutjam: the typography plugin's classes beside it follow it, and plain prose stays", () => {
+  const cases = [
+    ["prose prose-frutjam", "max-w-prose rich-text"],
+    ["prose-frutjam prose", "rich-text max-w-prose"],
+    ["prose prose-frutjam max-w-none", "rich-text max-w-none"],
+    ["prose prose-zinc prose-base prose-frutjam", "max-w-prose rich-text"],
+    ["prose prose-zinc max-w-3xl prose-frutjam", "max-w-3xl rich-text"],
+    ["prose prose-frutjam prose-sm md:prose-lg", "max-w-prose rich-text rich-text-sm md:rich-text-lg"],
+    ["prose prose-frutjam prose-xl dark:prose-invert prose-a:underline", "max-w-prose rich-text prose-xl dark:prose-invert prose-a:underline", "prose-xl", "dark:prose-invert", "prose-a:underline"],
+    ["prose prose-zinc prose-lg prose-invert prose-a:underline", "prose prose-zinc prose-lg prose-invert prose-a:underline"],
+  ]
+  for (const [before, after, ...flagged] of cases) {
+    const r = migrateText(`<article class="${before}"></article>`, "a.html", buildRules({ from2x: true }))
+    assert.equal(r.output, `<article class="${after}"></article>`)
+    assert.deepEqual(r.findings.map((f) => f.old), flagged, before)
+  }
+  const prefixed = migrateText('<article class="prose fj-prose-frutjam prose-lg"></article><div class="prose prose-frutjam"></div>', "a.html", buildRules({ from2x: true, prefix: "fj" }))
+  assert.equal(prefixed.output, '<article class="max-w-prose fj-rich-text fj-rich-text-lg"></article><div class="prose prose-frutjam"></div>')
+})
+
 test("CRLF files keep their line endings", () => {
   for (const { path, rel } of fixtures) {
     const crlf = (text) => text.replace(/\r?\n/g, "\r\n")

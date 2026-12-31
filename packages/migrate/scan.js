@@ -154,7 +154,7 @@ export class FileScan {
     while (a > 0 && (s[a - 1] === " " || s[a - 1] === "\t")) a--
     if (a < start) start = a
     else while (end < s.length && (s[end] === " " || s[end] === "\t")) end++
-    this.edits.push({ start, end, text: "" })
+    this.edits.push({ start, end, text: "", token: t.start })
     this.changes.push({ pos: t.start, from: t.text, to: "", ...(moved && { moved }), family: entry?.family, check: entry?.check !== false })
   }
 
@@ -165,6 +165,12 @@ export class FileScan {
     let out = ""
     let at = 0
     for (const e of edits) {
+      // Two classes taken out side by side share the space between them. The
+      // first was at the start of the list, so the second takes the space after.
+      if (e.start < at && e.token >= at) {
+        e.start = e.token
+        while (/[ \t]/.test(this.src[e.end] ?? "")) e.end++
+      }
       if (e.start < at) {
         this.findings.push({ pos: e.start, action: "internal", check: false, old: this.src.slice(e.start, e.end), message: "two rewrites touch the same text; the second was skipped" })
         continue
@@ -185,7 +191,8 @@ export class FileScan {
 
   /** The map entry a token names, or null. */
   match(p) {
-    const { utilities, classes, prefix } = this.rules
+    const { utilities, classes, variants, prefix } = this.rules
+    for (const v of p.variants) if (variants.has(v)) return { entry: variants.get(v), prefix: "" }
     const u = utilities.get(p.base)
     if (u) return { entry: u, prefix: "" }
     if (p.modifier) return null
@@ -196,6 +203,12 @@ export class FileScan {
     }
     const c = classes.get(p.base)
     return c ? { entry: c, prefix: "" } : null
+  }
+
+  /** match() where the element is not known: names that depend on it are left out. */
+  matchAlone(p) {
+    const m = this.match(p)
+    return m && !m.entry.context?.requires ? m : null
   }
 
   /** The action for this use of the entry, after its context. */
@@ -211,18 +224,21 @@ export class FileScan {
     if (ctx?.variant) {
       if (p.variants.includes(ctx.variant)) fallback()
     } else if (ctx?.requires) {
-      if (!bares?.has(ctx.requires)) fallback()
+      if (![ctx.requires].flat().some((name) => bares?.has(name))) fallback()
+      else if (ctx.unless && [...bares].some((name) => name.startsWith("=" + ctx.unless))) action = "remove"
     }
     return { action, check: check !== false, message }
   }
 
-  /** Frutjam class names (prefix taken off) among a list of token texts. */
+  /** Frutjam class names (prefix taken off) among a list of token texts, and every name as "=name". */
   baresOf(texts) {
     const { prefix } = this.rules
     const out = new Set()
     for (const text of texts) {
       const p = parseToken(text)
       if (!p) continue
+      // Every name, whoever it belongs to, for a condition on another library's class.
+      out.add("=" + p.base)
       if (!prefix) out.add(p.base)
       else if (p.base.startsWith(prefix)) out.add(p.base.slice(prefix.length))
     }
@@ -256,10 +272,14 @@ export class FileScan {
     if (!m) return
     const { entry } = m
     const d = this.decide(entry, p, bares)
-    const out = (base) => formatToken({ ...p, base: m.prefix + base })
+    // A name that was never prefixed can become a Frutjam class, which is.
+    const newPrefix = entry.newType === "class" ? this.rules.prefix : m.prefix
+    const out = (base) => formatToken({ ...p, base: newPrefix + base })
     const flag = (message = d.message, check = d.check) =>
       this.note(t.start, { action: "flag", check, old: t.text, new: entry.new && out(entry.new), message, family: entry.family })
-    if (d.action === "rewrite") {
+    if (d.action === "rewrite" && entry.markupOnly && where === "selector") {
+      flag()
+    } else if (d.action === "rewrite") {
       const text = out(entry.new)
       this.replace(t.start, t.end, escape ? escape(text) : text, entry)
     } else if (d.action === "remove") {
@@ -280,7 +300,7 @@ export class FileScan {
     const re = new RegExp(`^${t.pattern.split("*").map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".+")}$`)
     const { prefix } = this.rules
     const hits = []
-    for (const [name, entry] of this.rules.utilities) if (entry.check && re.test(name)) hits.push(name)
+    for (const [name, entry] of this.rules.utilities) if (entry.check && !entry.context?.requires && re.test(name)) hits.push(name)
     for (const [name, entry] of this.rules.classes) if (entry.check && re.test(prefix + name)) hits.push(prefix + name)
     if (!hits.length) return
     const more = hits.length > 3 ? ` (and ${hits.length - 3} more)` : ""
@@ -288,7 +308,7 @@ export class FileScan {
   }
 
   prose(t, p) {
-    const m = this.match(p)
+    const m = this.matchAlone(p)
     const v = this.rules.vars.get(t.text)
     const entry = m?.entry ?? v
     if (!entry || entry.check === false) return
@@ -885,7 +905,7 @@ export class FileScan {
     if (words.some((w) => !/^[\w!@][\w:!@[\]\/.%-]*$/.test(w[0]) || PROSE_WORDS.has(w[0].toLowerCase()))) return
     for (const w of words) {
       const p = parseToken(w[0])
-      const m = p && this.match(p)
+      const m = p && this.matchAlone(p)
       if (!m || m.entry.check === false) continue
       const now = m.entry.new ? formatToken({ ...p, base: m.prefix + m.entry.new }) : null
       this.note(a + w.index, { action: "string", check: false, old: w[0], new: now, family: m.entry.family, message: "In a string that may be a class list: left unchanged. If it is one, change it by hand." })
@@ -1164,7 +1184,7 @@ export class FileScan {
   /** A class in a CSS module is a local name (styles.rate), not Frutjam's. */
   moduleName(t) {
     const p = parseToken(t.text)
-    const m = p && this.match(p)
+    const m = p && this.matchAlone(p)
     if (!m || m.entry.check === false) return
     const now = m.entry.new ? formatToken({ ...p, base: m.prefix + m.entry.new }) : null
     this.note(t.start, { action: "string", check: false, old: t.text, new: now, family: m.entry.family, message: "A class in a CSS module is a local name: left unchanged. If it styles the Frutjam class, write it as :global(.name) with the 4.0 name." })

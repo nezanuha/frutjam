@@ -65,7 +65,7 @@ function contextNote(entry) {
   const ctx = entry.context
   const notes = []
   if (ctx?.variant) notes.push(`with ${code(ctx.variant + ":")} it is reported, not rewritten`)
-  if (ctx?.requires) notes.push(`only on an element that also has ${code(ctx.requires)}`)
+  if (ctx?.requires) notes.push(`only on an element that also has ${[ctx.requires].flat().map(code).join(" or ")}`)
   if (ctx?.unprefixed?.requires) notes.push(`only next to ${code(ctx.unprefixed.requires)}; on its own it is Tailwind's and is reported`)
   for (const [key, values] of Object.entries(entry.except ?? {})) notes.push(`${code(`{${key}}`)} here is every value but ${values.map(code).join(", ")}`)
   if (entry.onlyFrom2x) notes.push(`${entry.action === "flag" ? "reported" : "rewritten"} only in a 2.x project (see above)`)
@@ -109,7 +109,7 @@ function reusedNames(map) {
   const rows = []
   for (const family of map.families) {
     for (const e of family.entries) {
-      if (!(e.onlyFrom2x ?? family.onlyFrom2x) || e.action === "internal") continue
+      if (!(e.onlyFrom2x ?? family.onlyFrom2x) || e.action === "internal" || e.reused === false) continue
       rows.push([code(escapeCode(e.old)), replacement(e), sentence(prose(e.why))])
     }
   }
