@@ -97,7 +97,7 @@ async function evaluate(dir, file, port, expression, { states, force = '[data-pr
     const { nodeIds } = await send('DOM.querySelectorAll', { nodeId: root.nodeId, selector: force });
     const out = {};
     for (const [name, pseudo] of Object.entries(states)) {
-      for (const nodeId of nodeIds) await send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: pseudo });
+      await Promise.all(nodeIds.map((nodeId) => send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: pseudo })));
       out[name] = await run(`globalThis.__state = ${JSON.stringify(name)};\n${expression}`);
     }
     return out;
