@@ -96,6 +96,7 @@ The codemod changes names, not looks. After the upgrade the same markup looks di
 | Text in a `table` | 16px | 14px, like `table-md` | `text-base` |
 | Text typed in `input` and `textarea` | Weight 500 | Weight 400 | `font-medium` |
 | Steps `50` to `950` of a role color | Shares of white and black, so they shifted with the color | A fixed lightness for each step, the same for every color: see [Colors](/docs/colors#color-scale-50950) | Set the steps you use in the theme, such as `--color-primary-100: color-mix(in oklch, white 65%, var(--color-primary))` |
+| Articles in `prose prose-frutjam` | The typography plugin's sizes and spacing | `rich-text`, with its own | See [both side by side](#prose-frutjam-and-rich-text-side-by-side) |
 | Layer of `header` | `z-index` 999 | 40, under Tailwind's `z-50` | `z-999`, or `--z-header: 999` in the theme |
 | Transitions | 75 to 350ms | 120, 200 or 300ms by role, and none with reduced motion | `--motion-fast`, `--motion-medium` and `--motion-slow` in the theme: see [Motion](/docs/themes#motion) |
 
@@ -231,6 +232,100 @@ The row becomes `header-content`, and each group goes in the slot it belongs to:
 
 To keep the 2.x look of a link, leave its `link link-xs link-hover` classes on it and change only the list.
 
+## prose-frutjam and rich-text, Side by Side
+
+`prose-frutjam` put Frutjam's colors on Tailwind's typography plugin. [`rich-text`](/components/rich-text) takes its place and needs no plugin, and **the text will look different**: it has sizes and spacing of its own, those of Frutjam's headings and paragraphs. The codemod renames the classes. Look at an article or two afterwards.
+
+2.x:
+
+<Snippet view="code">
+
+```html
+<article class="prose prose-frutjam dark:prose-invert">
+  <h1>Watering Fruit Trees</h1>
+  <p>Young trees need water <strong>every week</strong> in their first summer.</p>
+</article>
+```
+
+</Snippet>
+
+4.0:
+
+<Snippet view="code">
+
+```html
+<article class="rich-text max-w-prose">
+  <h1>Watering Fruit Trees</h1>
+  <p>Young trees need water <strong>every week</strong> in their first summer.</p>
+</article>
+```
+
+</Snippet>
+
+The same article with each, 2.x first:
+
+<div class="grid gap-4 sm:grid-cols-2 items-start mb-8">
+  <figure>
+    <img src="/media/docs/prose-frutjam-light.webp" alt="The article in 2.x: an extra bold title, gray text, wide gaps, and a quote in bold italics with quotation marks and a line in the primary color" width="880" height="1556" loading="lazy" class="w-full h-auto rounded-box border border-line dark:hidden" />
+    <img src="/media/docs/prose-frutjam-dark.webp" alt="The article in 2.x on a dark page: an extra bold title, gray text, wide gaps, and a quote in bold italics with quotation marks and a line in the primary color" width="880" height="1556" loading="lazy" class="w-full h-auto rounded-box border border-line hidden dark:block" />
+    <figcaption class="para-caption mt-2">2.x: prose prose-frutjam</figcaption>
+  </figure>
+  <figure>
+    <img src="/media/docs/rich-text-light.webp" alt="The article in 4.0: a semibold title, darker text, larger section headings closer to their text, and an upright quote with a gray line" width="880" height="1378" loading="lazy" class="w-full h-auto rounded-box border border-line dark:hidden" />
+    <img src="/media/docs/rich-text-dark.webp" alt="The article in 4.0 on a dark page: a semibold title, brighter text, larger section headings closer to their text, and an upright quote with a gray line" width="880" height="1378" loading="lazy" class="w-full h-auto rounded-box border border-line hidden dark:block" />
+    <figcaption class="para-caption mt-2">4.0: rich-text max-w-prose</figcaption>
+  </figure>
+</div>
+
+| What | `prose prose-frutjam` | `rich-text` |
+| --- | --- | --- |
+| Text | 16px on 28px lines | 16px on 25.6px lines, in a stronger color |
+| Space between paragraphs | 20px | 16px |
+| `h1` | 36px, weight 800 | 36px, weight 600 |
+| `h2` | 24px, weight 700 | 30px, weight 600 |
+| `h3` | 20px, weight 600 | 24px, weight 600 |
+| Quote | Italic, weight 500, in quotation marks, with a primary line | Upright, weight 400, with a gray line |
+| Inline code | Weight 600 | Weight 400 |
+| Elements with a class of their own | Styled as well | Left alone |
+| Width | 65 characters | None: `max-w-prose` sets it |
+
+What else changes with it:
+
+- **Sizes.** `prose-sm` and `prose-lg` are `rich-text-sm` (14px) and `rich-text-lg` (18px). There is nothing above 18px, so the codemod lists `prose-xl` and `prose-2xl` for you to decide.
+- **Dark pages.** `rich-text` follows the theme, so `dark:prose-invert` can go. For a dark section in a light page, put `data-theme="dark"` on the section.
+- **One element's look.** `prose-headings:`, `prose-a:` and the like have no counterpart. Write a rule for the element, such as `.rich-text h2`, or give the element a class.
+- **Opting out.** Inside `rich-text`, `not-prose` is `not-rich-text`.
+
+Plain `prose`, without `prose-frutjam`, is the plugin's own class, and nothing about it changes. To keep the 2.x look, stay on it, take `prose-frutjam` out and give the plugin your theme's colors in your stylesheet:
+
+<Snippet view="code">
+
+```css
+.prose {
+  --tw-prose-body: var(--color-body);
+  --tw-prose-headings: var(--color-on-base);
+  --tw-prose-bold: var(--color-on-base);
+  --tw-prose-links: var(--color-primary);
+  --tw-prose-bullets: var(--color-neutral);
+  --tw-prose-counters: var(--color-neutral);
+  --tw-prose-quotes: var(--color-on-base);
+  --tw-prose-quote-borders: var(--color-primary);
+  --tw-prose-code: var(--color-on-base);
+  --tw-prose-pre-code: var(--color-on-base);
+  --tw-prose-pre-bg: var(--color-base-soft);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-th-borders: var(--color-line);
+  --tw-prose-td-borders: var(--color-line);
+}
+
+.prose code::before,
+.prose code::after {
+  content: none;
+}
+```
+
+</Snippet>
+
 ## Names 4.0 Reuses
 
 These 2.x names are also valid in 4.0, with another meaning, so they are rewritten only when the project is on 2.x or `--from 2` is given. `text-base` is Tailwind's 1rem font size again (use `text-on-base` for the default text color), the `neutral-{step}` utilities are Tailwind's gray palette (the themed grays are `base-{step}`, see [Colors](/docs/colors#base-steps-and-tailwinds-grays)), and the `-rounded` shapes mean the same on every component (see [Shapes](/docs/shapes)).
@@ -320,6 +415,22 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 | `navbar-middle` | reported for you to check | `menu` for a vertical list, or `sidebar-nav` in a sidebar. |
 | `navbar-bottom` | reported for you to check | `menu` for a vertical list, or `sidebar-nav` in a sidebar. |
 | `navbar-list` | reported for you to check | A plain list with Tailwind's `flex gap-1`, and `nav-link` on each link. |
+
+### Rich text: prose-frutjam
+
+| 2.x | 4.0 | Notes |
+| --- | --- | --- |
+| `prose-frutjam` | `rich-text` | It recolored Tailwind's typography plugin. rich-text needs no plugin and has its own sizes and spacing. |
+| `prose` | `max-w-prose` | Only on an element that also has `prose-frutjam`. prose also held the column to 65 characters: max-w-prose keeps that. Where the element has a max-w-* of its own, prose is taken out. |
+| `prose-{proseSize}` | `rich-text-{proseSize}` | Only on an element that also has `prose-frutjam`. The same two sizes: 14px and 18px. |
+| `prose-base` | removed: the codemod deletes it | Only on an element that also has `prose-frutjam`. 16px is the default size of rich-text. |
+| `prose-{proseGray}` | removed: the codemod deletes it | Only on an element that also has `prose-frutjam`. prose-frutjam set the colors, so it had no effect. |
+| `prose-invert` | reported for you to check | Only on an element that also has `prose-frutjam` or `rich-text`. rich-text follows the theme it is in. |
+| `prose-{proseBig}` | reported for you to check | Only on an element that also has `prose-frutjam` or `rich-text`. rich-text has two sizes beside the default, 14px and 18px. |
+| `prose-{proseElement}` | reported for you to check | Only on an element that also has `prose-frutjam` or `rich-text`. rich-text styles the elements itself. |
+| `not-prose` | `not-rich-text`, reported for you to change | Reported only in a 2.x project (see above). The same switch, for rich-text. |
+
+`{proseSize}`: sm, lg. `{proseGray}`: gray, slate, zinc, neutral, stone. `{proseBig}`: xl, 2xl. `{proseElement}`: headings, lead, h1, h2, h3, h4, h5, h6, p, a, blockquote, figure, figcaption, strong, em, kbd, code, pre, ol, ul, li, dl, dt, dd, table, thead, tr, th, td, img, picture, video, hr.
 
 ### Duplicates, no-ops and stray names
 

@@ -42,7 +42,7 @@ const CASES = [
   { reset: false, root: "#app" },
   { classicTheme: true },
   { exclude: "checkbox, table" },
-  { include: "button, radio, typography", prefix: "ui" },
+  { include: "button, radio, rich-text", prefix: "ui" },
 ]
 
 for (const options of CASES) {

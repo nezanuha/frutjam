@@ -8,11 +8,6 @@ const __dir = dirname(__filename)
 const srcDir = join(__dir, "src")
 const VERSION = JSON.parse(readFileSync(join(__dir, "package.json"), "utf8")).version
 
-// ── Keys that must be injected after Tailwind processes layers ───────────────
-// These files conflict with @layer utilities from Tailwind plugins (e.g. typography),
-// so they are injected via OnceExit into @layer utilities (or root if not found).
-const LATE_INJECT = new Set(['typography'])
-
 // ── Registry (built once at startup, not per build) ──────────────────────────
 
 function buildRegistry() {
@@ -183,8 +178,6 @@ function buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic
     const excludeSet = new Set(exclude)
     keys = keys.filter(k => !excludeSet.has(k))
   }
-  // LATE_INJECT keys are handled separately via OnceExit — skip them here
-  keys = keys.filter(k => !LATE_INJECT.has(k))
 
   // Base layer (full with reboot, or core without)
   const baseFiles = reset ? BASE_FULL : BASE_CORE
@@ -235,22 +228,6 @@ function buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic
     .join('\n')
 
   return { css, utilMap, textColorOverrides }
-}
-
-function buildLateCSS(prefix, include, exclude, utilMap = new Map()) {
-  let keys = [...LATE_INJECT].filter(k => REGISTRY[k])
-  if (include.length > 0) {
-    keys = keys.filter(k => include.includes(k))
-  } else if (exclude.length > 0) {
-    const excludeSet = new Set(exclude)
-    keys = keys.filter(k => !excludeSet.has(k))
-  }
-  if (keys.length === 0) return ""
-  const raw = keys
-    .map(k => resolveImports(readFile(REGISTRY[k]), dirname(REGISTRY[k])))
-    .join("\n")
-  const css = resolveCopy(raw, utilMap)
-  return applyPrefix(css, prefix)
 }
 
 // ── Plugin ───────────────────────────────────────────────────────────────────
@@ -307,10 +284,9 @@ export default function frutjam(options = {}) {
       const exclude      = parseList(merged.exclude)
       const classic      = merged.classicTheme === true || merged.classicTheme === "true"
 
-      const { css, utilMap, textColorOverrides } = buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic)
+      const { css, textColorOverrides } = buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic)
       root.append(postcss.parse(css).nodes)
-      _lateCss = buildLateCSS(prefix, include, exclude, utilMap)
-      if (textColorOverrides) _lateCss += '\n' + textColorOverrides
+      _lateCss = textColorOverrides
       if (logs) {
         const d = "\x1b[2m", r = "\x1b[0m"
         const badge = "\x1b[46m\x1b[30m frutjam \x1b[0m"

@@ -20,7 +20,7 @@ import DocTable from '@/components/DocTable.astro';
 
 Frutjam's CSS-only typography system. Semantic HTML text scaling with Tailwind CSS v4, WCAG accessible, no JavaScript required. Works with Django, HTMX, Laravel, React, and any framework.
 
-Frutjam's CSS-only typography system for Tailwind CSS v4. Semantic heading and paragraph scale, responsive layout utilities, and prose integration, no JavaScript required, WCAG AA accessible. Works with Django, HTMX, Laravel, React, and any stack.
+Frutjam's CSS-only typography system for Tailwind CSS v4. Semantic heading and paragraph scale, responsive layout utilities, and rich text for Markdown and CMS content, no JavaScript required, WCAG AA accessible. Works with Django, HTMX, Laravel, React, and any stack.
 
 ## Layout
 
@@ -92,7 +92,7 @@ Use `.wrapper-md` for readable article or blog post layouts.
 <Snippet view="code">
 
 ```html
-<article class="wrapper-md py-10 prose prose-frutjam">
+<article class="wrapper-md py-10 rich-text">
   <h1>Article Title</h1>
   <p>Long-form content benefits from a narrower max-width for optimal line length.</p>
 </article>
@@ -209,74 +209,23 @@ Always define your mobile size first (the base class), then use prefixes like `m
 
 </Snippet>
 
-### 2\. Rich Text (Prose)
+### 2\. Rich Text
 
-When rendering Markdown or CMS content, you can't manually add classes like `heading-lg` to every tag. `prose-frutjam` is a wrapper that bridges the official `@tailwindcss/typography` plugin with Frutjam's design tokens, so unstyled HTML tags automatically inherit your theme's colors and typography.
+When you render Markdown or CMS content, you can't put a class like `heading-lg` on every tag. Put [`rich-text`](/components/rich-text) on the element around it instead: the headings, paragraphs, links, lists, code, quotes and tables inside take Frutjam's sizes, colors and spacing, and follow the theme, light or dark. It needs no typography plugin.
 
-#### Setup
-
-Ensure both plugins are active in your Tailwind v4 CSS:
-
-<Snippet view="code">
-
-```css
-@import "tailwindcss";
-@plugin "frutjam";
-@plugin "@tailwindcss/typography";
-```
-
-</Snippet>
-
-#### Usage
-
-Add both `.prose` and `.prose-frutjam` to the wrapper element. `.prose` activates the typography plugin; `.prose-frutjam` maps Frutjam's theme tokens onto it.
-
-<Snippet view="code">
+<Snippet>
 
 ```html
-<article class="prose prose-frutjam max-w-none">
-  <h1>Article Title</h1>
-  <p>Body text, links, and lists all inherit Frutjam theme colors automatically.</p>
+<article class="rich-text max-w-prose">
+  <h1>Watering Fruit Trees</h1>
+  <p>A young tree needs <strong>20 liters a week</strong> in summer, more in sandy soil. See <a href="#">the planting guide</a> for the first year.</p>
   <ul>
-    <li>Links use your primary color</li>
-    <li>Blockquote borders use your primary color</li>
-    <li>Headings, body, and captions use semantic on-base colors</li>
+    <li>Water early in the morning.</li>
+    <li>Keep the trunk dry.</li>
   </ul>
 </article>
 ```
 
 </Snippet>
 
-#### What Gets Mapped
-
-The wrapper overrides the following prose CSS variables with Frutjam tokens:
-
-<Snippet view="code">
-
-```css
-/* prose-frutjam maps these automatically */
-body text      → --color-body
-headings       → --color-on-base
-links          → --color-primary
-blockquotes    → --color-on-base  (text), --color-primary (border)
-bullets        → --color-neutral
-code           → --color-on-base
-captions       → --color-on-neutral
-```
-
-</Snippet>
-
-#### Dark Mode
-
-Add `.prose-invert` alongside `.prose-frutjam` for dark backgrounds, invert tokens are also mapped to Frutjam colors.
-
-<Snippet view="code">
-
-```html
-<article class="prose prose-frutjam prose-invert bg-neutral p-6 rounded-lg">
-  <h2>Dark Background Content</h2>
-  <p>Inverted tokens keep text legible on dark surfaces.</p>
-</article>
-```
-
-</Snippet>
+`rich-text` sets no width. `max-w-prose` keeps the lines short enough to read with ease, and without it the text fills its container. Coming from `prose prose-frutjam`? The [migration guide](/docs/migration#prose-frutjam-and-rich-text-side-by-side) shows both side by side.

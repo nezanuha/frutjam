@@ -6,16 +6,23 @@
   "fields": {
     "old": "Name or pattern; {placeholders} expand from sets.",
     "new": "Replacement, or null.",
-    "type": "class (a Frutjam component class: takes the plugin prefix, e.g. fj-), utility (generated from theme keys: never prefixed), css-variable.",
+    "type": "class (a Frutjam component class: takes the plugin prefix, e.g. fj-), utility (generated from theme keys: never prefixed), css-variable, variant (a Tailwind variant, as in prose-headings:underline).",
     "action": "rewrite: replace. remove: delete the class. hoist: move to the container (see entry). flag: report file:line and message, change nothing. internal: renamed in Frutjam's source only; user files are not touched.",
     "check": "true: --check fails while the old name remains. false: informational (a behavior change, or a name that is most likely Tailwind's); never fails --check.",
     "onlyFrom2x": "The old name is still valid in 4.0 with another meaning. The entry runs only when the project is migrating from 2.x (frutjam 2.x in the lockfile or package.json, or --from 2); on a 4.x project it is skipped, so a second run never rewrites a 4.0 class.",
     "released": "2.x: shipped in a release. 4.0-dev: only on the v3 branch before 4.0.",
-    "context": "variant: a Tailwind variant on the token changes the action. requires: a class that must be on the same element (or the same style attribute's element), otherwise the given action. unprefixed: applies only when no prefix is configured.",
+    "context": "variant: a Tailwind variant on the token changes the action. requires: a class that must be on the same element (or the same style attribute's element), otherwise the given action; a list means any of them. unless: with requires, a class that starts like this on the element turns the rewrite into a removal. unprefixed: applies only when no prefix is configured.",
+    "newType": "class: the replacement is a Frutjam class and takes the plugin prefix, although the old name was another library's.",
+    "markupOnly": "true: in a CSS selector the name is reported, not rewritten.",
+    "reused": "false: an onlyFrom2x entry whose old name is not one 4.0 reuses (another library's class), so it is not listed among those.",
     "except": "Set members skipped when expanding.",
     "message": "Printed with file:line for flag actions and context fallbacks."
   },
   "sets": {
+    "proseSize": ["sm", "lg"],
+    "proseBig": ["xl", "2xl"],
+    "proseGray": ["gray", "slate", "zinc", "neutral", "stone"],
+    "proseElement": ["headings", "lead", "h1", "h2", "h3", "h4", "h5", "h6", "p", "a", "blockquote", "figure", "figcaption", "strong", "em", "kbd", "code", "pre", "ol", "ul", "li", "dl", "dt", "dd", "table", "thead", "tr", "th", "td", "img", "picture", "video", "hr"],
     "role": [
       "primary",
       "secondary",
@@ -680,6 +687,153 @@
           "released": "2.x",
           "why": "A plain list with Tailwind's `flex gap-1`, and `nav-link` on each link.",
           "message": "navbar-list is gone. Use flex gap-1 on the list and nav-link on each link. See \"Navbar, Before and After\" in the migration guide."
+        }
+      ]
+    },
+    {
+      "id": "prose",
+      "title": "Rich text: prose-frutjam",
+      "entries": [
+        {
+          "old": "prose-frutjam",
+          "new": "rich-text",
+          "type": "class",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "It recolored Tailwind's typography plugin. rich-text needs no plugin and has its own sizes and spacing."
+        },
+        {
+          "old": "prose",
+          "new": "max-w-prose",
+          "type": "utility",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "prose also held the column to 65 characters: max-w-prose keeps that. Where the element has a max-w-* of its own, prose is taken out.",
+          "markupOnly": true,
+          "context": {
+            "requires": "prose-frutjam",
+            "otherwise": "ignore",
+            "unless": "max-w-"
+          },
+          "message": "Beside rich-text there is no prose class: take it out of this selector."
+        },
+        {
+          "old": "prose-{proseSize}",
+          "new": "rich-text-{proseSize}",
+          "type": "utility",
+          "action": "rewrite",
+          "check": true,
+          "released": "2.x",
+          "why": "The same two sizes: 14px and 18px.",
+          "expand": [
+            "proseSize"
+          ],
+          "newType": "class",
+          "context": {
+            "requires": "prose-frutjam",
+            "otherwise": "ignore"
+          }
+        },
+        {
+          "old": "prose-base",
+          "new": null,
+          "type": "utility",
+          "action": "remove",
+          "check": true,
+          "released": "2.x",
+          "why": "16px is the default size of rich-text.",
+          "context": {
+            "requires": "prose-frutjam",
+            "otherwise": "ignore"
+          }
+        },
+        {
+          "old": "prose-{proseGray}",
+          "new": null,
+          "type": "utility",
+          "action": "remove",
+          "check": true,
+          "released": "2.x",
+          "why": "prose-frutjam set the colors, so it had no effect.",
+          "expand": [
+            "proseGray"
+          ],
+          "context": {
+            "requires": "prose-frutjam",
+            "otherwise": "ignore"
+          }
+        },
+        {
+          "old": "prose-invert",
+          "new": null,
+          "type": "utility",
+          "action": "flag",
+          "check": true,
+          "released": "2.x",
+          "why": "rich-text follows the theme it is in.",
+          "context": {
+            "requires": [
+              "prose-frutjam",
+              "rich-text"
+            ],
+            "otherwise": "ignore"
+          },
+          "message": "rich-text follows the theme it is in, so dark:prose-invert can go. For a dark section in a light page, put data-theme=\"dark\" on the section."
+        },
+        {
+          "old": "prose-{proseBig}",
+          "new": null,
+          "type": "utility",
+          "action": "flag",
+          "check": true,
+          "released": "2.x",
+          "why": "rich-text has two sizes beside the default, 14px and 18px.",
+          "context": {
+            "requires": [
+              "prose-frutjam",
+              "rich-text"
+            ],
+            "otherwise": "ignore"
+          },
+          "message": "rich-text has three sizes: rich-text-sm (14px), 16px and rich-text-lg (18px). Take the largest, or keep the typography plugin for this page.",
+          "expand": [
+            "proseBig"
+          ]
+        },
+        {
+          "old": "prose-{proseElement}",
+          "new": null,
+          "type": "variant",
+          "action": "flag",
+          "check": true,
+          "released": "2.x",
+          "why": "rich-text styles the elements itself.",
+          "expand": [
+            "proseElement"
+          ],
+          "context": {
+            "requires": [
+              "prose-frutjam",
+              "rich-text"
+            ],
+            "otherwise": "ignore"
+          },
+          "message": "rich-text has no such variant. Write a rule for the element (.rich-text h2), or give the element a class: rich-text leaves it alone then."
+        },
+        {
+          "old": "not-prose",
+          "new": "not-rich-text",
+          "type": "utility",
+          "action": "flag",
+          "check": false,
+          "released": "2.x",
+          "why": "The same switch, for rich-text.",
+          "onlyFrom2x": true,
+          "reused": false,
+          "newType": "class",
+          "message": "This is the switch inside rich-text. Inside a plain prose, keep not-prose."
         }
       ]
     },
