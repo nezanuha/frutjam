@@ -84,3 +84,13 @@ test('header-content has the shell gutter, and lines up with a wrapper when it h
     for (const w of ['wrapper', 'wrapper-xl', 'wrapper-md']) assert.equal(m[`${w}-logo`].start, m[`${w}-text`].start, `${w} at ${width}px`);
   }
 });
+
+test('an alert fills its row, and stays as wide as its text in a flex row, a toast and with w-fit', async (t) => {
+  const m = await render(t, `<div><div class="alert" data-t="row">Saved.</div><div class="alert w-fit" data-t="fit">Saved.</div></div>
+    <div class="flex"><div class="alert" data-t="flex">Saved.</div></div>
+    <div class="toast"><div class="alert" data-t="toast">Saved.</div></div>`);
+  if (!m) return;
+  assert.equal(m.row.width, m.row.parentWidth);
+  for (const k of ['flex', 'toast']) assert.equal(m[k].width, m.fit.width, k);
+  assert.ok(m.fit.width < 100);
+});
