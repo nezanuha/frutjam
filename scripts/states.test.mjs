@@ -87,7 +87,7 @@ function body() {
   const out = [];
 
   // Buttons: every style in every color.
-  const fills = { '': 'solid', soft: 'tint', outline: 'translucent', dashed: 'translucent', ghost: 'translucent', plain: 'none', link: 'none' };
+  const fills = { '': 'solid', soft: 'tint', outline: 'translucent', dashed: 'translucent', ghost: 'translucent', link: 'none' };
   const btns = [];
   for (const [style, fill] of Object.entries(fills)) {
     for (const c of COLORS) {
