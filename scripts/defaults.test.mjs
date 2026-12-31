@@ -56,3 +56,17 @@ test('a table is 14px, and text-base makes it 16px', async (t) => {
   assert.equal(m.base.size, '16px');
   assert.equal(m['plain-head'].size, '14px');
 });
+
+test('kbd has one edge, stat-value the heading weight, an avatar covers a fifth of the one before', async (t) => {
+  const group = (k, cls = '') => `<div class="avatar-group ${cls}"><span class="avatar">A</span><span class="avatar" data-t="${k}">B</span></div>`;
+  const m = await render(t, `<kbd class="kbd" data-t="kbd">K</kbd><kbd class="kbd border-b-3" data-t="kbd3">K</kbd>
+    <div class="stat"><div class="stat-value" data-t="stat">7</div><div class="stat-value font-bold" data-t="stat-bold">7</div></div>
+    ${group('avatar')}${group('avatar-quarter', '[--avatar-group-overlap:0.25]')}`);
+  if (!m) return;
+  assert.equal(m.kbd.borderBottom, m.kbd.borderTop);
+  assert.equal(m.kbd3.borderBottom, '3px');
+  assert.equal(m.stat.weight, '600');
+  assert.equal(m['stat-bold'].weight, '700');
+  assert.equal(m.avatar.marginStart, '-8px');
+  assert.equal(m['avatar-quarter'].marginStart, '-10px');
+});
