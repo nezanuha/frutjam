@@ -22,7 +22,7 @@
  * Every edit is a [start, end) replacement in the original text, so the
  * output keeps the file's formatting byte for byte outside the names.
  */
-import { parseToken, formatToken } from "./tokens.js"
+import { parseToken, formatToken, splitTop } from "./tokens.js"
 
 const VOID = new Set("area base br col embed hr img input link meta source track wbr".split(" "))
 const CLASS_HELPERS = new Set(["clsx", "cn", "cx", "classnames", "classNames", "twMerge", "twJoin", "classMap", "addClass", "removeClass", "toggleClass", "hasClass", "getElementsByClassName"])
@@ -38,6 +38,15 @@ const TYPE_ARGS = new RegExp(String.raw`^<\s*${TYPE_NAME}(?:\s*[,|&]\s*${TYPE_NA
 // Words that make a string a sentence rather than a class list.
 const PROSE_WORDS = new Set("a an the is are was be to of in on at for and or but not no with use uses this that it its as by from your you we".split(" "))
 const SENTINEL = "\u0000"
+// Names whose --scheme-color Frutjam sets itself.
+const BUILT_IN_DARK = ["dark", "darkberry", "frutjam-classic-dark", "system"]
+
+/** The themes a CSS rule defines: [data-theme="x"] as the element it styles, not as an ancestor. */
+const themesOf = (selector) =>
+  splitTop(selector.replace(/\/\*[\s\S]*?\*\//g, ""), ",")
+    .filter((part) => /\[data-theme\s*=[^\]]*\][^\s>+~]*$/.test(part.trim()))
+    .flatMap((part) => [...part.matchAll(/\[data-theme\s*=\s*["']?([^"'\]]+?)["']?\s*\]/g)].map((m) => m[1]))
+
 // A control tag ({% if %}, {# #}, <% %>) prints nothing: it separates tokens.
 const CONTROL = "\u0001"
 
@@ -1124,6 +1133,7 @@ export class FileScan {
       local += s[k]
     }
     const frames = []
+    const themes = []
     let seg = 0
     for (let k = 0; k <= local.length; k++) {
       const c = local[k]
@@ -1137,7 +1147,9 @@ export class FileScan {
           frames.push({ bares: inherited })
         } else {
           const own = this.selector(abs, abs + text.length, false, text)
-          frames.push({ bares: new Set([...(inherited ?? []), ...own]) })
+          const theme = { names: themesOf(s.slice(abs, abs + text.length)) }
+          if (theme.names.length) themes.push(theme)
+          frames.push({ bares: new Set([...(inherited ?? []), ...own]), theme })
         }
       } else if (text.trim()) {
         const t = text.trimStart()
@@ -1149,10 +1161,30 @@ export class FileScan {
           this.classTokens(tokens, { where: "apply" })
         } else {
           this.varsAt(abs, abs + text.length, inherited)
+          const theme = frames.at(-1)?.theme
+          if (theme && /^--scheme-color\s*:/.test(t)) theme.scheme = true
+          if (theme && /^color-scheme\s*:\s*(only\s+)?dark(\s+only)?\s*(!important\s*)?$/.test(t)) theme.dark = abs + text.length - t.length
         }
       }
       if (c === "}") frames.pop()
       seg = k + 1
+    }
+    this.darkThemes(themes)
+  }
+
+  /**
+   * A theme that says color-scheme: dark but not --scheme-color: dark, which
+   * is what dark: follows. Reported once per rule, unless another rule of the
+   * stylesheet sets it, or Frutjam does because the name is one of its own.
+   */
+  darkThemes(themes) {
+    const e = this.rules.declarations.get("color-scheme: dark")
+    if (!e) return
+    const set = new Set([...BUILT_IN_DARK, ...themes.filter((t) => t.scheme).flatMap((t) => t.names)])
+    for (const t of themes) {
+      const names = t.names.filter((n) => !set.has(n))
+      if (t.dark === undefined || !names.length) continue
+      this.note(t.dark, { action: "flag", check: e.check !== false, old: `color-scheme: dark (${names.join(", ")})`, message: e.message, family: e.family })
     }
   }
 

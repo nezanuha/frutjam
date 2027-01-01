@@ -11,7 +11,7 @@ related:
 image: "https://cdn.frutjam.com/media/docs/themes_OBYF1RZ.webp"
 imageAlt: "Themes - Frutjam"
 createdAt: "2026-04-19T15:57:44.894935+00:00"
-updatedAt: "2026-12-11T00:00:00+00:00"
+updatedAt: "2027-01-01T00:00:00+00:00"
 ---
 
 import Snippet from '@/components/Snippet.astro';
@@ -64,6 +64,22 @@ The built-in dark theme.
 ```
 
 </Snippet>
+
+### System
+
+Snowberry, or Darkberry for a visitor whose system is set to dark. It changes with the setting, without a script or a reload.
+
+<Snippet view="code">
+
+```html
+<html data-theme="system">
+  <!-- snowberry or darkberry, as the visitor prefers -->
+</html>
+```
+
+</Snippet>
+
+A page with no `data-theme` stays in Snowberry, whatever the visitor prefers.
 
 ### Frutjam Classic (deprecated)
 
@@ -137,7 +153,7 @@ Themes can be nested, a child element overrides the parent theme for its subtree
 
 ## Dark Mode Variant
 
-Use Tailwind's `dark:` prefix, it activates on both `data-theme="dark"` and `data-theme="darkberry"`.
+`dark:` applies in a dark theme, and `not-dark:` in a light one. Both follow the theme an element is in, not the visitor's system: a light section in a dark page is light, and a page with no `data-theme` is always light.
 
 <Snippet view="code">
 
@@ -148,6 +164,48 @@ Use Tailwind's `dark:` prefix, it activates on both `data-theme="dark"` and `dat
 ```
 
 </Snippet>
+
+### When It Works by Itself
+
+A theme is dark when it sets `--scheme-color: dark`. What the theme is called makes no difference: a light theme named `dark-roast` stays light.
+
+<DocTable wrapper="overflow-x-auto" table="table table-sm">
+
+| Where the `dark:` class is | Does it work? |
+| --- | --- |
+| In Darkberry (`darkberry` or `dark`) | Yes, inside the theme and on the element that has the `data-theme` |
+| In `data-theme="system"` | Yes, in the same places, while the visitor's system is dark |
+| Inside a dark theme of your own | Yes, if the theme sets `--scheme-color: dark` |
+| On the element that has the `data-theme` of your own dark theme, such as `<html>` | Only if you list the theme |
+
+</DocTable>
+
+### When to List a Theme
+
+CSS can ask whether an element is inside a dark theme, but not whether the theme on the element itself is dark. For that, Frutjam has to know the theme's name. List a dark theme of your own in the plugin's `dark-themes` option in two cases:
+
+- You put `dark:` classes on the same element as its `data-theme`, for example `<html data-theme="ocean" class="dark:bg-black">`.
+- You support Firefox before 151 or Safari before 18, which cannot ask at all. There, `dark:` works in the built-in themes and in the ones you list, and `not-dark:` does nothing inside a light theme of your own.
+
+<Snippet view="code">
+
+```css
+@import "tailwindcss";
+@plugin "frutjam" {
+  dark-themes: ocean, acme-dark;
+}
+
+@layer base {
+  [data-theme="ocean"] {
+    --scheme-color: dark;
+    --color-primary: oklch(0.7 0.15 230);
+  }
+}
+```
+
+</Snippet>
+
+List dark themes only. The option tells `dark:` about a theme's name and does not make the theme dark, so the theme still needs its `--scheme-color: dark`.
 
 ## Custom Themes
 
@@ -205,7 +263,7 @@ Set any of the other variables to replace what Frutjam works out. A color you se
 
 ## Adjust a Built-in Theme
 
-To change some values of Snowberry or Darkberry, write the same selectors in `@layer base` and set only the variables you want to change. Use `@layer base`, not `@layer theme`: Frutjam's built-in themes come later in the cascade than a `@layer theme` of your own, so a rule there loses wherever it sets the same variable. Snowberry also applies when no `data-theme` is set, which is what `:root:not([data-theme])` covers.
+To change some values of Snowberry or Darkberry, write the same selectors in `@layer base` and set only the variables you want to change. Use `@layer base`, not `@layer theme`: Frutjam's built-in themes come later in the cascade than a `@layer theme` of your own, so a rule there loses wherever it sets the same variable. Snowberry also applies when no `data-theme` is set, which is what `:root:not([data-theme])` covers. If you use `data-theme="system"`, change it too, once for each setting.
 
 <Snippet view="code">
 
@@ -220,6 +278,14 @@ To change some values of Snowberry or Darkberry, write the same selectors in `@l
   [data-theme="darkberry"],
   [data-theme="dark"] {
     --color-primary: oklch(72% 0.17 142);
+  }
+
+  [data-theme="system"] {
+    --color-primary: oklch(50% 0.2 142);
+
+    @media (prefers-color-scheme: dark) {
+      --color-primary: oklch(72% 0.17 142);
+    }
   }
 }
 ```

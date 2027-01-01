@@ -1,7 +1,61 @@
-@custom-variant dark (
-    &:where(
-        [data-theme=dark], [data-theme=dark] *,
-        [data-theme=darkberry], [data-theme=darkberry] *,
-        [data-theme=frutjam-classic-dark], [data-theme=frutjam-classic-dark] *
-    )
-);
+/*
+ * dark: and not-dark: follow the color scheme of the theme an element is in
+ * (--scheme-color), whatever that theme is called. Each asks in three ways:
+ *
+ *  1. By name. CSS cannot ask an element for its own custom property, so an
+ *     element that carries a data-theme is known only by the theme's name.
+ *     What is inside a named theme, and in no theme of the other kind within
+ *     it, is covered here too, for browsers without style queries (Firefox
+ *     before 151, Safari before 18).
+ *  2. data-theme="system" asks for the visitor's setting.
+ *  3. Everything else inside a theme asks the theme itself, with a style
+ *     query, so a theme written only in CSS needs no name here.
+ *
+ * Both builds put the names in the dark-themes option after
+ * "frutjam-classic-dark", wherever that list is written (addThemeNames() in
+ * index.js). Tailwind cannot negate a variant of several rules, so not-dark:
+ * is written out. Inside a theme that is in neither list only the style query
+ * can tell, so without one neither variant applies there.
+ */
+@custom-variant dark {
+  &:where(
+    :is([data-theme="dark"], [data-theme="darkberry"], [data-theme="frutjam-classic-dark"]),
+    :is([data-theme="dark"], [data-theme="darkberry"], [data-theme="frutjam-classic-dark"])
+      :not([data-theme], :is([data-theme="dark"], [data-theme="darkberry"], [data-theme="frutjam-classic-dark"])
+        [data-theme]:not([data-theme="dark"], [data-theme="darkberry"], [data-theme="frutjam-classic-dark"]) *)
+  ) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where([data-theme="system"], [data-theme="system"] :not([data-theme], [data-theme="system"] [data-theme]:not([data-theme="system"]) *)) {
+      @slot;
+    }
+  }
+  @container style(--scheme-color: dark) {
+    &:where(:not([data-theme])) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant not-dark {
+  &:where(
+    :not([data-theme], [data-theme] *),
+    [data-theme]:not([data-theme="system"], [data-theme="dark"], [data-theme="darkberry"], [data-theme="frutjam-classic-dark"]),
+    :is([data-theme="light"], [data-theme="snowberry"], [data-theme="frutjam-classic"])
+      :not([data-theme], :is([data-theme="light"], [data-theme="snowberry"], [data-theme="frutjam-classic"])
+        [data-theme]:not([data-theme="light"], [data-theme="snowberry"], [data-theme="frutjam-classic"]) *)
+  ) {
+    @slot;
+  }
+  @media not (prefers-color-scheme: dark) {
+    &:where([data-theme="system"], [data-theme="system"] :not([data-theme], [data-theme="system"] [data-theme]:not([data-theme="system"]) *)) {
+      @slot;
+    }
+  }
+  @container not style(--scheme-color: dark) {
+    &:where(:not([data-theme])) {
+      @slot;
+    }
+  }
+}

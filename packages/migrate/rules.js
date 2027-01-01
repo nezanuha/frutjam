@@ -18,6 +18,7 @@ export function buildRules({ map = loadMap(), from2x = false, prefix = "", skip 
   const utilities = new Map()
   const variants = new Map()
   const vars = new Map()
+  const declarations = new Map()
   // Families (or single entries) left out because the project is not on 2.x.
   const versionSkipped = new Map()
   for (const entry of expandMap(map)) {
@@ -28,8 +29,8 @@ export function buildRules({ map = loadMap(), from2x = false, prefix = "", skip 
       versionSkipped.set(entry.family, [...names, entry.old])
       continue
     }
-    const table = entry.type === "class" ? classes : entry.type === "utility" ? utilities : entry.type === "variant" ? variants : vars
+    const table = entry.type === "class" ? classes : entry.type === "utility" ? utilities : entry.type === "variant" ? variants : entry.type === "css-declaration" ? declarations : vars
     table.set(entry.old, entry)
   }
-  return { classes, utilities, variants, vars, prefix: normalizePrefix(prefix), versionSkipped, skip, map }
+  return { classes, utilities, variants, vars, declarations, prefix: normalizePrefix(prefix), versionSkipped, skip, map }
 }

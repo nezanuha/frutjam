@@ -43,12 +43,19 @@ const CASES = [
   { classicTheme: true },
   { exclude: "checkbox, table" },
   { include: "button, radio, rich-text", prefix: "ui" },
+  // names as the docs write them, a list without quotes, and as one string
+  { "dark-themes": ["ocean", "acme-dark"] },
+  { "dark-themes": "ocean", root: "#app", prefix: "fj" },
 ]
 
 for (const options of CASES) {
   test(`same CSS from both builds: ${JSON.stringify(options)}`, async () => {
     const out = await compileBoth(ROOT, options)
     assert.ok(out.postcss.length > 10000 && out.plugin.length > 10000, "both builds produced CSS")
+    // a name both builds ignore would be no difference
+    for (const name of [options["dark-themes"] ?? []].flat()) {
+      for (const [build, css] of Object.entries(out)) assert.ok(new RegExp(`\\[data-theme="?${name}"?\\]`).test(css), `${build}: dark-themes does not reach dark: with ${name}`)
+    }
     const d = diffBuilds(out.postcss, out.plugin)
     const count = d.missing.length + d.extra.length + d.layers.length + d.decls.length
     assert.equal(count, 0, `frutjam/postcss and @plugin "frutjam" differ:\n\n${report(d)}\n\n(dist stale? npm run build:plugin)`)

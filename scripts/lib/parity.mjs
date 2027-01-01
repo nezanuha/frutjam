@@ -222,12 +222,12 @@ export function candidates(root, prefix = "") {
 /**
  * Compile the library through both builds with the same options and the same
  * class list. options are written into the @plugin block of each, as a
- * project would.
+ * project would: a list without quotes, a string in quotes.
  */
 export async function compileBoth(root, options = {}) {
   const { default: tailwindcss } = await import("@tailwindcss/postcss")
   const { default: frutjam } = await import(pathToFileURL(join(root, "index.js")).href)
-  const opts = Object.entries({ logs: false, ...options }).map(([k, v]) => `${k}: ${typeof v === "string" ? JSON.stringify(v) : v};`).join(" ")
+  const opts = Object.entries({ logs: false, ...options }).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.join(", ") : typeof v === "string" ? JSON.stringify(v) : v};`).join(" ")
   const list = candidates(root, options.prefix).join(" ")
   const head = `@import "tailwindcss" source(none);\n@source inline("${list}");\n`
   const viaPostcss = await postcss([frutjam(), tailwindcss({ base: root, optimize: false })])
