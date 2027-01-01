@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`alert-xl`, `header-md`, `tag-dashed` and `tag-ghost`** complete the sizes and styles that other components already had.
 - **`field` and `fieldset`**: a label, a control, a hint and an error as one block of a form. `field-error` shows by itself when the browser finds the value invalid, after the visitor has left the control or tried to submit, or when the control has `aria-invalid="true"`. Inside a `field` the control turns red on the same terms; outside one nothing changes.
 - **`input-prefix`, `input-suffix` and `input-addon`**: text that belongs to the value of an `input`, such as a currency or a unit, and a filled segment at either end, which can also be a button or a select. They go in an `input` used as a wrapper, whose docs now cover icons, keyboard hints and buttons too.
+- **`dropzone`**: a large file input that takes a click, the keyboard or a dropped file anywhere in the box, and shows the name of the chosen file, without a script. `dropzone-active` is the look while a file is dragged over it. The input page now documents the plain file input too.
 
 ### Fixed
 

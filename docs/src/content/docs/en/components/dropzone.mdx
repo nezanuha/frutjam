@@ -1,0 +1,118 @@
+---
+name: "Dropzone"
+heading: "Dropzone Component"
+description: "CSS-only Tailwind CSS dropzone: a large file input that takes a click, the keyboard or dropped files, and shows the chosen file name. Works with Django, HTMX, Laravel, React, and any stack."
+metaTitle: "Dropzone - CSS-Only Tailwind CSS File Upload | Frutjam"
+metaDescription: "Tailwind CSS dropzone for file uploads, built on the native file input. Click, press Space or drop files, no JavaScript required. With error and disabled states."
+order: 0
+status: "new"
+related:
+  - "components/input"
+  - "components/field"
+  - "components/progress"
+  - "components/empty-state"
+image: "https://cdn.frutjam.com/media/components/dropzone.webp"
+imageAlt: "Dropzone by Frutjam"
+createdAt: "2027-01-01T00:00:00+00:00"
+updatedAt: "2027-01-01T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+CSS-only Tailwind CSS dropzone: a large file input that takes a click, the keyboard or dropped files, and shows the chosen file name. Works with Django, HTMX, Laravel, React, and any stack.
+
+A dropzone is the browser's own file input with a bigger target. The input lies over the whole box, so clicking anywhere opens the file dialog, dropping a file anywhere chooses it, and the form sends it like any other file. The browser writes the file name, or the number of files, under the text, in the visitor's language.
+
+CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Meets WCAG 2.2 AA for contrast, focus and target size (1.4.3, 1.4.11, 2.4.7, 2.4.11, 2.5.8), verified by automated tests.
+
+<DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
+
+| Class | Type | Description |
+| --- | --- | --- |
+| dropzone | <span class="badge badge-xs">Base</span> | The box, on a `<label>` |
+| dropzone-title | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | What to do |
+| dropzone-description | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Which files and how large, in muted text |
+| dropzone-input | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The `<input type="file">`, over the whole box |
+| dropzone-active | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The look while a file is over the box, set by your script |
+
+</DocTable>
+
+## Basic Usage
+
+Keep the input last in the label. `accept` sets which files the dialog offers, and `multiple` allows more than one. Check the type and the size on your server too: a visitor can get around `accept`.
+
+<Snippet>
+
+```html
+<label class="dropzone w-full max-w-sm">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 20h16"/></svg>
+  <span class="dropzone-title">Choose a photo or drop it here</span>
+  <span class="dropzone-description">PNG or JPG, up to 5 MB</span>
+  <input type="file" class="dropzone-input" accept="image/png, image/jpeg">
+</label>
+```
+
+</Snippet>
+
+## In a Form Field
+
+In a [field](/components/field) a `required` dropzone turns red, with its error, when the form is sent without a file. `aria-invalid="true"` on the input does the same for an error that your server finds.
+
+<Snippet>
+
+```html
+<form class="grid gap-5 w-full max-w-sm">
+  <div class="field">
+    <span id="cv-label" class="field-label">Your CV</span>
+    <label class="dropzone">
+      <span class="dropzone-title">Choose a file or drop it here</span>
+      <span class="dropzone-description">PDF, up to 2 MB</span>
+      <input type="file" class="dropzone-input" accept="application/pdf" required aria-labelledby="cv-label">
+    </label>
+    <p class="field-error">Add your CV as a PDF.</p>
+  </div>
+  <button type="submit" class="btn btn-primary">Send application</button>
+</form>
+```
+
+</Snippet>
+
+## States
+
+<Snippet>
+
+```html
+<div class="grid gap-4 w-full max-w-sm">
+  <label class="dropzone dropzone-active">
+    <span class="dropzone-title">Drop to add the file</span>
+    <input type="file" class="dropzone-input">
+  </label>
+  <label class="dropzone">
+    <span class="dropzone-title">Invoice</span>
+    <span class="dropzone-description">The last file was larger than 5 MB.</span>
+    <input type="file" class="dropzone-input" aria-invalid="true">
+  </label>
+  <label class="dropzone">
+    <span class="dropzone-title">Uploads are off</span>
+    <input type="file" class="dropzone-input" disabled>
+  </label>
+</div>
+```
+
+</Snippet>
+
+## Highlight While Dragging
+
+CSS cannot tell that a file is being dragged over an element. Dropping works without it; to light up the box as well, set `dropzone-active` with a few lines of script.
+
+```js
+for (const zone of document.querySelectorAll('.dropzone')) {
+  const input = zone.querySelector('.dropzone-input');
+  const light = (on) => zone.classList.toggle('dropzone-active', on);
+  input.addEventListener('dragenter', () => light(true));
+  input.addEventListener('dragleave', () => light(false));
+  input.addEventListener('drop', () => light(false));
+}
+```

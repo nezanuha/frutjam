@@ -158,3 +158,36 @@ inEngines("the arrow of a select is at its end, clear of the text", `${["ltr", "
     assert.ok((rtl ? s.left : s.right) >= offset + s.icon, `${s.dir}: the padding leaves room: ${JSON.stringify(s)}`)
   }
 })
+
+const ZONE = (a = "") => `<label class="dropzone w-80"><svg viewBox="0 0 24 24"></svg><span class="dropzone-title">Choose a file</span><span class="dropzone-description">PNG, up to 5 MB</span><input type="file" class="dropzone-input" ${a}></label>`
+
+inEngines("a dropzone is the browser's file input, over the whole box", `<form id="form" onsubmit="return false"><div class="field">${ZONE('id="file" required')}<p class="field-error" id="err">Add a file</p></div><button id="send">Send</button></form>${ZONE('id="bad" aria-invalid="true"')}${ZONE('id="off" disabled')}`, async (page, engine) => {
+  const box = await page.$eval(".dropzone", (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height } })
+  for (const [x, y] of [[6, 6], [box.w - 6, 6], [box.w / 2, box.h / 2], [6, box.h - 6], [box.w - 6, box.h - 6]]) {
+    assert.equal(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.id, [box.x + x, box.y + y]), "file", `the input is at ${x}, ${y}`)
+  }
+  assert.ok(await page.evaluate(() => !document.elementFromPoint(300, document.querySelector(".dropzone").getBoundingClientRect().bottom + 2)?.matches("input")), "and nowhere else")
+
+  const zone = (id) => `.dropzone:has(#${id})`
+  const edge = (id) => page.$eval(zone(id), (e) => getComputedStyle(e).borderTopColor)
+  const red = await edge("bad")
+  assert.notEqual(await edge("file"), red)
+  await page.click("#send")
+  assert.equal(await edge("file"), red, "red after a submit without a file")
+  assert.equal(await shown(page, "#err"), true)
+  await page.focus("#file")
+  if (engine !== "webkit") await page.keyboard.press("Shift+Tab").then(() => page.keyboard.press("Tab"))
+  assert.equal(await page.$eval(zone("file"), (e) => getComputedStyle(e).outlineStyle), "solid", "the box shows the focus")
+
+  const [chooser] = await Promise.all([page.waitForEvent("filechooser"), page.mouse.click(box.x + 6, box.y + 6)])
+  await chooser.setFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from("x") })
+  assert.equal(await page.$eval("#file", (e) => e.files[0].name), "photo.png")
+  assert.equal(await shown(page, "#err"), false, "the error goes with a file")
+
+  // A real drop needs the DevTools protocol.
+  if (engine !== "chromium") return
+  const cdp = await page.context().newCDPSession(page)
+  const data = { items: [], files: [join(ROOT, "package.json")], dragOperationsMask: 1 }
+  for (const type of ["dragEnter", "dragOver", "drop"]) await cdp.send("Input.dispatchDragEvent", { type, x: box.x + 10, y: box.y + 10, data })
+  await page.waitForFunction(() => document.querySelector("#file").files[0]?.name === "package.json", null, { timeout: 5000 })
+})

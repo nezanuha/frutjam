@@ -1,0 +1,108 @@
+/*
+ * Dropzone: a large target for a file input. Click it, press Space or drop
+ * files on it: all three are the browser's own file input, without a script.
+ *
+ *   dropzone              the box, on a <label>
+ *   dropzone-title        what to do
+ *   dropzone-description  which files, how large
+ *   dropzone-input        the <input type="file">, which says what was chosen
+ *   dropzone-active       the look while a file is dragged over it; only a
+ *                         script can tell
+ *
+ * The file input lies over the whole box, so the browser takes a click and a
+ * drop anywhere. Its own text, the name of the chosen file, is under the
+ * description; its button is unseen. Everything starts at the same edge,
+ * because Chromium and WebKit align a file name to the start, whatever
+ * text-align says.
+ */
+@utility dropzone {
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius-box);
+  color: var(--color-on-base);
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--motion-ease), border-color var(--motion-fast) var(--motion-ease);
+
+  & > :where(svg) {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    margin-block-end: 0.5rem;
+    color: var(--color-on-base-muted);
+  }
+
+  @variant hover {
+    &:where(:not(:has(:disabled))) {
+      background-color: var(--color-tint-hover);
+    }
+  }
+
+  &:where(.dropzone-active) {
+    border-style: solid;
+    border-color: var(--color-primary-line);
+    background-color: var(--color-primary-soft);
+  }
+
+  &:where(:has(:focus-visible)) {
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+
+  &:where(:has(:disabled)) {
+    opacity: var(--disabled-opacity);
+    cursor: not-allowed;
+  }
+
+  &:where(:has([aria-invalid="true"]), .field :has(:user-invalid)) {
+    --color-ring: var(--color-error);
+    border-color: var(--color-error);
+  }
+}
+
+/* The selector is in dropzone: it takes the place of its edge and fill. */
+@utility dropzone-active {
+  --_dropzone-active: 1;
+}
+
+@utility dropzone-title {
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.43;
+}
+
+@utility dropzone-description {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-on-base-muted);
+}
+
+/* Its padding reaches over the texts above it and to every edge, and the same
+   negative margin takes that room back; the box clips what is too much. */
+@utility dropzone-input {
+  --_dropzone-reach: 24rem;
+
+  box-sizing: border-box;
+  align-self: stretch;
+  margin-block: calc(0.5rem - var(--_dropzone-reach)) -1.5rem;
+  margin-inline: -1.5rem;
+  padding-block: var(--_dropzone-reach) 1.5rem;
+  padding-inline: 1.5rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--color-on-base-muted);
+  cursor: inherit;
+  outline: none;
+
+  /* Unseen, but still there: WebKit draws the file name beside it. */
+  &::file-selector-button {
+    inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+  }
+}
