@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`input-prefix`, `input-suffix` and `input-addon`**: text that belongs to the value of an `input`, such as a currency or a unit, and a filled segment at either end, which can also be a button or a select. They go in an `input` used as a wrapper, whose docs now cover icons, keyboard hints and buttons too.
 - **`dropzone`**: a large file input that takes a click, the keyboard or a dropped file anywhere in the box, and shows the name of the chosen file, without a script. `dropzone-active` is the look while a file is dragged over it. The input page now documents the plain file input too.
 - **`input-otp`**: a one-time code as one `input` that looks like a row of cells, so pasting and the code a phone offers work, without a script. `--otp-length` sets the number of cells.
+- **`calendar`**: Frutjam's look for the [Cally](https://wicky.nillia.ms/cally/) calendar, a web component for picking a date or a range. Its docs page also covers the native date and time inputs and a date picker in a popover.
 
 ### Fixed
 

@@ -1,0 +1,142 @@
+/*
+ * Calendar: Frutjam's look for Cally (https://wicky.nillia.ms/cally), a set of
+ * custom elements that bring the behavior: <calendar-date>, <calendar-range>
+ * or <calendar-multi> with one or more <calendar-month> inside.
+ *
+ * The parts live in two shadow roots: the arrows and the year in the outer
+ * element, the month and its days in each <calendar-month>.
+ *
+ *   --calendar-cell      the side of a day and of an arrow
+ *   --color-calendar, --color-on-calendar, --color-calendar-soft
+ *                        the selected day, its text, and the days of a range
+ */
+@utility calendar {
+  --color-calendar: var(--color-primary);
+  --color-on-calendar: var(--color-on-primary);
+  --color-calendar-soft: var(--color-primary-soft);
+  --_calendar-cell: var(--calendar-cell, var(--size-field-md));
+
+  display: block;
+  inline-size: fit-content;
+  font-size: 0.875rem;
+  color: var(--color-on-base);
+
+  &::part(container) {
+    gap: 0.5rem;
+  }
+
+  &::part(heading) {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  &::part(button),
+  & calendar-month::part(button) {
+    inline-size: var(--_calendar-cell);
+    block-size: var(--_calendar-cell);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-field);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+  }
+
+  &::part(button):hover,
+  & calendar-month::part(button):hover {
+    background-color: var(--color-tint-hover);
+  }
+
+  & calendar-month {
+    gap: 0.25rem;
+  }
+
+  & calendar-month::part(table) {
+    font-size: inherit;
+  }
+
+  & calendar-month::part(th) {
+    inline-size: var(--_calendar-cell);
+    block-size: 2rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-on-base-muted);
+  }
+
+  & calendar-month::part(heading) {
+    font-weight: 600;
+  }
+
+  & calendar-month::part(today) {
+    box-shadow: inset 0 0 0 1px var(--color-line-strong);
+  }
+
+  & calendar-month::part(outside) {
+    opacity: 1;
+    color: var(--color-on-base-subtle);
+  }
+
+  & calendar-month::part(range-inner) {
+    border-radius: 0;
+    background-color: var(--color-calendar-soft);
+    color: var(--color-on-base);
+  }
+
+  & calendar-month::part(selected),
+  & calendar-month::part(range-start),
+  & calendar-month::part(range-end) {
+    background-color: var(--color-calendar);
+    color: var(--color-on-calendar);
+  }
+
+  /* Selected too: the days between the ends are the pale ones. */
+  & calendar-month::part(selected range-inner) {
+    background-color: var(--color-calendar-soft);
+    color: var(--color-on-base);
+  }
+
+  & calendar-month::part(range-start) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  & calendar-month::part(range-end) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  & calendar-month::part(range-start range-end) {
+    border-radius: var(--radius-field);
+  }
+
+  &::part(disabled),
+  & calendar-month::part(disallowed) {
+    opacity: var(--disabled-opacity);
+    background-color: transparent;
+    cursor: not-allowed;
+  }
+
+  /* Cally fills a focused day with the accent color; here it gets the ring
+     every control has, and only a selected day is filled. */
+  &::part(button):focus-visible,
+  & calendar-month::part(button):focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: 1px;
+  }
+
+  /* Until the script has run the arrows have no place. */
+  &:where(:not(:defined)) > svg {
+    display: none;
+  }
+
+  & :where(svg[slot]) {
+    inline-size: 1rem;
+    block-size: 1rem;
+
+    @variant rtl {
+      scale: -1 1;
+    }
+  }
+}

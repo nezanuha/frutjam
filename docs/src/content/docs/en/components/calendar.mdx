@@ -1,0 +1,146 @@
+---
+name: "Calendar"
+heading: "Calendar Component"
+description: "Tailwind CSS calendar and date picker: native date inputs in the look of every field, and a theme for the Cally calendar web component. Works with Django, HTMX, Laravel, React, and any stack."
+metaTitle: "Calendar & Date Picker - Tailwind CSS Component | Frutjam"
+metaDescription: "Tailwind CSS date picker: style the native date input, or the accessible Cally calendar for single dates and ranges, in a popover if you like. Light, dark and RTL."
+order: 0
+status: "new"
+related:
+  - "components/input"
+  - "components/field"
+  - "components/popover"
+  - "components/select"
+image: "https://cdn.frutjam.com/media/components/calendar.webp"
+imageAlt: "Calendar by Frutjam"
+createdAt: "2027-01-01T00:00:00+00:00"
+updatedAt: "2027-01-01T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+Tailwind CSS calendar and date picker: native date inputs in the look of every field, and a theme for the Cally calendar web component. Works with Django, HTMX, Laravel, React, and any stack.
+
+For one date, start with the browser's own date input: it needs no script, opens the picker each phone's owner knows, and sends a plain `2027-01-14`. Use a calendar when the visitor has to see the month on the page, pick a range or skip days that are taken. A calendar needs a script, and Frutjam has none, so `calendar` styles [Cally](https://wicky.nillia.ms/cally/), a small, accessible, MIT-licensed web component that works in any framework.
+
+The styles are CSS-only; the calendar's behavior comes from Cally. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Meets WCAG 2.2 AA for contrast, focus and target size (1.4.3, 1.4.11, 2.4.7, 2.4.11, 2.5.8), verified by automated tests.
+
+<DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
+
+| Class | Type | Description |
+| --- | --- | --- |
+| calendar | <span class="badge badge-xs">Base</span> | Frutjam's look for a Cally `<calendar-date>`, `<calendar-range>` or `<calendar-multi>` |
+
+</DocTable>
+
+## Native Date Input
+
+An [`input`](/components/input) with a date or time type. `min` and `max` limit the choice, and inside a [field](/components/field) an error shows by itself when the value is out of range.
+
+<Snippet>
+
+```html
+<div class="grid gap-5 w-full max-w-sm">
+  <div class="field">
+    <label for="start-date" class="field-label">Start date</label>
+    <input type="date" id="start-date" class="input" min="2027-01-01" max="2027-12-31" value="2027-01-14">
+    <p class="field-error">Choose a day in 2027.</p>
+  </div>
+  <div class="field">
+    <label for="start-time" class="field-label">Time</label>
+    <input type="time" id="start-time" class="input" value="10:30">
+  </div>
+</div>
+```
+
+</Snippet>
+
+## Calendar
+
+Install Cally with `npm install cally` and `import "cally"`, or load it from a CDN as below. Put `calendar` on its outer element. The arrows are your own icons: give each a name with `aria-label`.
+
+<Snippet>
+
+```html
+<calendar-date class="calendar" value="2027-01-14" today="2027-01-20">
+  <svg slot="previous" aria-label="Previous month" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+  <svg slot="next" aria-label="Next month" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+  <calendar-month></calendar-month>
+</calendar-date>
+```
+
+```js
+import 'https://cdn.jsdelivr.net/npm/cally@0.10.1/dist/cally.js';
+```
+
+</Snippet>
+
+Leave out `today` on your site: without it, today's date gets the outline. All options, such as `min`, `max`, `locale`, `first-day-of-week` and days that cannot be chosen, are in [Cally's documentation](https://wicky.nillia.ms/cally/).
+
+## Date Range
+
+`<calendar-range>` picks a first and a last day. Two months side by side wrap below each other on a phone.
+
+<Snippet>
+
+```html
+<calendar-range class="calendar" months="2" value="2027-01-21/2027-02-09" today="2027-01-20">
+  <svg slot="previous" aria-label="Previous month" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+  <svg slot="next" aria-label="Next month" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+  <div class="flex flex-wrap justify-center gap-6">
+    <calendar-month></calendar-month>
+    <calendar-month offset="1"></calendar-month>
+  </div>
+</calendar-range>
+```
+
+</Snippet>
+
+## Date Picker in a Popover
+
+Put the calendar in a [popover](/components/popover), and write the chosen date into the button and a hidden input when Cally sends its `change` event.
+
+<Snippet>
+
+```html
+<div class="popover popover-bottom-start">
+  <button type="button" popovertarget="due-calendar" class="popover-toggle btn btn-outline">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4"/></svg>
+    <span id="due-text">Choose a due date</span>
+  </button>
+  <div class="popover-content" id="due-calendar" popover>
+    <calendar-date class="calendar">
+      <svg slot="previous" aria-label="Previous month" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+      <svg slot="next" aria-label="Next month" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+      <calendar-month></calendar-month>
+    </calendar-date>
+  </div>
+</div>
+<input type="hidden" name="due" id="due">
+```
+
+```js
+const popover = document.querySelector('#due-calendar');
+
+popover.querySelector('calendar-date').addEventListener('change', (event) => {
+  const date = event.target.value; // 2027-01-14
+  document.querySelector('#due').value = date;
+  document.querySelector('#due-text').textContent = new Date(date + 'T00:00').toLocaleDateString(undefined, { dateStyle: 'medium' });
+  popover.hidePopover();
+});
+```
+
+</Snippet>
+
+## Customize
+
+Set these on the calendar, for example `class="calendar [--calendar-cell:2.5rem]"`.
+
+| Variable | What it sets | Default |
+| --- | --- | --- |
+| `--calendar-cell` | The side of a day and of an arrow | `--size-field-md`, 36px |
+| `--color-calendar` | The selected day | The primary color |
+| `--color-on-calendar` | The text of the selected day | Its text color |
+| `--color-calendar-soft` | The days inside a range | The soft primary color |

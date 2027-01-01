@@ -1129,6 +1129,7 @@ describe("app shell and navigation", () => {
     "toc", "toc-title", "toc-list", "toc-link", "toc-active", "toc-rail", "toc-spy",
     "banner", "banner-content", "banner-actions", "banner-dismiss", "banner-state", "banner-inset",
     ...["primary", "secondary", "accent", "neutral", "info", "success", "warning", "error"].map(c => `banner-${c}`),
+    "calendar",
     "dropzone", "dropzone-title", "dropzone-description", "dropzone-input", "dropzone-active",
     "input-prefix", "input-suffix", "input-addon", "input-otp",
     "field", "field-label", "field-description", "field-error", "field-horizontal", "field-content", "fieldset", "fieldset-legend", "fieldset-description",

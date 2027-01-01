@@ -1,5 +1,6 @@
 /**
- * The form system, in three browser engines: fields and their errors.
+ * The form system, in three browser engines: fields and their errors, input
+ * groups, the dropzone, one-time codes and the calendar.
  *
  *  - A control in a field fills it; a width utility on the control wins.
  *  - Before the visitor has touched a control its error is hidden and it
@@ -15,9 +16,9 @@
  */
 import { test, after } from "node:test"
 import assert from "node:assert/strict"
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { ROOT, findChrome } from "./lib/chrome.mjs"
+import { ROOT, COLOR_JS, findChrome } from "./lib/chrome.mjs"
 import { launchEngine } from "./lib/pointer.mjs"
 import { compile } from "./lib/visual.mjs"
 
@@ -207,4 +208,45 @@ inEngines("a one-time code puts each character in its cell, and never scrolls", 
     assert.ok(Math.abs(m.step - cell) < 0.35, `${s}: one character per cell: ${JSON.stringify(m)}`)
     assert.ok(Math.abs(m.pad + m.char / 2 - cell / 2) < 0.6, `${s}: in the middle of it: ${JSON.stringify(m)}`)
   }
+})
+
+const CAL = ["light", "dark", "snowberry", "darkberry"].map((theme) => `<div data-theme="${theme}" class="bg-base text-on-base p-4" id="${theme}">
+  <calendar-date class="calendar" value="2027-01-14" today="2027-01-20" min="2027-01-05" show-outside-days><svg slot="previous" aria-label="Previous"></svg><svg slot="next" aria-label="Next"></svg><calendar-month></calendar-month></calendar-date>
+  <calendar-range class="calendar" value="2027-01-12/2027-01-21" today="2027-01-01"><calendar-month></calendar-month></calendar-range></div>`).join("")
+
+inEngines("the calendar: text, the selected days, the size of a day and the focus ring, in every theme", CAL, async (page) => {
+  await page.addScriptTag({ type: "module", content: readFileSync(join(ROOT, "node_modules", "cally", "dist", "cally.js"), "utf8") })
+  await page.waitForFunction(() => [...document.querySelectorAll("calendar-month")].every((m) => m.shadowRoot?.querySelector("td button")))
+  const measured = await page.evaluate(`(() => { ${COLOR_JS}
+    const out = []
+    for (const root of document.querySelectorAll("[data-theme]:not(html)")) {
+      const page = parse(getComputedStyle(root).backgroundColor)
+      for (const month of root.querySelectorAll("calendar-month")) for (const el of month.shadowRoot.querySelectorAll("td button, th, [part~=heading]")) {
+        const s = getComputedStyle(el), fill = over(parse(s.backgroundColor), page), r = el.getBoundingClientRect()
+        out.push({ theme: root.id, what: month.parentElement.localName + " " + el.textContent.trim() + " [" + el.getAttribute("part").trim() + "]", part: el.getAttribute("part"), day: el.matches("button"), off: el.getAttribute("aria-disabled") === "true" || el.disabled, fill: s.backgroundColor, ratio: ratio(over(parse(s.color), fill), fill), w: r.width, h: r.height })
+      }
+    }
+    return out })()`)
+  assert.ok(measured.length > 4 * 70, `measured ${measured.length}`)
+  assert.deepEqual(measured.filter((m) => !m.off && m.ratio < 4.5).map((m) => `${m.theme} ${m.what}: ${m.ratio.toFixed(2)}:1`), [])
+  assert.deepEqual(measured.filter((m) => m.day && (m.w < 35.5 || m.h < 35.5)).map((m) => `${m.theme} ${m.what}: ${m.w}x${m.h}`), [])
+  const fills = (theme, test) => new Set(measured.filter((m) => m.theme === theme && m.day && test(m.part)).map((m) => m.fill))
+  for (const theme of ["light", "dark", "snowberry", "darkberry"]) {
+    const ends = fills(theme, (p) => /range-(start|end)/.test(p) || (/\bselected\b/.test(p) && !/range/.test(p)))
+    const inner = fills(theme, (p) => /range-inner/.test(p))
+    assert.equal(ends.size, 1, `${theme}: a selected day and both ends of a range look alike: ${[...ends]}`)
+    assert.equal(inner.size, 1, `${theme}: the days between them too`)
+    assert.notDeepEqual([...ends], [...inner])
+  }
+  // The keyboard: the next day has the ring, and is not filled until it is chosen.
+  const focused = () => page.evaluate(() => { const b = document.querySelector("#light calendar-month").shadowRoot.activeElement, s = getComputedStyle(b); return { text: b.textContent.trim(), outline: s.outlineStyle, fill: s.backgroundColor, pressed: b.getAttribute("aria-pressed") } })
+  await page.evaluate(() => document.querySelector("#light calendar-month").shadowRoot.querySelector("button[tabindex='0']").focus())
+  await page.keyboard.press("ArrowRight")
+  const day = await focused()
+  assert.equal(day.text, "15")
+  assert.equal(day.outline, "solid", "the focused day has a ring")
+  assert.match(day.fill, /transparent|(,|\/) ?0\)$/, "and no fill")
+  await page.keyboard.press("Enter")
+  assert.equal(await page.evaluate(() => document.querySelector("#light calendar-date").value), "2027-01-15")
+  assert.ok((await focused()).fill !== day.fill, "a chosen day is filled, also while it has the focus")
 })
