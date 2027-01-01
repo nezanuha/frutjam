@@ -86,9 +86,10 @@ test('a failed launch says why', async () => {
   await withCI('true', () => assert.rejects(launchEngine(missing, 'firefox'), /firefox did not start: it is not installed on this CI runner/));
 });
 
-test('Chromium is the system Chrome, with a mouse, without the test asking for it', async () => {
+test('Chromium is the system Chrome, with a mouse, drawing in software, without the test asking for it', async () => {
   const { pw, asked } = broken('stop');
   await assert.rejects(launchEngine(pw, 'chromium'), /stop/);
   assert.deepEqual(asked.chromium.args, CHROMIUM_ARGS);
+  assert.ok(CHROMIUM_ARGS.includes('--disable-gpu'));
   assert.equal(asked.chromium.executablePath, findChrome());
 });
