@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta.4] - 2027-01-02
+
+The fourth 4.0 beta, on the npm dist-tag `next`: install it with `npm install frutjam@next`. It adds components for forms, text roles and a few utilities. No Frutjam class is renamed or removed, so a project with a build step has nothing to migrate from beta.3. If your page links `frutjam.min.css`, read the next section.
+
+### Changes for CDN users
+
+- **`frutjam.min.css` has Frutjam's classes only.** It also carried some of Tailwind's utilities, whichever ones this repository happened to use. Now it has every component and every utility of Frutjam, such as `text-muted`, `rounded-box` and `glass`, and none of Tailwind's: `flex`, `p-4`, `gap-4` or `bg-primary` do nothing without Tailwind. Classes behind a breakpoint or a state, such as `lg:btn-lg`, are gone from it too; they need the Tailwind plugin. The file is 41 KB gzipped, where it was 52 KB. `frutjam/css/full` is the same file. The plugins, `frutjam/css` and the single component files are unchanged.
+- **For Tailwind's utilities on a page without a build step, load Tailwind's browser build next to it.** The [installation page](https://next.frutjam.com/docs/installation#with-tailwinds-utilities) has a snippet to paste. Use all of it: the script alone changes the color of Frutjam's borders and knows neither its colors nor its dark themes.
+
 ### Added
 
 - **Text roles for titles and values**: `para-lead` (17px, muted) for the paragraph under a title, `para-label` (14px, weight 500) for the name of a field or a value, and `para-eyebrow` (12px, spaced capitals in the primary color) for the line above a title. Each has its own variables, such as `--lead-size`.
@@ -24,7 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- **`frutjam.min.css` no longer depends on the docs.** While building it, Tailwind also read every other file of the repository, so the CDN file changed with each edit of a docs page and carried one-off values of the docs site. Its Tailwind utilities are now a fixed list, `src/cdn-utilities.txt`: the ones it had, without arbitrary values such as `bg-size-[44px_44px]` and a few left over from tests. If a page that only links this file misses a class, add `@tailwindcss/browser` or a class of your own. The two plugins, `frutjam/css` and the single component files are unchanged.
+- **The focus ring of date and time inputs in Safari.** An `input` of type `date`, `time`, `datetime-local`, `month` or `week` had no ring there, only a tint on the day or hour being edited, because Safari puts the focus on that part and not on the field. The field shows the ring now, also inside an `input` wrapper.
 - **The arrow of a `select` in a right-to-left page** was on the right, over the start of the text. It is at the end, on the left.
 
 ## [4.0.0-beta.3] - 2027-01-01
@@ -926,7 +935,8 @@ A fix release. It is a minor version rather than a patch because some of the fix
 
 ---
 
-[Unreleased]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.3...HEAD
+[Unreleased]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.4...HEAD
+[4.0.0-beta.4]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.3...v4.0.0-beta.4
 [4.0.0-beta.3]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.2...v4.0.0-beta.3
 [4.0.0-beta.2]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.1...v4.0.0-beta.2
 [4.0.0-beta.1]: https://github.com/nezanuha/frutjam/compare/v2.5.2...v4.0.0-beta.1
