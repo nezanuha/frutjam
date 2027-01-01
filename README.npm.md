@@ -41,6 +41,8 @@ export default defineConfig({ presets: [presetWind4(), presetFrutjam()] });
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/frutjam/dist/frutjam.min.css" />
 ```
 
+The file has every Frutjam class and none of Tailwind's own, such as `flex` or `p-4`. To use those too, paste the [snippet with Tailwind's browser build](https://next.frutjam.com/docs/installation#with-tailwinds-utilities).
+
 ---
 
 ## Usage

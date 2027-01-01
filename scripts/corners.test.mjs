@@ -5,7 +5,8 @@
  * --border-radius (src/base/tokens.css). A badge is fully round, like a tag,
  * and a badge-square or badge-circle is as wide as it is tall at every size.
  *
- * Rendered with the built stylesheet in headless Chrome, with the default
+ * Rendered through the Tailwind plugin in headless Chrome, as the way back to
+ * the 2.x corners is a class of Tailwind's (rounded-2xl), with the default
  * theme's radius and with a theme twice as round, because -rounded and the
  * nested corners are sums that only a browser works out.
  *
@@ -13,7 +14,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { page, inChrome } from './lib/chrome.mjs';
+import { join } from 'node:path';
+import { ROOT, page, inChrome } from './lib/chrome.mjs';
+import { compile } from './lib/visual.mjs';
 
 const ROUND = 'round';
 /** [name, markup with data-m on the element to measure, px at --border-radius 4px]. */
@@ -68,7 +71,7 @@ test('corners follow the role of a component', async (t) => {
   const results = await inChrome(t, {
     default: page('light', body),
     'twice as round': page('light', body, '<style>[data-theme] { --border-radius: 0.5rem !important }</style>'),
-  }, READ);
+  }, READ, { stylesheet: await compile(join(ROOT, 'dist', 'plugin.js'), [{ cls: '', html: body }]) });
   if (!results) return;
   const failures = [];
   for (const [theme, rows] of Object.entries(results)) {

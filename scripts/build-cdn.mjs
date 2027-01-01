@@ -208,16 +208,28 @@ const resolved = await postcss([frutjam({ logs: false })]).process("", { from: u
 const allSafelist = extractUtilityNames(resolved.css).join(" ")
 
 /*
- * A linked stylesheet reads no markup, so the bundle can only carry utilities
- * somebody chose: every class of Frutjam, and the ones listed in
- * src/cdn-utilities.txt (Tailwind's, those on Frutjam's tokens such as
- * bg-primary or rounded-field, and a few classes behind a breakpoint or state).
- * source(none) is what keeps the list the whole of it. Without it Tailwind
- * reads every file in the repository, and the published file changed with each
- * edit of a docs page.
+ * The theme's keys for one kind of utility are names of Frutjam's own too:
+ * text-muted, text-code-keyword, bg-raised, rounded-box, shadow-floating.
+ * (--color-* is not: it makes Tailwind's color utilities, bg-primary-100 and
+ * several hundred more.)
  */
-const cdnUtilities = readFile(join(srcDir, "cdn-utilities.txt")).trim().split(/\s+/).join(" ")
-const fullInput = `@import "tailwindcss" source(none);\n@source inline("${allSafelist} ${cdnUtilities}");`
+const PREFIX = { "text-color": "text", "background-color": "bg", radius: "rounded", shadow: "shadow" }
+const themeUtilities = [...readFile(join(srcDir, "theme/base.css")).matchAll(/^\s*--(text-color|background-color|radius|shadow)-([\w-]+):/gm)]
+  .map(([, kind, name]) => `${PREFIX[kind]}-${name}`).join(" ")
+
+/*
+ * Every class of Frutjam, components and utilities, and none of Tailwind's. A
+ * linked stylesheet reads no markup, so it could only ever carry a guess at
+ * which of Tailwind's a page needs; a page that wants them loads Tailwind's
+ * browser build next to this file (docs, Installation), which makes the ones
+ * it uses. This file keeps Tailwind's layers for that: both put their classes
+ * in the utilities layer, and Tailwind's come later, so p-8 wins over a card.
+ *
+ * source(none) keeps the list the whole of it. Without it Tailwind reads every
+ * file in the repository, and the published file changed with each edit of a
+ * docs page.
+ */
+const fullInput = `@import "tailwindcss" source(none);\n@source inline("${allSafelist} ${themeUtilities}");`
 const fullResult = await postcss([
   frutjam({ logs: false }),
   tailwindcss(),
@@ -281,13 +293,12 @@ for (const [name, filePath] of Object.entries(REGISTRY.utilities)) {
   writeDist(join(distDir, `utilities/${name}.css`), await minify(compiled))
 }
 
-// ── 6. Components bundle, without Tailwind's utilities ────────────────────────
+// ── 6. Components bundle, without Tailwind's reset and layers ─────────────────
 //
-// frutjam.min.css is the whole of Tailwind plus Frutjam, which is what a
-// development CDN tag wants and what a project using another engine does not:
-// the utilities collide and most of the weight is unused. This bundle is the
-// base, the themes and every component, so .btn and .card work next to UnoCSS,
-// plain CSS, or nothing at all.
+// What `import 'frutjam/css'` gives a bundler. The same classes as
+// frutjam.min.css, but outside the cascade layers and without Tailwind's reset
+// and theme, so .btn and .card work next to UnoCSS, plain CSS, or nothing at
+// all.
 
 console.log("\n[components bundle]")
 
