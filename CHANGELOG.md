@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **`frutjam/postcss` loads from npm.** It reads the library's source, which the package has not contained since 2.0.0, so every installed copy stopped with `ENOENT`. The package now has `src/` again, and is 85 kB larger to download. `@plugin "frutjam"` was never affected.
 - **Loaders and skeletons follow `prefers-reduced-motion`.** They kept their full speed. `loading` now turns slowly, as a loader that stands still says nothing, and `skeleton` stands still. The bouncing, pinging and fading examples on the status and marquee pages use `motion-safe:`.
 - **Badge: `badge-square` and `badge-circle` are 1:1 at every size.** With a size class, `badge-square` shrank to a dot of 2 to 12px, and one character in a `badge-circle` made an oval. Both are now at least as wide as they are tall, for a character or an icon. An empty badge is still a dot.
 - **Chat: `chat-end` reaches the right edge.** In a row wider than the message, the free space went to the avatar's column, so a sent message sat away from the edge, or near the left one. It now goes to the message's column, as in `chat-start`.
