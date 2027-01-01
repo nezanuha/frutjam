@@ -37,7 +37,7 @@ function inEngines(name, html, fn) {
     test(`${name} (${engine})`, { skip, timeout: 120000 }, async (t) => {
       const path = engine === "chromium" ? findChrome() : undefined
       if (!browsers.has(engine)) {
-        try { browsers.set(engine, await launchEngine(pw, engine, path)) } catch (e) { return t.skip(`${engine} does not start: ${e.message.split("\n")[0]}`) }
+        try { browsers.set(engine, await launchEngine(pw, engine, path)) } catch (e) { if (process.env.TEST_FULL) throw e; return t.skip(`${engine} does not start: ${e.message.split("\n")[0]}`) }
       }
       const css = await compile(PLUGIN, [{ cls: "", html }])
       const context = await browsers.get(engine).newContext({ viewport: { width: 600, height: 800 } })
