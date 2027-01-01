@@ -72,7 +72,7 @@ test('nothing moves under prefers-reduced-motion, loaders aside', { timeout: 120
   assert.ok(moving.default.length > 200, `${moving.default.length} moving parts`);
   assert.ok(moving['own durations'].some(([, , s]) => s >= 1), 'a theme can set the durations');
   for (const [theme, rows] of Object.entries(still)) {
-    const loaders = rows.filter(([kind, name]) => kind === 'animation' && /\.loading\b/.test(name));
+    const loaders = rows.filter(([kind, name]) => kind === 'animation' && /\.(btn-)?loading\b/.test(name));
     assert.deepEqual([...new Set(rows.filter((r) => !loaders.includes(r)).map((r) => r.join(' ')))], [], theme);
     assert.ok(loaders.length > 0 && loaders.every(([, , s]) => s >= 3), `${theme}: loaders turn slowly`);
   }

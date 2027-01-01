@@ -18,7 +18,7 @@ import { test, after } from "node:test"
 import assert from "node:assert/strict"
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
-import { ROOT, COLOR_JS, findChrome } from "./lib/chrome.mjs"
+import { ROOT, COLOR_JS } from "./lib/chrome.mjs"
 import { launchEngine } from "./lib/pointer.mjs"
 import { compile } from "./lib/visual.mjs"
 
@@ -29,16 +29,14 @@ try { pw = await import("playwright") } catch {}
 const skip = !pw ? "no Playwright" : !existsSync(PLUGIN) ? "run npm run build first" : false
 
 const browsers = new Map()
-after(() => Promise.all([...browsers.values()].map((b) => b.close())))
+after(() => Promise.all([...browsers.values()].map((b) => b?.close())))
 
 /** Runs fn in each engine, on a page with this markup. */
 function inEngines(name, html, fn) {
   for (const engine of ENGINES) {
     test(`${name} (${engine})`, { skip, timeout: 120000 }, async (t) => {
-      const path = engine === "chromium" ? findChrome() : undefined
-      if (!browsers.has(engine)) {
-        try { browsers.set(engine, await launchEngine(pw, engine, path)) } catch (e) { if (process.env.TEST_FULL) throw e; return t.skip(`${engine} does not start: ${e.message.split("\n")[0]}`) }
-      }
+      if (!browsers.has(engine)) browsers.set(engine, await launchEngine(pw, engine))
+      if (!browsers.get(engine)) return process.env.TEST_FULL ? assert.fail(`${engine} does not start`) : t.skip(`${engine} is not installed`)
       const css = await compile(PLUGIN, [{ cls: "", html }])
       const context = await browsers.get(engine).newContext({ viewport: { width: 600, height: 800 } })
       const page = await context.newPage()

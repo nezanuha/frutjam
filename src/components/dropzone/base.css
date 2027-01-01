@@ -36,7 +36,7 @@
   }
 
   @variant hover {
-    &:where(:not(:has(:disabled))) {
+    &:where(:not(:has(:disabled, [aria-disabled="true"]))) {
       background-color: var(--color-tint-hover);
     }
   }
@@ -52,9 +52,13 @@
     outline-offset: var(--focus-ring-offset);
   }
 
-  &:where(:has(:disabled)) {
+  &:where(:has(:disabled, [aria-disabled="true"])) {
     opacity: var(--disabled-opacity);
     cursor: not-allowed;
+  }
+
+  &:where(:has([aria-disabled="true"])) {
+    pointer-events: none;
   }
 
   &:where(:has([aria-invalid="true"]), .field :has(:user-invalid)) {

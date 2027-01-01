@@ -36,7 +36,7 @@ let browser, page, cdp
 before(async () => {
   if (skip) return
   const css = await compile(PLUGIN, [{ cls: "", html: BODY }])
-  browser = await launchEngine(pw, "chromium", chrome)
+  browser = await launchEngine(pw, "chromium")
   page = await browser.newPage()
   await page.setContent(`<!doctype html><html data-theme="light"><style>${css}</style><style>* { transition: none !important }</style><body>${BODY}</body></html>`)
   cdp = await page.context().newCDPSession(page)
