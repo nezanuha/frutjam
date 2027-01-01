@@ -56,7 +56,9 @@ function prose(text, { names = false } = {}) {
     .join("")
 }
 
-const table = (head, rows) => [`| ${head.join(" | ")} |`, `| ${head.map(() => "---").join(" | ")} |`, ...rows.map((r) => `| ${r.join(" | ")} |`)].join("\n")
+// In a wrapper that scrolls: a long name in a cell does not break, and would
+// make a phone-wide page scroll sideways.
+const table = (head, rows) => ['<DocTable wrapper="overflow-x-auto">', "", `| ${head.join(" | ")} |`, `| ${head.map(() => "---").join(" | ")} |`, ...rows.map((r) => `| ${r.join(" | ")} |`), "", "</DocTable>"].join("\n")
 const sentence = (s) => (s && !/[.!?:]$/.test(s) ? s + "." : s)
 
 // ── The migration guide ───────────────────────────────────────────────────

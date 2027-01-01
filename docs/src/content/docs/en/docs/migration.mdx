@@ -406,6 +406,8 @@ These 2.x names are also valid in 4.0, with another meaning, so they are rewritt
 
 {/* generated:reused-names: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
 
+<DocTable wrapper="overflow-x-auto">
+
 | 2.x name | In a 2.x project | Why |
 | --- | --- | --- |
 | `text-base` | reported for you to check | Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke it. In 4.0 it is Tailwind's again, so which one was meant cannot be known. |
@@ -415,6 +417,8 @@ These 2.x names are also valid in 4.0, with another meaning, so they are rewritt
 | `alert-rounded` | `alert-pill` | In 2.x it was fully round, identical to alert-pill. In 4.0 alert-rounded means what -rounded means everywhere: softer corners, never fully round. |
 | `badge-rounded` | `badge-pill` | In 2.x it was fully round, identical to badge-pill. In 4.0 it is softer corners, never fully round. |
 | `btn-rounded` | reported for you to check | Had no effect in 2.x (it set the default radius). In 4.0 it does what it says: 12px corners instead of 8px. |
+
+</DocTable>
 
 {/* /generated:reused-names */}
 
@@ -428,20 +432,30 @@ Every 2.x name that changed, by family. `npx frutjam migrate --families` lists t
 
 Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke it. In 4.0 it is Tailwind's again, so which one was meant cannot be known.
 
+<DocTable wrapper="overflow-x-auto">
+
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `text-base` | reported for you to check |  |
 
+</DocTable>
+
 ### Tailwind clash: neutral-\{step\}
+
+<DocTable wrapper="overflow-x-auto">
 
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `{colorUtility}-neutral-{step}` | `{colorUtility}-base-{step}` | With `dark:` it is reported, not rewritten. Tailwind owns the neutral palette; Frutjam's neutral is a role only (bg-neutral, btn-neutral, text-on-neutral, neutral-soft). The themed grays are base-50…950. Not value-identical: base-N follows the theme's base and on-base, neutral-N followed the neutral role color. |
 | `--color-neutral-{step}` | `--color-base-{step}` | Tailwind defines these for its palette; Frutjam no longer sets them (in 2.x it set them in @layer base, which overrode Tailwind's at runtime). |
 
+</DocTable>
+
 `{colorUtility}`: bg, text, border, border-x, border-y, border-s, border-e, border-t, border-r, border-b, border-l, divide, outline, ring, ring-offset, inset-ring, shadow, inset-shadow, drop-shadow, text-shadow, fill, stroke, from, via, to, decoration, caret, accent, placeholder. `{step}`: 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950.
 
 ### Tailwind clash: mask shapes
+
+<DocTable wrapper="overflow-x-auto">
 
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
@@ -455,7 +469,11 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 | `mask-star-2` | `mask-shape-star-2` | One shape family, named apart from Tailwind's mask-* utilities. |
 | `mask-triangle` | `mask-shape-triangle` | One shape family, named apart from Tailwind's mask-* utilities. |
 
+</DocTable>
+
 ### Shape modifiers
+
+<DocTable wrapper="overflow-x-auto">
 
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
@@ -466,7 +484,11 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 | `tag-square` | `tag-rounded` | Soft corners on a pill-shaped default, not a square. |
 | `btn-rounded` | reported for you to check | Reported only in a 2.x project (see above). Had no effect in 2.x (it set the default radius). In 4.0 it does what it says: 12px corners instead of 8px. |
 
+</DocTable>
+
 ### Rating
+
+<DocTable wrapper="overflow-x-auto">
 
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
@@ -475,9 +497,13 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 | `--color-rate` | `--color-rating` | Follows the class rename; theme slot pattern `--color-{component}`. |
 | `--color-rate-empty` | `--color-rating-empty` | Follows the class rename. |
 
+</DocTable>
+
 `{role}`: primary, secondary, accent, neutral, info, success, warning, error.
 
 ### Navbar
+
+<DocTable wrapper="overflow-x-auto">
 
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
@@ -490,7 +516,11 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 | `navbar-bottom` | reported for you to check | `menu` for a vertical list, or `sidebar-nav` in a sidebar. |
 | `navbar-list` | reported for you to check | A plain list with Tailwind's `flex gap-1`, and `nav-link` on each link. |
 
+</DocTable>
+
 ### Rich text: prose-frutjam
+
+<DocTable wrapper="overflow-x-auto">
 
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
@@ -504,17 +534,25 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 | `prose-{proseElement}` | reported for you to check | Only on an element that also has `prose-frutjam` or `rich-text`. rich-text styles the elements itself. |
 | `not-prose` | `not-rich-text`, reported for you to change | Reported only in a 2.x project (see above). The same switch, for rich-text. |
 
+</DocTable>
+
 `{proseSize}`: sm, lg. `{proseGray}`: gray, slate, zinc, neutral, stone. `{proseBig}`: xl, 2xl. `{proseElement}`: headings, lead, h1, h2, h3, h4, h5, h6, p, a, blockquote, figure, figcaption, strong, em, kbd, code, pre, ol, ul, li, dl, dt, dd, table, thead, tr, th, td, img, picture, video, hr.
 
 ### Dark themes of your own
 
 In a `[data-theme]` rule without `--scheme-color`. In 4.0 `dark:` works in any theme that sets `--scheme-color: dark`, and `color-scheme` follows it.
 
+<DocTable wrapper="overflow-x-auto">
+
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
 | `color-scheme: dark` | reported for you to check |  |
 
+</DocTable>
+
 ### Duplicates, no-ops and stray names
+
+<DocTable wrapper="overflow-x-auto">
 
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
@@ -531,9 +569,13 @@ In a `[data-theme]` rule without `--scheme-color`. In 4.0 `dark:` works in any t
 | `is-collapsible-open` | `collapsible-when-open` | The only is- prefix in the library; family-prefixed so typing collapsible- finds it. |
 | `is-collapsible-close` | `collapsible-when-closed` | Same, and "closed". |
 
+</DocTable>
+
 `{displaySize}`: 2xl, 3xl, 4xl, 5xl, 6xl, 7xl, 8xl, 9xl.
 
 ### CSS variables: public knobs (--\{component\}-\{property\})
+
+<DocTable wrapper="overflow-x-auto">
 
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
@@ -555,9 +597,13 @@ In a `[data-theme]` rule without `--scheme-color`. In 4.0 `dark:` works in any t
 | `--thickness` | `--radial-progress-thickness` | Only on an element that also has `radial-progress`. Same. |
 | `--size` | `--radial-progress-size` | Only on an element that also has `radial-progress`. Same. |
 
+</DocTable>
+
 ### CSS variables: color slots (--color-\{component\}[-part], --color-on-\{component\})
 
 Every other component takes its colors through `--color-{component}` and `--color-on-{component}` slots; edges are -line, like `--color-btn-line`.
+
+<DocTable wrapper="overflow-x-auto">
 
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
@@ -577,9 +623,13 @@ Every other component takes its colors through `--color-{component}` and `--colo
 | `--combobox-item-active-color` | `--color-on-combobox-active` |  |
 | `--color-popover-border` | `--color-popover-line` |  |
 
+</DocTable>
+
 ### CSS variables: private plumbing (--_\{component\}-\{property\})
 
 Set by Frutjam's own modifiers, not meant to be set per element: private in 4.0, in full words. The codemod rewrites user overrides so they keep working.
+
+<DocTable wrapper="overflow-x-auto">
 
 | 2.x | 4.0 | Notes |
 | --- | --- | --- |
@@ -727,6 +777,8 @@ Set by Frutjam's own modifiers, not meant to be set per element: private in 4.0,
 | `--tooltip-placement` | `--_tooltip-placement` |  |
 | `--tooltip-tail` | `--_tooltip-tail` |  |
 
+</DocTable>
+
 {/* /generated:renames */}
 
 ## Public CSS Variables
@@ -734,6 +786,8 @@ Set by Frutjam's own modifiers, not meant to be set per element: private in 4.0,
 {/* generated:public-variables: from packages/migrate/rename-map.json by node scripts/docs-from-map.mjs */}
 
 A variable is public if someone would reasonably set it on one element; it is then `--{component}-{property}`, documented, and stable. Theme slots (`--color-{component}`…, `--radius-{component}`) and theme tokens are public for theme authors. Everything else is `--_{component}-{property}`: private, may change in any release.
+
+<DocTable wrapper="overflow-x-auto">
 
 | Variable | What it sets |
 | --- | --- |
@@ -759,6 +813,8 @@ A variable is public if someone would reasonably set it on one element; it is th
 | `--app-shell-aside` | Aside column width. |
 | `--app-shell-header` | Header row height. |
 | `--app-shell-gutter` | Page gutter. |
+
+</DocTable>
 
 For theme authors: `--border-radius`, `--radius-field`, `--radius-box`, `--radius-overlay`, `--size-field-*`, `--text-field-*`, `--color-*`, `--elevation-*`, `--motion-fast`, `--motion-medium`, `--motion-slow`, `--motion-ease`, `--z-*`, `--focus-ring-width`, `--focus-ring-offset`, `--disabled-opacity`, `--scheme-color`, `--heading-*`, `--body-size`, `--body-leading`, `--helper-size`, `--helper-leading`, `--caption-size`, `--caption-leading`.
 
@@ -808,6 +864,8 @@ Names that only existed on the 4.0 development branch, never in a release. The c
 
 ### Short token utilities (CSS variables unchanged)
 
+<DocTable wrapper="overflow-x-auto">
+
 | Pre-release | 4.0 | Notes |
 | --- | --- | --- |
 | `text-on-base-muted` | `text-muted` | Shorter name; it sets only `color: var(--color-on-base-muted)`. Tailwind has no utility of that name. |
@@ -821,9 +879,13 @@ Names that only existed on the 4.0 development branch, never in a release. The c
 | `{colorUtility}-base-sunken` | reported for you to check | `{colorUtility}` here is every value but `bg`. Only the background utility is kept for this token. |
 | `{colorUtility}-line-strong` | reported for you to check | `{colorUtility}` here is every value but `border`, `border-x`, `border-y`, `border-s`, `border-e`, `border-t`, `border-r`, `border-b`, `border-l`, `divide`. Only the border and divide utilities are kept for this token. |
 
+</DocTable>
+
 `{borderUtility}`: border, border-x, border-y, border-s, border-e, border-t, border-r, border-b, border-l, divide. `{colorUtility}`: bg, text, border, border-x, border-y, border-s, border-e, border-t, border-r, border-b, border-l, divide, outline, ring, ring-offset, inset-ring, shadow, inset-shadow, drop-shadow, text-shadow, fill, stroke, from, via, to, decoration, caret, accent, placeholder.
 
 ### Role text and edge utilities
+
+<DocTable wrapper="overflow-x-auto">
 
 | Pre-release | 4.0 | Notes |
 | --- | --- | --- |
@@ -832,20 +894,28 @@ Names that only existed on the 4.0 development branch, never in a release. The c
 | `{colorUtility}-{role}-line` | reported for you to check | `{colorUtility}` here is every value but `border`, `border-x`, `border-y`, `border-s`, `border-e`, `border-t`, `border-r`, `border-b`, `border-l`, `divide`. -line is no longer a color key; only `border-{role}-strong` and `divide-{role}-strong` use it. |
 | `{colorUtility}-{role}-text` | reported for you to check | `{colorUtility}` here is every value but `text`. -text is no longer a color key; `text-{role}` is the text color. |
 
+</DocTable>
+
 `{borderUtility}`: border, border-x, border-y, border-s, border-e, border-t, border-r, border-b, border-l, divide. `{role}`: primary, secondary, accent, neutral, info, success, warning, error. `{colorUtility}`: bg, text, border, border-x, border-y, border-s, border-e, border-t, border-r, border-b, border-l, divide, outline, ring, ring-offset, inset-ring, shadow, inset-shadow, drop-shadow, text-shadow, fill, stroke, from, via, to, decoration, caret, accent, placeholder.
 
 ### Duplicates, no-ops and stray names
 
 The active state is `{component}-active`, like menu-active and tab-active.
 
+<DocTable wrapper="overflow-x-auto">
+
 | Pre-release | 4.0 | Notes |
 | --- | --- | --- |
 | `sidebar-item-active` | `sidebar-active` |  |
 | `toc-link-active` | `toc-active` |  |
 
+</DocTable>
+
 ### CSS variables: color slots (--color-\{component\}[-part], --color-on-\{component\})
 
 Every other component takes its colors through `--color-{component}` and `--color-on-{component}` slots; edges are -line, like `--color-btn-line`.
+
+<DocTable wrapper="overflow-x-auto">
 
 | Pre-release | 4.0 | Notes |
 | --- | --- | --- |
@@ -853,9 +923,13 @@ Every other component takes its colors through `--color-{component}` and `--colo
 | `--banner-fg` | `--color-on-banner` |  |
 | `--color-input-border` | `--color-input-line` |  |
 
+</DocTable>
+
 ### CSS variables: private plumbing (--_\{component\}-\{property\})
 
 Set by Frutjam's own modifiers, not meant to be set per element: private in 4.0, in full words. The codemod rewrites user overrides so they keep working.
+
+<DocTable wrapper="overflow-x-auto">
 
 | Pre-release | 4.0 | Notes |
 | --- | --- | --- |
@@ -897,5 +971,7 @@ Set by Frutjam's own modifiers, not meant to be set per element: private in 4.0,
 | `--textarea--fs` | `--_textarea-font-size` |  |
 | `--textarea--h` | `--_textarea-height` |  |
 | `--toc-link--current` | `--_toc-link-current` |  |
+
+</DocTable>
 
 {/* /generated:pre-release-renames */}
