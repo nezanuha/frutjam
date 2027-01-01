@@ -26,8 +26,9 @@ const BUBBLE = '<div class="chat-bubble" data-part="bubble">Just now.</div>';
 const ROWS = { bubble: BUBBLE, avatar: AVATAR + BUBBLE, full: AVATAR + HEADER + BUBBLE + FOOTER };
 const GAP = 12;
 
-test('a message reaches its own edge of a wide row', { skip: !pw && 'playwright is not installed' }, async () => {
+test('a message reaches its own edge of a wide row', { skip: !pw && 'playwright is not installed' }, async (t) => {
   const browser = await launchEngine(pw, 'chromium');
+  if (!browser) return t.skip('Chrome is not available: set CHROME_PATH');
   try {
     const page = await browser.newPage({ viewport: { width: 800, height: 600 } });
     const rows = ['start', 'end'].flatMap((side) => Object.entries(ROWS).map(([id, html]) => `<div class="chat chat-${side}" data-row="${side} ${id}">${html}</div>`)).join('');
@@ -46,6 +47,6 @@ test('a message reaches its own edge of a wide row', { skip: !pw && 'playwright 
       assert.deepEqual(found[`${side} full`], { avatar: 0, header: 40 + GAP, bubble: 40 + GAP, footer: 40 + GAP }, `chat-${side} with an avatar, header and footer`);
     }
   } finally {
-    await browser.close();
+    await browser?.close();
   }
 });

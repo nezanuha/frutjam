@@ -56,7 +56,7 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import postcss from 'postcss';
 import tailwindcss from '@tailwindcss/postcss';
-import { ROOT, COLOR_JS, findChrome } from './lib/chrome.mjs';
+import { ROOT, COLOR_JS } from './lib/chrome.mjs';
 import { launchEngine } from './lib/pointer.mjs';
 import { PAGES, componentPages, examples, routeAssets } from './lib/examples.mjs';
 
@@ -495,7 +495,7 @@ function browser(name) {
     browsers.set(name, (async () => {
       if (!pw) return null;
       // A mouse in every engine (scripts/lib/pointer.mjs); null if not installed.
-      return launchEngine(pw, name, name === 'chromium' ? findChrome() : undefined);
+      return launchEngine(pw, name);
     })());
   }
   return browsers.get(name);

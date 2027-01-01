@@ -20,29 +20,18 @@ import { createServer } from 'node:http';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, test } from 'node:test';
+import { findChrome, launchEngine } from '../../scripts/lib/pointer.mjs';
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 
 let pw = null;
 try { pw = await import('playwright'); } catch {}
 
-const CHROME = [
-  process.env.CHROME_PATH,
-  'C:/Program Files/Google/Chrome/Application/chrome.exe',
-  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-  process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe'),
-  '/usr/bin/google-chrome',
-  '/usr/bin/google-chrome-stable',
-  '/usr/bin/chromium',
-  '/usr/bin/chromium-browser',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-].filter(Boolean).find((p) => existsSync(p));
-
 const why = !existsSync(join(DIST, 'index.html'))
   ? 'no build: run `npm run build` first'
   : !pw
     ? 'Playwright is not installed: run `npm ci` in the repo root'
-    : !CHROME
+    : !findChrome()
       ? 'no Chrome found: set CHROME_PATH'
       : null;
 
@@ -118,7 +107,7 @@ describe('⌘K and Ctrl+K open search', { skip: why ?? false }, () => {
     server = createServer(serve);
     await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
     origin = `http://127.0.0.1:${server.address().port}`;
-    browser = await pw.chromium.launch({ executablePath: CHROME });
+    browser = await launchEngine(pw, 'chromium');
   });
 
   after(async () => {

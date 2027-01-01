@@ -35,7 +35,7 @@ for (const engine of ['chromium', 'firefox', 'webkit']) {
       return t.skip('playwright is not installed');
     }
     // launchEngine throws when the engine starts without a mouse.
-    const browser = await launchEngine(pw, engine, engine === 'chromium' ? findChrome() : undefined);
+    const browser = await launchEngine(pw, engine);
     if (!browser) {
       if (CI) throw new Error(`${engine} is not installed on CI: npx playwright install --with-deps ${engine}`);
       return t.skip(`${engine} is not installed: npx playwright install ${engine}`);

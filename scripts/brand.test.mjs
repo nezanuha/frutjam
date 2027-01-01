@@ -23,7 +23,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { CSS, COLOR_JS, ROOT, findChrome } from './lib/chrome.mjs';
+import { CSS, COLOR_JS, ROOT } from './lib/chrome.mjs';
 import { launchEngine } from './lib/pointer.mjs';
 import { compileBoth } from './lib/parity.mjs';
 
@@ -84,7 +84,7 @@ const seen = {};
 for (const engine of ENGINES) {
   test(`a theme from one brand color holds its contrast, ${engine}`, { timeout: 60000 }, async (t) => {
     if (!pw || !existsSync(CSS)) return t.skip('playwright or the build is missing');
-    const browser = await launchEngine(pw, engine, findChrome());
+    const browser = await launchEngine(pw, engine);
     if (!browser) return process.env.TEST_FULL ? assert.fail(`${engine} does not start`) : t.skip(`${engine} is not installed`);
     try {
       const page = await browser.newPage();
@@ -95,7 +95,7 @@ for (const engine of ENGINES) {
       assert.equal(Object.keys(result).length, themes.length);
       assert.deepEqual(failures, [], `\n${failures.join('\n')}\n`);
     } finally {
-      await browser.close();
+      await browser?.close();
     }
   });
 }
@@ -114,7 +114,7 @@ test('the engines agree on the derived colors', (t) => {
 test('frutjam-classic keeps the 2.x steps, in both builds', { timeout: 60000 }, async (t) => {
   if (!pw || !existsSync(CSS)) return t.skip('playwright or the build is missing');
   const builds = await compileBoth(ROOT, { classicTheme: true });
-  const browser = await launchEngine(pw, 'chromium', findChrome());
+  const browser = await launchEngine(pw, 'chromium');
   if (!browser) return t.skip('no Chrome');
   const MIX = { 50: ['white', 80], 100: ['white', 65], 200: ['white', 50], 300: ['white', 35], 400: ['white', 18], 600: ['black', 18], 700: ['black', 34], 800: ['black', 50], 900: ['black', 65], 950: ['black', 80] };
   try {
@@ -129,6 +129,6 @@ test('frutjam-classic keeps the 2.x steps, in both builds', { timeout: 60000 }, 
       await page.close();
     }
   } finally {
-    await browser.close();
+    await browser?.close();
   }
 });

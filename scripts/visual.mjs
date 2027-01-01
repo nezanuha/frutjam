@@ -17,7 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
-import { ROOT, findChrome } from './lib/chrome.mjs';
+import { ROOT } from './lib/chrome.mjs';
 import { launchEngine } from './lib/pointer.mjs';
 import { PAGES, componentPages, examples } from './lib/examples.mjs';
 import { compare, compile, sheet } from './lib/visual.mjs';
@@ -61,7 +61,7 @@ await Promise.all([
   compile(join(ROOT, 'dist', 'plugin.js'), Object.values(sides.after.pages).flat()).then((css) => (sides.after.css = css)),
 ]);
 
-const browser = await launchEngine(await import('playwright'), 'chromium', findChrome());
+const browser = await launchEngine(await import('playwright'), 'chromium');
 if (!browser) throw new Error('no Chrome found: set CHROME_PATH');
 rmSync(out, { recursive: true, force: true });
 mkdirSync(join(out, 'img'), { recursive: true });
@@ -77,7 +77,7 @@ try {
     },
   });
 } finally {
-  await browser.close();
+  await browser?.close();
 }
 
 const names = Object.keys(sides.after.pages);
