@@ -1,0 +1,123 @@
+---
+name: "Utilities"
+heading: "Utilities"
+description: "Small CSS-only utilities to finish a page built with Frutjam and Tailwind CSS v4: a glass surface, grid and dot backgrounds, a focus ring, scrollbars and edge fades."
+metaTitle: "Utilities - Glass, Grid Backgrounds and Focus Ring | Frutjam"
+metaDescription: "Frutjam utilities for Tailwind CSS v4: glass surfaces with readable text, grid and dot backgrounds, the focus ring for your own elements, and edge fades."
+order: 5
+status: "new"
+related:
+  - "docs/typography"
+  - "docs/colors"
+  - "docs/shapes"
+  - "components/button"
+image: "https://cdn.frutjam.com/media/docs/utilities.webp"
+imageAlt: "Utilities - Frutjam"
+createdAt: "2027-01-01T00:00:00+00:00"
+updatedAt: "2027-01-01T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+Small CSS-only utilities to finish a page built with Frutjam and Tailwind CSS v4: a glass surface, grid and dot backgrounds, a focus ring, scrollbars and edge fades.
+
+They follow the theme, light or dark, and replace values you would otherwise write by hand in brackets. Like every Frutjam class they take variants, such as `md:bg-grid`, and the `prefix` option.
+
+<DocTable wrapper="overflow-x-auto" table="table table-sm">
+
+| Class | What it does |
+| --- | --- |
+| `glass` | A see-through, blurred surface for what lies over a picture |
+| `bg-grid` | Faint grid lines behind a hero or an empty area |
+| `bg-dots` | The same in dots |
+| `focus-ring` | Frutjam's focus ring on an element of your own |
+
+</DocTable>
+
+## Glass
+
+`glass` lays the theme's surface over a picture at 75%, blurs what is behind it and adds a hairline edge. Text on it in the normal text color keeps at least 4.5:1 contrast, even over pure black or white. Muted text has less room: use it only where you know the picture.
+
+<Snippet class="p-0!">
+
+```html
+<figure class="relative w-full">
+  <img src="https://cdn.frutjam.com/images/photo-4.jpg?format=webp&width=1200&height=600" alt="Grapes, mangoes, apples and kiwis in a basket" class="h-72 w-full object-cover" loading="lazy" />
+  <button class="btn btn-glass btn-circle absolute end-4 top-4" aria-label="Save photo">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+  </button>
+  <figcaption class="glass absolute inset-x-4 bottom-4 rounded-box px-4 py-3">
+    <span class="para-label">Summer harvest</span>
+  </figcaption>
+</figure>
+```
+
+</Snippet>
+
+For a button over a picture, use [`btn-glass`](/components/button#glass-buttons). Where the visitor has asked their system for less transparency, both become solid. `--glass-opacity` and `--glass-blur` change the look; below 75% check the contrast of your text yourself.
+
+## Grid and Dots
+
+`bg-grid` and `bg-dots` draw a faint pattern in the theme's line color. They set only a background image, so a color such as `bg-base` or `bg-sunken` shows under it. Fade the edges with Tailwind's mask utilities.
+
+<Snippet class="p-0!">
+
+```html
+<div class="grid w-full sm:grid-cols-2">
+  <div class="bg-grid grid h-56 place-items-center">
+    <code>bg-grid</code>
+  </div>
+  <div class="bg-dots mask-radial-from-30% mask-radial-to-80% grid h-56 place-items-center">
+    <code>bg-dots</code>
+  </div>
+</div>
+```
+
+</Snippet>
+
+Set the size and the color with variables, on the element or in a theme:
+
+<Snippet view="code">
+
+```html
+<section class="bg-grid [--bg-grid-size:4rem]">...</section>
+<section class="bg-dots [--bg-dots-size:1rem] [--color-bg-dots:var(--color-primary)]">...</section>
+```
+
+</Snippet>
+
+## Focus Ring
+
+Every Frutjam control draws the same ring for keyboard focus. Put `focus-ring` on a focusable element of your own, such as a clickable tile, and it draws that ring too. It follows `--color-ring`, `--focus-ring-width` and `--focus-ring-offset`, and it does not show on a mouse click. Press Tab to see it.
+
+<Snippet>
+
+```html
+<a href="#" class="focus-ring block rounded-box border border-line p-4">
+  <span class="para-label">Team settings</span>
+  <span class="para-helper block">Members, roles and billing</span>
+</a>
+```
+
+</Snippet>
+
+## Edge Fades and Scrollbars
+
+Tailwind has both already, so Frutjam adds no classes for them. `mask-b-from-*` and `mask-t-from-*` fade the end of a scrolling list, `mask-x-from-*` fades a row on both sides, and `scrollbar-thin` or `scrollbar-none` sets the scrollbar. Inside [`rich-text`](/components/rich-text) and Frutjam's own panels the scrollbar already takes the theme's color.
+
+<Snippet>
+
+```html
+<ul class="mask-b-from-60% scrollbar-thin h-40 w-64 overflow-y-auto" tabindex="0" aria-label="Recent releases">
+  <li class="border-b border-line py-2">4.0.0-beta.3</li>
+  <li class="border-b border-line py-2">4.0.0-beta.2</li>
+  <li class="border-b border-line py-2">4.0.0-beta.1</li>
+  <li class="border-b border-line py-2">2.5.3</li>
+  <li class="border-b border-line py-2">2.5.2</li>
+  <li class="border-b border-line py-2">2.5.1</li>
+</ul>
+```
+
+</Snippet>

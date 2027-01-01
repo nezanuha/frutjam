@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **Text roles for titles and values**: `para-lead` (17px, muted) for the paragraph under a title, `para-label` (14px, weight 500) for the name of a field or a value, and `para-eyebrow` (12px, spaced capitals in the primary color) for the line above a title. Each has its own variables, such as `--lead-size`.
 - **`--font-body` and `--font-heading`**: set one or both in a theme to change the font of its text and its headings, `rich-text` included, also where the theme covers only part of a page. Nothing changes without them.
+- **Utilities for a finished page**, documented on a page of their own: `glass` for a see-through surface over a picture, `bg-grid` and `bg-dots` for a faint pattern behind a section, and `focus-ring` to give an element of your own the ring every control has.
+- **`btn-glass`**: a button for over a picture or a video. Its label keeps 4.5:1 contrast over black and over white.
+- **`breadcrumb-{color}`**: sets the current page apart from the links before it, in any of the eight colors.
 
 ### Fixed
 

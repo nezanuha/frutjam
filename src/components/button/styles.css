@@ -39,6 +39,28 @@
   --_btn-border-width: 0;
 }
 
+/* Glass: for a button over a picture or a video. The theme's surface at 75%,
+   so the label keeps 4.5:1 over black and over white; a role color has no such
+   room and is ignored. */
+@utility btn-glass {
+  --_btn-background: color-mix(in oklab, var(--color-base) 75%, transparent);
+  --_btn-foreground: var(--color-on-base);
+  --_btn-background-hover: color-mix(in oklab, var(--color-on-base) 7%, var(--_btn-background));
+  --_btn-background-pressed: color-mix(in oklab, var(--color-on-base) 13%, var(--_btn-background));
+
+  --_btn-border-width: 1px;
+  --_btn-border-color: color-mix(in oklab, var(--color-on-base) 14%, transparent);
+
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+
+  @media (prefers-reduced-transparency: reduce) {
+    --_btn-background: var(--color-base);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
 /* Link: no fill; hover draws the underline in from the start. */
 @utility btn-link {
   --_btn-background: transparent;

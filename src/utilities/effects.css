@@ -1,0 +1,54 @@
+/*
+ * Small looks a page needs around its components.
+ *
+ *   glass        a see-through, blurred surface for what lies over a picture
+ *   bg-grid      a faint grid behind a hero or an empty area
+ *   bg-dots      the same in dots
+ *   focus-ring   the library's focus ring, for an element of your own
+ *
+ * Edge fades and scrollbars are Tailwind's: mask-b-from-*, scrollbar-thin.
+ */
+
+/* Opaque enough that text in --color-on-base keeps 4.5:1 over black and over
+   white (scripts/effects.test.mjs). btn-glass is the same for a button. */
+@utility glass {
+  --glass-opacity: 75%;
+  --glass-blur: 12px;
+  color: var(--color-on-base);
+  background-color: color-mix(in oklab, var(--color-base) var(--glass-opacity), transparent);
+  border: 1px solid color-mix(in oklab, var(--color-on-base) 14%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+
+  @media (prefers-reduced-transparency: reduce) {
+    background-color: var(--color-base);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Only a background image, so a bg-* color shows under the lines. */
+@utility bg-grid {
+  --bg-grid-size: 2.5rem;
+  --color-bg-grid: var(--color-line);
+  background-image:
+    linear-gradient(to right, var(--color-bg-grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-bg-grid) 1px, transparent 1px);
+  background-size: var(--bg-grid-size) var(--bg-grid-size);
+  background-position: center;
+}
+
+@utility bg-dots {
+  --bg-dots-size: 1.25rem;
+  --color-bg-dots: color-mix(in oklab, var(--color-on-base) 22%, transparent);
+  background-image: radial-gradient(circle, var(--color-bg-dots) 1px, transparent 1.5px);
+  background-size: var(--bg-dots-size) var(--bg-dots-size);
+  background-position: center;
+}
+
+@utility focus-ring {
+  @variant focus-visible {
+    outline: var(--focus-ring-width) solid var(--color-ring);
+    outline-offset: var(--focus-ring-offset);
+  }
+}
