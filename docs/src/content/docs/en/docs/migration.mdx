@@ -117,9 +117,66 @@ In 2.x, `dark:` went by the theme's name and applied in `dark` and `darkberry`. 
 | Has a dark theme of its own | Set `--scheme-color: dark` in it. The codemod reports a `[data-theme]` rule that sets only `color-scheme: dark` |
 | Puts `dark:` on the element that has that theme's `data-theme`, often `<html>` | List the theme: `dark-themes: ocean;` in the plugin options. See [When to List a Theme](/docs/themes#when-to-list-a-theme) |
 | Has a light section in a dark page | `dark:` no longer applies inside the section |
-| Uses the UnoCSS preset | `dark:` follows `data-theme` there too, not a `.dark` class |
+| Uses the UnoCSS preset | `dark:` follows `data-theme` there too, not a `.dark` class. See [With the UnoCSS Preset](#with-the-unocss-preset) |
 
 </DocTable>
+
+### With the UnoCSS Preset
+
+In 2.x, `dark:` was UnoCSS's own variant: it followed a `dark` class, usually on `<html>`, and Frutjam's components did not. In 4.0 the preset makes `dark:` follow `data-theme`, so the `dark` class no longer does anything for it. Set the theme instead, and the page and the components turn dark with your `dark:` classes. The codemod does not report this, so look for `class="dark"` and `classList` in your project.
+
+Before, a `dark` class:
+
+<Snippet view="code">
+
+```html
+<html class="dark">
+  <button class="btn" id="mode">Dark mode</button>
+  <p class="text-gray-700 dark:text-gray-200">…</p>
+  <script>
+    document.getElementById('mode').onclick = () => {
+      document.documentElement.classList.toggle('dark')
+    }
+  </script>
+</html>
+```
+
+</Snippet>
+
+After, a `data-theme`. The `dark:` classes stay as they are:
+
+<Snippet view="code">
+
+```html
+<html data-theme="dark">
+  <button class="btn" id="mode">Dark mode</button>
+  <p class="text-gray-700 dark:text-gray-200">…</p>
+  <script>
+    document.getElementById('mode').onclick = () => {
+      const root = document.documentElement
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+    }
+  </script>
+</html>
+```
+
+</Snippet>
+
+The rest of what went by the class:
+
+<DocTable wrapper="overflow-x-auto" table="table table-sm">
+
+| If your project has | Change it to |
+| --- | --- |
+| `presetWind4({ dark: 'media' })`, or a script that sets the class from the visitor's system | `data-theme="system"` on `<html>` |
+| `light:` classes, which still follow a `light` class | `not-dark:` |
+| `.dark .card` in your own CSS | `[data-theme="dark"] .card` |
+| A dark theme of its own, set on `<html>` | The theme's name in the preset options: `presetFrutjam({ darkThemes: ['ocean'] })` |
+| A `dark` class that has to stay, for another library | Both, set together: the class for the library, `data-theme` for Frutjam and `dark:` |
+
+</DocTable>
+
+To move one page at a time, write `.dark:` with a dot in front for the classes that should still follow the `dark` class: that is UnoCSS's own variant, which the preset leaves alone.
 
 ## Navbar, Before and After
 

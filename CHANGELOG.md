@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [4.0.0-beta.3] - 2027-01-01
+
+The third 4.0 beta, on the npm dist-tag `next`: install it with `npm install frutjam@next`. No further renames or default changes are planned before 4.0.0. If one turns out to be unavoidable, it will be listed here with a codemod update. Run `npx frutjam@next migrate` once more if you come from an earlier beta.
+
 ### Breaking changes
 
 - **`dark:` follows the theme's color scheme, not its name.** It applied in themes named `dark`, `darkberry` and `frutjam-classic-dark`; now it applies inside any theme that sets `--scheme-color: dark`, also one written only in CSS, so `dark:` classes start to work in a dark theme of your own. It no longer applies in a light theme nested in a dark one. `not-dark:` is its exact opposite. On the element that itself carries the `data-theme`, and in Firefox before 151 and Safari before 18, CSS can only go by the name: list your dark themes in the new `dark-themes` option for those. The codemod reports a `[data-theme]` rule with `color-scheme: dark` but no `--scheme-color`. Without a `data-theme` a page stays light. With the UnoCSS preset, `dark:` followed a `.dark` class and ignored the theme; it now follows `data-theme` like the other builds.
@@ -902,7 +906,8 @@ A fix release. It is a minor version rather than a patch because some of the fix
 
 ---
 
-[Unreleased]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.2...HEAD
+[Unreleased]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.3...HEAD
+[4.0.0-beta.3]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.2...v4.0.0-beta.3
 [4.0.0-beta.2]: https://github.com/nezanuha/frutjam/compare/v4.0.0-beta.1...v4.0.0-beta.2
 [4.0.0-beta.1]: https://github.com/nezanuha/frutjam/compare/v2.5.2...v4.0.0-beta.1
 [2.5.2]: https://github.com/nezanuha/frutjam/compare/v2.5.1...v2.5.2
