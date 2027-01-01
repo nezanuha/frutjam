@@ -26,7 +26,7 @@ const pages = { ...Object.fromEntries(['countdown', 'carousel', 'button'].map((n
 let browser, css;
 before(async () => {
   if (skip) return;
-  [browser, css] = await Promise.all([launchEngine(pw, 'chromium', chrome), compile(PLUGIN, Object.values(pages).flat())]);
+  [browser, css] = await Promise.all([launchEngine(pw, 'chromium'), compile(PLUGIN, Object.values(pages).flat())]);
 });
 after(() => browser?.close());
 

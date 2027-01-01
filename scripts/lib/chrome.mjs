@@ -11,7 +11,9 @@ import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'node:net';
-import { CHROMIUM_ARGS, POINTER_JS, assertDesktopPointer } from './pointer.mjs';
+import { CHROMIUM_ARGS, POINTER_JS, assertDesktopPointer, findChrome } from './pointer.mjs';
+
+export { findChrome };
 
 export const ROOT = new URL('../..', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 export const CSS = join(ROOT, 'dist', 'frutjam.min.css');
@@ -26,21 +28,6 @@ function freePort() {
       srv.close(() => resolve(port));
     });
   });
-}
-
-export function findChrome() {
-  const candidates = [
-    process.env.CHROME_PATH,
-    'C:/Program Files/Google/Chrome/Application/chrome.exe',
-    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
-    process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe'),
-    '/usr/bin/google-chrome',
-    '/usr/bin/google-chrome-stable',
-    '/usr/bin/chromium',
-    '/usr/bin/chromium-browser',
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-  ].filter(Boolean);
-  return candidates.find((p) => existsSync(p));
 }
 
 /** A page that loads the built CSS, for the given theme. */
@@ -142,12 +129,21 @@ export async function inChrome(t, pages, expression, options) {
       '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
       `--remote-debugging-port=${port}`, `--user-data-dir=${join(dir, 'profile')}`,
       '--allow-file-access-from-files', ...CHROMIUM_ARGS, 'about:blank',
-    ], { stdio: 'ignore' });
+    ], { stdio: ['ignore', 'ignore', 'pipe'] });
+    let said = '';
+    let ended = '';
+    proc.stderr.on('data', (d) => { said = (said + d).slice(-2000); });
+    proc.on('error', (e) => { ended = e.message; });
+    proc.on('exit', (code, signal) => { ended ||= `it exited with ${signal ?? `code ${code}`}`; });
 
-    // Wait for the debugging endpoint rather than sleeping a fixed amount.
-    for (let i = 0; i < 60; i++) {
-      try { await fetch(`http://127.0.0.1:${port}/json/version`); break; } catch { await new Promise((r) => setTimeout(r, 250)); }
+    // Wait for the debugging endpoint rather than sleeping a fixed amount. A
+    // Chrome that never answers is the failure to report, not the fetch.
+    let up = false;
+    for (let i = 0; i < 60 && !up; i++) {
+      if (ended && i < 52) i = 52;
+      try { await fetch(`http://127.0.0.1:${port}/json/version`); up = true; } catch { await new Promise((r) => setTimeout(r, 250)); }
     }
+    if (!up) throw new Error(`Chrome did not start (${chrome}): ${ended || 'no answer on its debugging port'}\n${said}`);
 
     const results = {};
     for (const name of Object.keys(pages)) results[name] = await evaluate(dir, `${name}.html`, port, expression, options);

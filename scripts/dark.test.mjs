@@ -25,7 +25,7 @@ import { pathToFileURL } from 'node:url';
 import postcss from 'postcss';
 import tailwindcss from '@tailwindcss/postcss';
 import frutjam from '../index.js';
-import { ROOT, findChrome } from './lib/chrome.mjs';
+import { ROOT } from './lib/chrome.mjs';
 import { launchEngine } from './lib/pointer.mjs';
 
 let pw = null;
@@ -101,7 +101,7 @@ after(async () => {
   for (const b of browsers.values()) await (await b.catch(() => null))?.close().catch(() => {});
 });
 const browser = (name) => {
-  if (!browsers.has(name)) browsers.set(name, (async () => (pw ? launchEngine(pw, name, name === 'chromium' ? findChrome() : undefined) : null))());
+  if (!browsers.has(name)) browsers.set(name, (async () => (pw ? launchEngine(pw, name) : null))());
   return browsers.get(name);
 };
 

@@ -9,7 +9,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { ROOT, findChrome } from './lib/chrome.mjs';
+import { ROOT } from './lib/chrome.mjs';
 import { launchEngine } from './lib/pointer.mjs';
 import { compile } from './lib/visual.mjs';
 
@@ -17,7 +17,7 @@ let pw = null;
 try { pw = await import('playwright'); } catch {}
 const PLUGIN = join(ROOT, 'dist', 'plugin.js');
 let browser;
-before(async () => { if (pw && existsSync(PLUGIN)) browser = await launchEngine(pw, 'chromium', findChrome()); });
+before(async () => { if (pw && existsSync(PLUGIN)) browser = await launchEngine(pw, 'chromium'); });
 after(() => browser?.close());
 
 /** Computed styles of every [data-t] in the markup: { name: get(property, pseudo) → value }. */

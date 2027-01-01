@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import postcss from 'postcss';
 import tailwindcss from '@tailwindcss/postcss';
-import { CSS, ROOT, findChrome } from './lib/chrome.mjs';
+import { CSS, ROOT } from './lib/chrome.mjs';
 import { launchEngine } from './lib/pointer.mjs';
 
 let pw = null;
@@ -90,7 +90,7 @@ function builds() {
 
 test('card-horizontal puts the figure beside the content, rounded on its side, and card-vertical puts it back', { timeout: 120000 }, async (t) => {
   if (!existsSync(CSS)) return t.skip('dist/frutjam.min.css is missing: run npm run build first');
-  browser = pw && (await launchEngine(pw, 'chromium', findChrome()));
+  browser = pw && (await launchEngine(pw, 'chromium'));
   if (!browser) return t.skip(pw ? 'Chrome is not available: set CHROME_PATH' : 'playwright is not installed');
   const failures = [];
   for (const [build, css, cards] of await builds()) {

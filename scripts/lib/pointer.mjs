@@ -10,7 +10,30 @@
  * So each engine is told it has a mouse, and the tests check that it took
  * (assertDesktopPointer) rather than trusting it: a browser that ignores the
  * setting fails loudly instead of skipping hover checks without a word.
+ *
+ * launchEngine is the one way a test starts a Playwright browser, and inChrome
+ * (scripts/lib/chrome.mjs) the one way without Playwright. A test that starts
+ * its own misses the mouse, and the system Chrome: CI installs no Chromium of
+ * Playwright's. scripts/harness.test.mjs holds every test to it.
  */
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+/** The system Chrome, on the usual paths or through CHROME_PATH. */
+export function findChrome() {
+  const candidates = [
+    process.env.CHROME_PATH,
+    'C:/Program Files/Google/Chrome/Application/chrome.exe',
+    'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    process.env.LOCALAPPDATA && join(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe'),
+    '/usr/bin/google-chrome',
+    '/usr/bin/google-chrome-stable',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ].filter(Boolean);
+  return candidates.find((p) => existsSync(p));
+}
 
 /**
  * Chromium: Blink's own input-device settings. Values are ui::HoverType
@@ -47,18 +70,25 @@ export function assertDesktopPointer(media, engine) {
 }
 
 /**
- * Launch a Playwright engine with a mouse: null when it is not installed (the
- * caller skips), an error when it starts without one. Chromium is the
- * system Chrome where there is one, as in scripts/lib/chrome.mjs.
+ * Launch a Playwright engine with a mouse. Chromium is the system Chrome where
+ * there is one, as in scripts/lib/chrome.mjs.
+ *
+ * Returns null, and the caller skips, only when the engine is not installed on
+ * this machine. On CI (CI=true, as GitHub Actions sets) that is an error, and
+ * an engine that is there but does not start is one everywhere, with the
+ * browser's own message.
  */
-export async function launchEngine(pw, name, executablePath) {
+export async function launchEngine(pw, name) {
+  const executablePath = name === 'chromium' ? findChrome() : undefined;
   let browser;
   try {
     if (name === 'chromium') browser = await pw.chromium.launch({ ...(executablePath ? { executablePath } : {}), args: CHROMIUM_ARGS });
     else if (name === 'firefox') browser = await pw.firefox.launch({ firefoxUserPrefs: FIREFOX_PREFS });
     else browser = await pw[name].launch();
-  } catch {
-    return null;
+  } catch (error) {
+    const missing = /Executable doesn't exist/.test(error.message);
+    if (missing && !process.env.CI) return null;
+    throw new Error(`${name} did not start${missing ? ': it is not installed on this CI runner' : ''}: ${error.message}`, { cause: error });
   }
   // Outside the try: a browser without a mouse is a broken run, not a skip.
   const page = await browser.newPage();

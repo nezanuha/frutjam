@@ -35,7 +35,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import postcss from 'postcss';
 import tailwindcss from '@tailwindcss/postcss';
-import { CSS, ROOT, findChrome } from './lib/chrome.mjs';
+import { CSS, ROOT } from './lib/chrome.mjs';
 import { launchEngine } from './lib/pointer.mjs';
 
 let pw = null;
@@ -74,7 +74,7 @@ after(async () => {
 
 function browser(name) {
   if (!browsers.has(name)) {
-    browsers.set(name, (async () => (pw ? launchEngine(pw, name, name === 'chromium' ? findChrome() : undefined) : null))());
+    browsers.set(name, (async () => (pw ? launchEngine(pw, name) : null))());
   }
   return browsers.get(name);
 }
