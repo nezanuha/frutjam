@@ -3,6 +3,7 @@
 @import "./states.css";
 @import "./styles.css";
 @import "./variants.css";
+@import "./group.css";
 
 @utility input {
     font: inherit;
@@ -126,8 +127,9 @@
     }
 
     /* Keyboard focus, on the field or on the input inside a wrapper. A text
-       field shows it on click too: the browser treats typing as keyboard use. */
-    &:where(:focus-visible, :has(:focus-visible)) {
+       field shows it on click too: the browser treats typing as keyboard use. A
+       button or a select beside the input draws its own ring. */
+    &:where(:focus-visible, :has(:focus-visible:not(button, select, a))) {
         outline: var(--focus-ring-width) solid var(--color-ring);
         outline-offset: var(--focus-ring-offset);
     }

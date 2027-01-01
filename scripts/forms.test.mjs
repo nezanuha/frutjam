@@ -119,3 +119,42 @@ inEngines("a control fills its field, and a fieldset can shrink", `${FIELDS}
   assert.ok(Math.abs(c.y + c.height / 2 - (l.y + l.height / 2)) <= 1, `the checkbox is centered on the first line: ${JSON.stringify([c, l])}`)
   assert.ok(l.x > c.x + c.width)
 })
+
+const GROUP = ["ltr", "rtl"].map((dir) => `<div dir="${dir}">
+  <div class="input w-80" id="g-${dir}"><select class="input-addon" id="s-${dir}"><option>+49</option></select><input id="i-${dir}"><button type="button" class="input-addon" id="b-${dir}">Copy</button></div>
+  <label class="input input-pill input-xl w-80" id="p-${dir}"><span class="input-addon" id="a-${dir}">https://</span><input></label></div>`).join("")
+
+inEngines("an input add-on fills its end of the field, in both directions", GROUP, async (page) => {
+  const rect = (s) => page.$eval(s, (e) => { const r = e.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom } })
+  const near = (a, b, what) => assert.ok(Math.abs(a - b) < 0.6, `${what}: ${a} and ${b}`)
+  for (const dir of ["ltr", "rtl"]) {
+    const [start, end] = dir === "ltr" ? ["left", "right"] : ["right", "left"]
+    const s = dir === "ltr" ? 1 : -1
+    const g = await rect(`#g-${dir}`), sel = await rect(`#s-${dir}`), btn = await rect(`#b-${dir}`), i = await rect(`#i-${dir}`)
+    near(sel[start], g[start] + s, `${dir}: the select touches the start edge`)
+    near(btn[end], g[end] - s, `${dir}: the button touches the end edge`)
+    near(sel.top, g.top + 1, `${dir}: full height`)
+    near(sel.bottom, g.bottom - 1, `${dir}: full height`)
+    assert.ok((i[start] - sel[end]) * s >= 0 && (btn[start] - i[end]) * s >= 0, `${dir}: nothing overlaps`)
+    near((await rect(`#a-${dir}`))[start], (await rect(`#p-${dir}`))[start] + s, `${dir}: pill`)
+  }
+  const ring = (s) => page.$eval(s, (e) => getComputedStyle(e).outlineStyle)
+  await page.focus("#i-ltr")
+  assert.equal(await ring("#g-ltr"), "solid", "the field has the ring of its input")
+  await page.keyboard.press("Tab")
+  if (await page.evaluate(() => document.activeElement.id === "b-ltr")) {
+    assert.equal(await ring("#b-ltr"), "solid", "the button has its own ring")
+    assert.notEqual(await ring("#g-ltr"), "solid", "and the field none")
+  }
+})
+
+inEngines("the arrow of a select is at its end, clear of the text", `${["ltr", "rtl"].map((dir) => `<div dir="${dir}"><select class="select" data-d="${dir}"><option>One</option></select><div class="input"><select class="input-addon" data-d="${dir}"><option>One</option></select><input></div></div>`).join("")}`, async (page) => {
+  const all = await page.$$eval("select", (els) => els.map((e) => { const s = getComputedStyle(e); return { dir: e.dataset.d, x: s.backgroundPositionX, left: parseFloat(s.paddingLeft), right: parseFloat(s.paddingRight), icon: parseFloat(s.backgroundSize) } }))
+  for (const s of all) {
+    const rtl = s.dir === "rtl"
+    // At the left edge: an offset in px. At the right: 100% less an offset.
+    assert.equal(/^(left )?[\d.]+px$/.test(s.x), rtl, `${s.dir}: ${s.x}`)
+    const offset = Number(s.x.match(/([\d.]+)px/)[1])
+    assert.ok((rtl ? s.left : s.right) >= offset + s.icon, `${s.dir}: the padding leaves room: ${JSON.stringify(s)}`)
+  }
+})

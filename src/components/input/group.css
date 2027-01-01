@@ -1,0 +1,84 @@
+/*
+ * Input group: what sits inside the field's box beside the <input>. The box is
+ * the wrapper, <label class="input"> or, with a button or a select in it,
+ * <div class="input">.
+ *
+ *   input-prefix, input-suffix  plain text that belongs to the value: $, kg
+ *   input-addon                 a filled segment at either end, divided from
+ *                               the value: https://, .com, a unit select
+ */
+@utility input-prefix {
+    flex: none;
+    color: var(--color-on-base-muted);
+}
+
+@utility input-suffix {
+    flex: none;
+    color: var(--color-on-base-muted);
+}
+
+@utility input-addon {
+    /* The field's own inline padding, in the same em: it is undone outside
+       the segment, so the fill reaches the edge, and repeated inside. */
+    --_input-addon-padding: calc(1em - 0.125rem);
+    --_input-addon-radius: calc(var(--_input-radius, var(--radius-input, var(--radius-field))) - 1px);
+
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    align-self: stretch;
+    gap: 0.375rem;
+    padding-inline: var(--_input-addon-padding);
+    font: inherit;
+    color: var(--color-on-base-muted);
+    background-color: var(--color-base-soft);
+    border: 0 solid var(--color-input-line);
+    appearance: none;
+
+    & > :where(svg) {
+        width: calc(1em + 0.125rem);
+        height: calc(1em + 0.125rem);
+        flex-shrink: 0;
+    }
+
+    &:where(:first-child) {
+        margin-inline-start: calc(-1 * var(--_input-addon-padding));
+        border-inline-end-width: 1px;
+        border-start-start-radius: var(--_input-addon-radius);
+        border-end-start-radius: var(--_input-addon-radius);
+    }
+
+    &:where(:last-child) {
+        margin-inline-end: calc(-1 * var(--_input-addon-padding));
+        border-inline-start-width: 1px;
+        border-start-end-radius: var(--_input-addon-radius);
+        border-end-end-radius: var(--_input-addon-radius);
+    }
+
+    /* As a <button> or a <select>. Inside the edge: the field is its frame. */
+    &:where(button, select) {
+        cursor: pointer;
+        color: var(--color-on-base);
+
+        @variant hover-enabled {
+            background-color: var(--color-base-active);
+        }
+    }
+
+    &:where(select) {
+        padding-inline-end: calc(2.25em - 0.125rem);
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23888888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.5em center;
+        background-size: calc(1em + 0.125rem);
+
+        @variant rtl {
+            background-position-x: left 0.5em;
+        }
+    }
+
+    @variant focus-visible {
+        outline: var(--focus-ring-width) solid var(--color-ring);
+        outline-offset: calc(var(--focus-ring-width) * -1);
+    }
+}

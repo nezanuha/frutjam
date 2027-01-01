@@ -1129,6 +1129,7 @@ describe("app shell and navigation", () => {
     "toc", "toc-title", "toc-list", "toc-link", "toc-active", "toc-rail", "toc-spy",
     "banner", "banner-content", "banner-actions", "banner-dismiss", "banner-state", "banner-inset",
     ...["primary", "secondary", "accent", "neutral", "info", "success", "warning", "error"].map(c => `banner-${c}`),
+    "input-prefix", "input-suffix", "input-addon",
     "field", "field-label", "field-description", "field-error", "field-horizontal", "field-content", "fieldset", "fieldset-legend", "fieldset-description",
     "empty-state", "empty-state-icon", "empty-state-title", "empty-state-description", "empty-state-actions", "empty-state-dashed",
     "modal", "modal-content", "modal-slide-start", "modal-slide-end", "drawer", "drawer-content", "drawer-start", "drawer-end", "btn",
