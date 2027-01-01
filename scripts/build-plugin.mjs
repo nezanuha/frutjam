@@ -211,7 +211,7 @@ async function buildModule(cssContent) {
   }
   const safelist = utilityNames.join(" ")
   const input = [
-    `@import "tailwindcss/utilities";`,
+    `@import "tailwindcss/utilities" source(none);`,
     `@source inline("${safelist}");`,
     BREAKPOINTS_CSS,
     ALL_VARIANTS_CSS,

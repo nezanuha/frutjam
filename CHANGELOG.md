@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`frutjam.min.css` no longer depends on the docs.** While building it, Tailwind also read every other file of the repository, so the CDN file changed with each edit of a docs page and carried one-off values of the docs site. Its Tailwind utilities are now a fixed list, `src/cdn-utilities.txt`: the ones it had, without arbitrary values such as `bg-size-[44px_44px]` and a few left over from tests. If a page that only links this file misses a class, add `@tailwindcss/browser` or a class of your own. The two plugins, `frutjam/css` and the single component files are unchanged.
+
 ## [4.0.0-beta.3] - 2027-01-01
 
 The third 4.0 beta, on the npm dist-tag `next`: install it with `npm install frutjam@next`. No further renames or default changes are planned before 4.0.0. If one turns out to be unavoidable, it will be listed here with a codemod update. Run `npx frutjam@next migrate` once more if you come from an earlier beta.

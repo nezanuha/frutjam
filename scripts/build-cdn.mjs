@@ -169,7 +169,7 @@ const BREAKPOINTS_CSS = `@theme {
 }`
 
 // Build a single module (component or utility) through Tailwind.
-// Does NOT use @import "tailwindcss" — that would trigger project file scanning and emit
+// Does NOT use @import "tailwindcss" — that would emit Tailwind's theme and, without source(none),
 // Tailwind's standard utilities (.flex, .grid, .container, etc.) from scanned HTML.
 // Instead: declare layers + define only breakpoints + safelist our @utility names.
 // Output is ONLY the component's compiled CSS classes — no Tailwind base or theme.
@@ -180,7 +180,7 @@ async function buildModule(cssContent) {
   }
   const safelist = utilityNames.join(" ")
   const input = [
-    `@import "tailwindcss/utilities";`,
+    `@import "tailwindcss/utilities" source(none);`,
     `@source inline("${safelist}");`,
     BREAKPOINTS_CSS,
     ALL_VARIANTS_CSS,
@@ -207,7 +207,17 @@ console.log(`\nBuilding frutjam v${version} CDN files...\n[full bundle]`)
 const resolved = await postcss([frutjam({ logs: false })]).process("", { from: undefined })
 const allSafelist = extractUtilityNames(resolved.css).join(" ")
 
-const fullInput = `@import "tailwindcss";\n@source inline("${allSafelist}");`
+/*
+ * A linked stylesheet reads no markup, so the bundle can only carry utilities
+ * somebody chose: every class of Frutjam, and the ones listed in
+ * src/cdn-utilities.txt (Tailwind's, those on Frutjam's tokens such as
+ * bg-primary or rounded-field, and a few classes behind a breakpoint or state).
+ * source(none) is what keeps the list the whole of it. Without it Tailwind
+ * reads every file in the repository, and the published file changed with each
+ * edit of a docs page.
+ */
+const cdnUtilities = readFile(join(srcDir, "cdn-utilities.txt")).trim().split(/\s+/).join(" ")
+const fullInput = `@import "tailwindcss" source(none);\n@source inline("${allSafelist} ${cdnUtilities}");`
 const fullResult = await postcss([
   frutjam({ logs: false }),
   tailwindcss(),
