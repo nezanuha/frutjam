@@ -1,12 +1,45 @@
 /* Body text. para is the paragraph default (--body-size, --body-leading);
-   para-xs … 9xl change only the size. para-helper and para-caption are the
-   two small roles, each in its text tier: helper text under a field in
-   on-base-muted, captions, footnotes and timestamps in on-base-subtle, both
-   at least 4.5:1 on every surface (src/base/tokens.css). */
+   para-xs … xl change only the size. The roles set size, weight and color
+   together, each with tokens of its own (src/base/tokens.css):
+     para-lead      the paragraph under a page or section title
+     para-label     the name of a field, a setting or a value
+     para-eyebrow   the short line above a title, in capitals
+     para-helper    helper text under a field
+     para-caption   captions, footnotes and timestamps
+   Every one is at least 4.5:1 on every surface. */
 @utility para {
   text-wrap-style: pretty;
   font-size: var(--body-size);
   line-height: var(--body-leading);
+}
+
+@utility para-lead {
+  @copy para;
+  font-size: var(--lead-size);
+  line-height: var(--lead-leading);
+  color: var(--color-on-base-muted);
+}
+
+@utility para-label {
+  font-size: var(--label-size);
+  line-height: var(--label-leading);
+  font-weight: var(--label-weight);
+  color: var(--color-on-base);
+}
+
+@utility para-eyebrow {
+  font-size: var(--eyebrow-size);
+  line-height: var(--eyebrow-leading);
+  font-weight: var(--eyebrow-weight);
+  letter-spacing: var(--eyebrow-tracking);
+  text-transform: uppercase;
+  color: var(--color-primary-text);
+
+  /* Spacing pulls apart the joined letters of Arabic script; the same rule
+     as the headings'. */
+  &:where(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(sd), :lang(ug), :dir(rtl), [dir="rtl"], [dir="rtl"] *) {
+    letter-spacing: normal;
+  }
 }
 
 @utility para-helper {

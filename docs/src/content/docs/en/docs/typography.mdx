@@ -174,6 +174,29 @@ Use `.para-{size}` for body text, descriptions, and UI labels
 
 </Snippet>
 
+#### Lead, Label and Eyebrow
+
+Three roles for the text around a title or a value. `para-lead` is the paragraph under a page or section title (17px, muted), `para-label` names a field, a setting or a value (14px, weight 500), and `para-eyebrow` is the short line above a title, in spaced capitals in the primary color (12px, weight 600). Arabic-script and right-to-left text keeps its normal letter spacing.
+
+<Snippet class="flex-col items-start">
+
+```html
+<div>
+  <p class="para-eyebrow">New in 4.0</p>
+  <h2 class="heading-2 mt-1">One component library, every framework</h2>
+  <p class="para-lead mt-2 max-w-prose">Copy the markup into a Django template, a React component or a static page. It looks the same in all three.</p>
+</div>
+
+<dl class="mt-6">
+  <dt class="para-label">Billing email</dt>
+  <dd class="para-helper">accounts@example.com</dd>
+</dl>
+```
+
+</Snippet>
+
+Each role has its own variables to restyle it in a theme: `--lead-size` and `--lead-leading`, `--label-size`, `-leading` and `-weight`, and `--eyebrow-size`, `-leading`, `-weight` and `-tracking`.
+
 #### Helper Text and Captions
 
 `para-helper` is for the hint under a form field (13px, in the muted text color) and `para-caption` for captions, footnotes and timestamps (12px, in the subtle text color). Both stay at 4.5:1 contrast on every surface. Their sizes are the `--helper-size` and `--caption-size` variables, and a paragraph's default is `--body-size`.
@@ -186,6 +209,23 @@ Use `.para-{size}` for body text, descriptions, and UI labels
 ```
 
 </Snippet>
+
+### Fonts
+
+Text uses the font of your page: Tailwind's `--font-sans`, or the system font in the CDN files. Set `--font-body` to give text another one, and `--font-heading` to give headings their own, the ones in `rich-text` included. In a `[data-theme]` rule they belong to that theme, also where the theme covers only part of a page.
+
+<Snippet view="code">
+
+```css
+[data-theme="editorial"] {
+  --font-body: "Source Serif 4", Georgia, serif;
+  --font-heading: "Fraunces", Georgia, serif;
+}
+```
+
+</Snippet>
+
+Loading the font files stays your job, with `@font-face` or your framework's font loader. To change the font of the whole project in Tailwind, set `--font-sans` in `@theme`; Frutjam follows it.
 
 ### Responsive Typography
 

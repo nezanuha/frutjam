@@ -21,17 +21,24 @@
   html {
     line-height: 1.5;
     font-family: var(
-      --default-font-family,
-      ui-sans-serif,
-      system-ui,
-      sans-serif,
-      "Apple Color Emoji",
-      "Segoe UI Emoji",
-      "Segoe UI Symbol",
-      "Noto Color Emoji"
+      --font-body,
+      var(
+        --default-font-family,
+        ui-sans-serif,
+        system-ui,
+        sans-serif,
+        "Apple Color Emoji",
+        "Segoe UI Emoji",
+        "Segoe UI Symbol",
+        "Noto Color Emoji"
+      )
     );
     -webkit-tap-highlight-color: #0000;
   }
+
+  /* A theme nested in the page brings its font too, and one that names none
+     leaves the font alone. */
+  :where([data-theme]:not(:root)) { font-family: var(--font-body, inherit); }
 
   body { line-height: inherit; }
 

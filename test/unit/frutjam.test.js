@@ -1000,7 +1000,7 @@ describe("interaction states", () => {
 describe("type scale", () => {
   const STEPS = ["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl", "8xl", "9xl"]
   const LEVELS = [1, 2, 3, 4, 5, 6]
-  const CLASSES = ["heading", ...STEPS.map(s => `heading-${s}`), ...LEVELS.map(n => `heading-${n}`), "para", "para-helper", "para-caption"]
+  const CLASSES = ["heading", ...STEPS.map(s => `heading-${s}`), ...LEVELS.map(n => `heading-${n}`), "para", "para-lead", "para-label", "para-eyebrow", "para-helper", "para-caption"]
   let css, cssFj
   beforeAll(async () => {
     ;[css, cssFj] = await Promise.all([
@@ -1033,7 +1033,7 @@ describe("type scale", () => {
       expect(token(`--heading-${s}-tracking`), s).toMatch(/^-?[\d.]+em$/)
     }
     for (const n of LEVELS) for (const k of ["size", "leading", "tracking"]) expect(token(`--heading-${n}-${k}`), `${n} ${k}`).toBeTruthy()
-    for (const k of ["body", "helper", "caption"]) {
+    for (const k of ["body", "lead", "label", "eyebrow", "helper", "caption"]) {
       expect(token(`--${k}-size`), k).toMatch(/rem$/)
       expect(token(`--${k}-leading`), k).toMatch(/^[\d.]+$/)
     }

@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Text roles for titles and values**: `para-lead` (17px, muted) for the paragraph under a title, `para-label` (14px, weight 500) for the name of a field or a value, and `para-eyebrow` (12px, spaced capitals in the primary color) for the line above a title. Each has its own variables, such as `--lead-size`.
+- **`--font-body` and `--font-heading`**: set one or both in a theme to change the font of its text and its headings, `rich-text` included, also where the theme covers only part of a page. Nothing changes without them.
+
 ### Fixed
 
 - **`frutjam.min.css` no longer depends on the docs.** While building it, Tailwind also read every other file of the repository, so the CDN file changed with each edit of a docs page and carried one-off values of the docs site. Its Tailwind utilities are now a fixed list, `src/cdn-utilities.txt`: the ones it had, without arbitrary values such as `bg-size-[44px_44px]` and a few left over from tests. If a page that only links this file misses a class, add `@tailwindcss/browser` or a class of your own. The two plugins, `frutjam/css` and the single component files are unchanged.

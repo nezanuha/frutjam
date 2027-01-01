@@ -14,9 +14,11 @@
  *     and keep their size, weight and line height.
  *  4. The tokens are the API: setting --heading-weight or a level's tokens on
  *     an ancestor, as a theme does, restyles the heading.
- *  5. para, para-helper and para-caption render at the body, helper and
- *     caption sizes, the small two in on-base-muted and on-base-subtle at
- *     4.5:1 or more.
+ *  5. para and its roles render at their size, weight and line height, in
+ *     the color of their text tier, at 4.5:1 or more. para-eyebrow is spaced
+ *     out, except in Arabic script and right-to-left text.
+ *  6. --font-body and --font-heading change the font of a theme's text and
+ *     headings, and without them nothing sets one.
  *
  * Run: npm test   (after npm run build)
  */
@@ -38,7 +40,9 @@ const STEPS = {
   '5xl': [48, 1.08, -0.024], '6xl': [60, 1.05, -0.025], '7xl': [72, 1, -0.025], '8xl': [96, 1, -0.025], '9xl': [128, 1, -0.025],
 };
 const LEVELS = { 1: '4xl', 2: '3xl', 3: '2xl', 4: 'xl', 5: 'lg', 6: 'md' };
-const BODY = { para: [16, 1.6], 'para-helper': [13, 1.45], 'para-caption': [12, 1.4] };
+const BODY = { para: [16, 1.6], 'para-lead': [17, 1.65], 'para-label': [14, 1.4], 'para-eyebrow': [12, 1.4], 'para-helper': [13, 1.45], 'para-caption': [12, 1.4] };
+/** role → its weight, and the color it takes. */
+const ROLES = { 'para-lead': ['400', 'muted'], 'para-label': ['500', 'on-base'], 'para-eyebrow': ['600', 'primary-text'], 'para-helper': ['400', 'muted'], 'para-caption': ['400', 'subtle'] };
 
 function body() {
   const h = (cls, probe, attrs = '') => `<h2 class="${cls}" data-probe="${probe}" ${attrs}>Quarterly revenue report</h2>`;
@@ -57,6 +61,13 @@ function body() {
     `<div style="--heading-weight: 700; --heading-1-size: 3rem; --heading-1-tracking: -0.03em; --heading-1-leading: 1.05">${h('heading-1', 'override.heading-1')}</div>`,
     // Body roles, with the tokens they must match.
     ...Object.keys(BODY).map((c) => `<p class="${c}" data-probe="${c}">The quick brown fox jumps over the lazy dog.</p>`),
+    '<p class="para-eyebrow" data-probe="eyebrow.lang-ar" lang="ar">جديد</p>',
+    '<div dir="rtl"><p class="para-eyebrow" data-probe="eyebrow.rtl">New</p></div>',
+    // Fonts: none set, a font on an ancestor, and a theme that names two.
+    '<div style="font-family: monospace"><div data-theme="light"><p data-probe="font.kept">Text</p><h2 class="heading-2" data-probe="font.kept-heading">Title</h2></div></div>',
+    '<div data-theme="light" style="--font-body: serif; --font-heading: cursive"><p data-probe="font.body">Text</p><h2 class="heading-2" data-probe="font.heading">Title</h2><div class="rich-text"><h2 data-probe="font.rich-heading">Title</h2><p data-probe="font.rich-body">Text</p></div></div>',
+    '<i data-probe="token.on-base" style="display:block;width:8px;height:8px;background-color:var(--color-on-base)"></i>',
+    '<i data-probe="token.primary-text" style="display:block;width:8px;height:8px;background-color:var(--color-primary-text)"></i>',
     '<i data-probe="token.muted" style="display:block;width:8px;height:8px;background-color:var(--color-on-base-muted)"></i>',
     '<i data-probe="token.subtle" style="display:block;width:8px;height:8px;background-color:var(--color-on-base-subtle)"></i>',
   ].join('\n');
@@ -74,6 +85,7 @@ const MEASURE = `(() => {
       probe: el.dataset.probe,
       size,
       weight: cs.fontWeight,
+      font: cs.fontFamily,
       leading: +(parseFloat(cs.lineHeight) / size).toFixed(3),
       tracking: cs.letterSpacing === 'normal' ? 'normal' : +(parseFloat(cs.letterSpacing) / size).toFixed(4),
       color: text,
@@ -183,7 +195,7 @@ test('the type tokens restyle a heading when set as a theme would', { timeout: 1
   report('token override problem(s)', failures);
 });
 
-test('para, para-helper and para-caption: body, helper and caption sizes, in their text tiers', { timeout: 180000 }, async (t) => {
+test('para and its roles: size, weight and line height, in their text tiers', { timeout: 180000 }, async (t) => {
   const r = await results(t);
   if (!r) return;
   const failures = [];
@@ -194,11 +206,34 @@ test('para, para-helper and para-caption: body, helper and caption sizes, in the
       if (!near(p.size, px, 0.01)) failures.push(`${at}: ${p.size}px, expected ${px}px`);
       if (!near(p.leading, leading, 0.005)) failures.push(`${at}: line height ${p.leading}, expected ${leading}`);
     }
-    for (const [cls, tier] of [['para-helper', 'token.muted'], ['para-caption', 'token.subtle']]) {
-      const p = m.get(cls), token = m.get(tier).bg;
-      if (dist(p.color, token) > 3) failures.push(`${theme} ${cls}: color is not --color-on-base-${tier.slice(6)}`);
+    for (const [cls, [weight, tier]] of Object.entries(ROLES)) {
+      const p = m.get(cls), token = m.get(`token.${tier}`).bg;
+      if (p.weight !== weight) failures.push(`${theme} ${cls}: weight ${p.weight}, expected ${weight}`);
+      if (dist(p.color, token) > 3) failures.push(`${theme} ${cls}: color is not the ${tier} color`);
       if (p.contrast < 4.5) failures.push(`${theme} ${cls}: ${p.contrast}:1, needs 4.5:1`);
     }
   }
   report('body text problem(s)', failures);
+});
+
+test('para-eyebrow is spaced out, except in Arabic script and right-to-left text', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  for (const [theme, m] of Object.entries(r)) {
+    if (!near(m.get('para-eyebrow').tracking, 0.08, 0.0006)) failures.push(`${theme} para-eyebrow: tracking ${m.get('para-eyebrow').tracking}em, expected 0.08em`);
+    for (const probe of ['eyebrow.lang-ar', 'eyebrow.rtl']) if (!['normal', 0].includes(m.get(probe).tracking)) failures.push(`${theme} ${probe}: tracking ${m.get(probe).tracking}em, expected normal`);
+  }
+  report('eyebrow problem(s)', failures);
+});
+
+test('--font-body and --font-heading set the fonts of a theme, and no font is set without them', { timeout: 180000 }, async (t) => {
+  const r = await results(t);
+  if (!r) return;
+  const failures = [];
+  const want = { 'font.kept': 'monospace', 'font.kept-heading': 'monospace', 'font.body': 'serif', 'font.heading': 'cursive', 'font.rich-heading': 'cursive', 'font.rich-body': 'serif' };
+  for (const [theme, m] of Object.entries(r)) for (const [probe, font] of Object.entries(want)) {
+    if (m.get(probe).font !== font) failures.push(`${theme} ${probe}: ${m.get(probe).font}, expected ${font}`);
+  }
+  report('font problem(s)', failures);
 });
