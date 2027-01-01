@@ -2,8 +2,8 @@
  * dark: and not-dark: follow the color scheme of the theme an element is in,
  * and data-theme="system" follows the visitor (src/theme/variants.css).
  *
- * Every combination of nested themes below is rendered with both builds, for
- * a visitor with a light and with a dark setting, and measured in two places:
+ * Every combination of nested themes below is rendered with both Tailwind
+ * builds and the UnoCSS preset, for a visitor with a light and with a dark setting, and measured in two places:
  * on the element that carries the innermost theme, and inside it. Where the
  * computed color-scheme is dark, dark: applies and not-dark: does not, and the
  * other way round where it is light.
@@ -68,7 +68,7 @@ const NESTS = [
   ['', 'dark'], ['', 'lagoon'], ['dark', 'light', 'dark'], ['light', 'dark', 'light'], ['ocean', 'light', 'ocean'], ['lagoon', 'pastel', 'lagoon'], ['system', 'light', 'system'],
 ];
 
-// ── Both builds ────────────────────────────────────────────────────────────
+// ── The builds ─────────────────────────────────────────────────────────────
 
 const CLASSES = 'order-1 dark:order-7 not-dark:order-2 dark:order-6 md:dark:order-3 dark:hover:order-3 hover:dark:order-3 dark:before:order-4';
 
@@ -80,6 +80,21 @@ async function compile(build, options = '', css = THEMES) {
   const input = head + at(build === 'postcss' ? 'frutjam' : pathToFileURL(PLUGIN).href) + `\n${css}`;
   return (await postcss(plugins).process(input, { from: join(ROOT, `dark-${build}.css`) })).css;
 }
+
+/** The UnoCSS preset, in the order of presets the docs give. */
+async function compileUno(darkThemes) {
+  const { createGenerator } = await import('@unocss/core');
+  const { presetWind4 } = await import('@unocss/preset-wind4');
+  const { presetFrutjam } = await import('../packages/unocss/index.js');
+  const uno = await createGenerator({ presets: [presetWind4(), presetFrutjam({ darkThemes })] });
+  return `${(await uno.generate(CLASSES)).css}\n${THEMES}`;
+}
+
+/** Each way to build, given the names for dark-themes. */
+const BUILDS = {
+  ...Object.fromEntries(['postcss', 'plugin'].map((build) => [build, (names) => compile(build, names.length ? `dark-themes: ${names.join(', ')};` : '')])),
+  unocss: compileUno,
+};
 
 const browsers = new Map();
 after(async () => {
@@ -125,12 +140,11 @@ const measure = (nests) => nests.map((nest) => {
   return { itself: read([html, ...document.querySelectorAll('section')].at(-1)), inside: read(document.querySelector('p')) };
 });
 
-eachEngine('dark: and not-dark: follow the scheme of every nest of themes, in both builds', async (b) => {
+eachEngine('dark: and not-dark: follow the scheme of every nest of themes, in every build', async (b) => {
   const wrong = [];
   let measured = 0;
-  for (const build of ['postcss', 'plugin']) {
-    const css = await compile(build, `dark-themes: ${LISTED.join(', ')};`);
-    await withPage(b, css, async (page) => {
+  for (const [build, css] of Object.entries(BUILDS)) {
+    await withPage(b, await css(LISTED), async (page) => {
       for (const visitor of ['light', 'dark']) {
         await page.emulateMedia({ colorScheme: visitor });
         const results = await page.evaluate(measure, NESTS);
@@ -149,7 +163,7 @@ eachEngine('dark: and not-dark: follow the scheme of every nest of themes, in bo
       }
     });
   }
-  assert.equal(measured, NESTS.length * 2 * 2 * 2);
+  assert.equal(measured, Object.keys(BUILDS).length * NESTS.length * 2 * 2);
   assert.deepEqual(wrong, [], `\n${wrong.join('\n')}\n`);
 });
 
@@ -181,8 +195,8 @@ eachEngine('dark: stacks with other variants and wins over a plain class', async
     ['over a plain class', 'order-1 dark:order-6', null, '6'], ['md:dark:', 'dark:order-6 md:dark:order-3', null, '3'], ['dark:before:', 'dark:before:order-4', '::before', '4'],
     ['dark:hover:', 'dark:order-6 dark:hover:order-3', null, '3'], ['hover:dark:', 'dark:order-6 hover:dark:order-3', null, '3'],
   ];
-  for (const build of ['postcss', 'plugin']) {
-    await withPage(b, await compile(build), async (page) => {
+  for (const [build, css] of Object.entries(BUILDS)) {
+    await withPage(b, await css([]), async (page) => {
       for (const theme of ['dark', 'lagoon']) for (const [name, classes, pseudo, expected] of cases) {
         await page.evaluate(([t, c]) => { document.documentElement.dataset.theme = t; document.body.innerHTML = `<div><b class="${c}" style="display: block; height: 100px">x</b></div>`; }, [theme, classes]);
         if (name.includes('hover')) await page.hover('b'); else await page.mouse.move(0, 500);
