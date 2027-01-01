@@ -41,6 +41,7 @@ CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, L
 | input-prefix | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Muted text before the value, inside an `input` wrapper |
 | input-suffix | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Muted text after the value, inside an `input` wrapper |
 | input-addon | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A filled segment at either end of an `input` wrapper |
+| input-otp | <span class="badge badge-xs badge-success badge-soft">Style</span> | A one-time code: one field that looks like a row of cells, on an `input` wrapper |
 | input-disabled | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Disabled appearance for non-input elements |
 | input-xs | <span class="badge badge-xs badge-info badge-soft">Size</span> | Extra small |
 | input-sm | <span class="badge badge-xs badge-info badge-soft">Size</span> | Small |
@@ -248,6 +249,32 @@ A small ghost button sits in the box without a segment of its own.
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
   </button>
 </div>
+```
+
+</Snippet>
+
+## One-Time Code
+
+`input-otp` draws a row of cells around one `<input>`. As it is one field, pasting a code works, a phone can fill in the code from a text message, and a screen reader reads one name and one value. There are six cells; `[--otp-length:4]` on the wrapper, with the same `maxlength`, makes four.
+
+<Snippet>
+
+```html
+<form class="grid gap-5 justify-items-start">
+  <div class="field">
+    <label for="code" class="field-label">Code from your text message</label>
+    <div class="input input-otp input-xl">
+      <input type="text" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required value="4071">
+    </div>
+    <p class="field-error">Enter all six digits.</p>
+  </div>
+  <label class="input input-otp [--otp-length:4]">
+    <input type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="PIN" value="1234">
+  </label>
+  <label class="input input-otp input-lg">
+    <input type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" aria-label="Code that did not match" aria-invalid="true" value="183920">
+  </label>
+</form>
 ```
 
 </Snippet>

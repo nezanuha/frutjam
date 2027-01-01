@@ -1,0 +1,56 @@
+/*
+ * One-time code: one <input> that looks like a row of cells, in an input
+ * wrapper: <label class="input input-otp"><input></label>. Being one field, it
+ * takes a paste, a code the phone offers and the Backspace key as they are,
+ * and a screen reader reads one name and one value.
+ *
+ * Every character is as wide as a cell: 1ch of a monospace font, and the rest
+ * as letter spacing. --otp-length is the number of cells, 6 by default.
+ */
+@utility input-otp {
+    --_otp-cell: var(--_input-height, var(--size-field-md));
+    --_otp-width: calc(var(--otp-length, 6) * var(--_otp-cell));
+
+    /* A code runs from left to right in every language. */
+    direction: ltr;
+    box-sizing: content-box;
+    width: var(--_otp-width);
+    height: calc(var(--_otp-cell) - 2px);
+    gap: 0;
+    overflow: clip;
+    font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace);
+
+    /* A line after each cell but the last. A layer of its own, so the
+       field keeps a plain background; it takes no room in the row. Without
+       position or inset: Tailwind sorts classes by their properties, and
+       with those this one would come before input and lose to it. */
+    &::before {
+        content: "";
+        flex: none;
+        width: calc(var(--_otp-width) - var(--_otp-cell));
+        height: 100%;
+        margin-right: calc(var(--_otp-cell) - var(--_otp-width));
+        background-image: repeating-linear-gradient(to right, transparent 0 calc(var(--_otp-cell) - 1px), var(--color-input-line) calc(var(--_otp-cell) - 1px) var(--_otp-cell));
+    }
+
+    &:not([type="file"]) {
+        padding-inline: 0;
+    }
+
+    /* Wider than the row by the space that follows the last character, which
+       would scroll the field when it is full; the wrapper clips it. */
+    & > :where(input) {
+        flex: none;
+        box-sizing: border-box;
+        width: calc(var(--_otp-width) + var(--_otp-cell));
+        padding-inline: calc((var(--_otp-cell) - 1ch) / 2) 0;
+        font-size: 1.125em;
+        font-weight: 500;
+        letter-spacing: calc(var(--_otp-cell) - 1ch);
+
+        @variant placeholder {
+            font-size: inherit;
+            color: var(--color-on-base-subtle);
+        }
+    }
+}

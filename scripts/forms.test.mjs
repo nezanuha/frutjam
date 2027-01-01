@@ -191,3 +191,20 @@ inEngines("a dropzone is the browser's file input, over the whole box", `<form i
   for (const type of ["dragEnter", "dragOver", "drop"]) await cdp.send("Input.dispatchDragEvent", { type, x: box.x + 10, y: box.y + 10, data })
   await page.waitForFunction(() => document.querySelector("#file").files[0]?.name === "package.json", null, { timeout: 5000 })
 })
+
+inEngines("a one-time code puts each character in its cell, and never scrolls", ["xs", "md", "2xl"].map((s) => `<label class="input input-otp input-${s}" id="w-${s}"><input id="o-${s}" maxlength="6"></label>`).join("") + '<div dir="rtl"><label class="input input-otp [--otp-length:4]" id="w-rtl"><input id="o-rtl" maxlength="4"></label></div>', async (page) => {
+  for (const [s, n] of [["xs", 6], ["md", 6], ["2xl", 6], ["rtl", 4]]) {
+    await page.click(`#o-${s}`)
+    await page.keyboard.type("407193".slice(0, n))
+    const m = await page.$eval(`#o-${s}`, (e) => {
+      const w = e.parentElement, r = w.getBoundingClientRect(), c = getComputedStyle(e), ctx = document.createElement("canvas").getContext("2d")
+      ctx.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`
+      return { width: r.width - 2, height: r.height, scroll: e.scrollLeft, pad: parseFloat(c.paddingLeft), step: ctx.measureText("0").width + parseFloat(c.letterSpacing), char: ctx.measureText("0").width, x: e.getBoundingClientRect().x - r.x }
+    })
+    const cell = m.width / n
+    assert.ok(Math.abs(cell - m.height) < 0.6, `${s}: the cells are square: ${JSON.stringify(m)}`)
+    assert.equal(m.scroll, 0, `${s}: does not scroll when it is full`)
+    assert.ok(Math.abs(m.step - cell) < 0.35, `${s}: one character per cell: ${JSON.stringify(m)}`)
+    assert.ok(Math.abs(m.pad + m.char / 2 - cell / 2) < 0.6, `${s}: in the middle of it: ${JSON.stringify(m)}`)
+  }
+})
