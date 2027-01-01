@@ -17,6 +17,7 @@ import postcssJs from "postcss-js"
 import { writeFileSync, mkdirSync, readdirSync, statSync, existsSync } from "fs"
 import { dirname, join } from "path"
 import { fileURLToPath, pathToFileURL } from "url"
+import { darkThemeNames, addThemeNames } from "../index.js"
 
 const __dir = dirname(fileURLToPath(import.meta.url))
 const rootDir = join(__dir, "..")
@@ -109,6 +110,26 @@ const baseCss = [
   ...["snowberry", "darkberry"].map((t) => readFileSync(join(distDir, `themes/${t}.css`), "utf8")),
 ].map(strip).join("\n")
 
+/*
+ * dark: and not-dark:, from the file both Tailwind builds read: one branch per
+ * @slot, as the at-rules around it and its selector. UnoCSS sorts the rules of
+ * one utility by name, where Tailwind puts the variants last, so here a branch
+ * needs more weight than a plain class to win: :is() in place of :where().
+ */
+const darkVariants = {}
+postcss.parse(readFileSync(join(rootDir, "src/theme/variants.css"), "utf8")).walkAtRules("custom-variant", (variant) => {
+  const branches = darkVariants[variant.params] = []
+  variant.walkAtRules("slot", (slot) => {
+    const parents = []
+    let selector
+    for (let n = slot.parent; n !== variant; n = n.parent) {
+      if (n.type === "rule") selector = n.selector.replace(/\s+/g, " ").replace("&:where(", "&:is(")
+      else parents.unshift(`@${n.name} ${n.params}`)
+    }
+    branches.push([parents.join(" $$ "), selector])
+  })
+})
+
 mkdirSync(join(distDir, "unocss"), { recursive: true })
 writeFileSync(
   join(distDir, "unocss", "map.js"),
@@ -118,6 +139,9 @@ writeFileSync(
     `export const preflight = ${JSON.stringify(toBody(orphans))};`,
     `export const base = ${JSON.stringify(baseCss)};`,
     `export const components = ${JSON.stringify(components)};`,
+    `export const darkVariants = ${JSON.stringify(darkVariants)};`,
+    `export ${darkThemeNames}`,
+    `export ${addThemeNames}`,
     "",
   ].join("\n"),
 )
