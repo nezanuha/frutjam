@@ -78,7 +78,7 @@ const ROLES = COLORS.filter(Boolean);
  * the case `tag-soft` broke.
  */
 const COMPONENTS = [
-  { base: 'tag', tag: 'span', styles: ['', 'soft', 'outline'] },
+  { base: 'tag', tag: 'span', styles: ['', 'soft', 'outline', 'dashed', 'ghost'] },
   { base: 'badge', tag: 'span', styles: ['', 'soft', 'outline', 'dashed', 'ghost'] },
   { base: 'btn', tag: 'button', styles: ['', 'soft', 'outline', 'dashed', 'ghost'] },
   { base: 'alert', tag: 'div', styles: ['', 'soft', 'outline', 'dashed', 'ghost'] },

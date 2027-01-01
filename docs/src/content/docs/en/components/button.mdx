@@ -45,6 +45,7 @@ CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, L
 | btn-block | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Full-width block button |
 | btn-wide | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Wider than default with extra horizontal padding |
 | btn-active | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Forces the active/pressed visual state |
+| btn-loading | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A spinner in place of the icon, and no clicks |
 | btn-disabled | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | Disabled appearance for non-button elements |
 | btn-xs | <span class="badge badge-xs badge-info badge-soft">Size</span> | Extra small |
 | btn-sm | <span class="badge badge-xs badge-info badge-soft">Size</span> | Small |
@@ -313,6 +314,28 @@ A size sets the height and text size. `--btn-padding-inline` sets the inline pad
 ```
 
 </Snippet>
+
+### Loading Button
+
+Add `btn-loading` while the button's work runs. A spinner takes the place of the icon, or comes before the label when there is none, and the button takes no clicks. Change the label to what is happening, and add `aria-busy="true"`. In a button with only an icon, the `aria-label` says it.
+
+<Snippet>
+
+```html
+<button type="button" class="btn btn-primary btn-loading" aria-busy="true">Saving…</button>
+<button type="button" class="btn btn-loading" aria-busy="true">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M5 21h14"/></svg>
+  Downloading…
+</button>
+<button type="button" class="btn btn-outline btn-primary btn-loading" aria-busy="true">Sending…</button>
+<button type="button" class="btn btn-ghost btn-circle btn-loading" aria-busy="true" aria-label="Refreshing">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 11A8 8 0 0 0 5 7M4 4v4h4M4 13a8 8 0 0 0 15 4m1 3v-4h-4"/></svg>
+</button>
+```
+
+</Snippet>
+
+The class stops the pointer, not the keyboard: Enter and Space still press the button. Ignore a second press in your script while the first one runs.
 
 ## Button Widths
 

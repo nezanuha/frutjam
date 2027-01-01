@@ -124,6 +124,9 @@ function body() {
 <button class="btn btn-ghost btn-primary" data-probe="btn-ghost.aria-disabled" data-disabled data-same="btn-ghost-disabled" aria-disabled="true">Off</button>
 </section>`);
 
+  // Loading: the button's own colors, not dimmed, its label still readable.
+  out.push(`<section>${['', 'soft', 'outline', 'ghost'].map((s) => `<button class="btn ${s && `btn-${s}`} btn-primary btn-loading" data-probe="btn-loading.${s || 'solid'}" data-text>Saving</button>`).join('')}</section>`);
+
   // Menu: hover tint, one selected look, disabled.
   out.push(`<ul class="menu" style="width:14rem">
 <li><a href="#" class="menu-item" data-probe="menu.item" data-text data-ring data-fill="translucent">Item</a></li>

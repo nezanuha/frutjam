@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Utilities for a finished page**, documented on a page of their own: `glass` for a see-through surface over a picture, `bg-grid` and `bg-dots` for a faint pattern behind a section, and `focus-ring` to give an element of your own the ring every control has.
 - **`btn-glass`**: a button for over a picture or a video. Its label keeps 4.5:1 contrast over black and over white.
 - **`breadcrumb-{color}`**: sets the current page apart from the links before it, in any of the eight colors.
+- **`btn-loading`**: a spinner takes the place of a button's icon, or comes before its label, and the button takes no clicks. The label stays readable. With reduced motion the spinner is slow.
+- **`alert-xl`, `header-md`, `tag-dashed` and `tag-ghost`** complete the sizes and styles that other components already had.
 
 ### Fixed
 

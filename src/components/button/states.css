@@ -10,3 +10,36 @@
   cursor: not-allowed;
   pointer-events: none;
 }
+
+/* At work: a spinner takes the place of the icon, or comes before the label.
+   The label stays, so the button still says what it is doing. Not dimmed: it
+   is busy, not unavailable. */
+@utility btn-loading {
+  cursor: progress;
+  pointer-events: none;
+
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: calc(1em + 0.125rem);
+    height: calc(1em + 0.125rem);
+    border: 2px solid --alpha(currentColor / 25%);
+    border-top-color: currentColor;
+    border-radius: 9999px;
+    animation: btn-loading-spin 700ms linear infinite;
+
+    /* A spinner that stands still says nothing: with less motion it is slow. */
+    @variant motion-reduce {
+      animation-duration: 3s;
+    }
+  }
+
+  & > svg {
+    display: none;
+  }
+}
+
+@keyframes btn-loading-spin {
+  to { transform: rotate(360deg); }
+}
