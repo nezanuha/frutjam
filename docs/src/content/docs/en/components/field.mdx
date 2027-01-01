@@ -1,0 +1,176 @@
+---
+name: "Field"
+heading: "Field Component"
+description: "CSS-only Tailwind CSS form field: a label, a control, a hint and an error that shows when the value is wrong, plus fieldsets. Works with Django, HTMX, Laravel, React, and any stack."
+metaTitle: "Form Field - CSS-Only Tailwind CSS Component | Frutjam"
+metaDescription: "Tailwind CSS form field with label, description and error message. Shows errors from native browser validation or your server, without JavaScript. Fieldsets included."
+order: 0
+status: "new"
+related:
+  - "components/input"
+  - "components/select"
+  - "components/textarea"
+  - "components/checkbox"
+image: "https://cdn.frutjam.com/media/components/field.webp"
+imageAlt: "Form field by Frutjam"
+createdAt: "2027-01-01T00:00:00+00:00"
+updatedAt: "2027-01-01T00:00:00+00:00"
+---
+
+import Snippet from '@/components/Snippet.astro';
+import RawHtml from '@/components/RawHtml.astro';
+import DocTable from '@/components/DocTable.astro';
+
+CSS-only Tailwind CSS form field: a label, a control, a hint and an error that shows when the value is wrong, plus fieldsets. Works with Django, HTMX, Laravel, React, and any stack.
+
+A field holds everything that belongs to one question of a form, in the order a visitor needs it: what is asked, where to answer, a hint and, when the answer is wrong, what to change. The control can be any Frutjam form control. The error stays hidden until the browser or your server finds the value invalid, so there is no class to toggle.
+
+CSS-only, no JavaScript required. Framework-agnostic: works with Django, HTMX, Laravel, React, and any stack. Meets WCAG 2.2 AA for contrast, focus and target size (1.4.3, 1.4.11, 2.4.7, 2.4.11, 2.5.8), verified by automated tests.
+
+<DocTable wrapper="overflow-y-auto max-h-72" table="table table-sm not-prose">
+
+| Class | Type | Description |
+| --- | --- | --- |
+| field | <span class="badge badge-xs">Base</span> | A column for one control and its texts; an input, select or textarea fills it |
+| field-label | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The name of the control, on its `<label>` |
+| field-description | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A hint in muted text |
+| field-error | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | What is wrong; shows only while the control in its field is invalid |
+| field-horizontal | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The control beside its text, for a checkbox, a radio or a toggle |
+| field-content | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The texts of a horizontal field |
+| fieldset | <span class="badge badge-xs">Base</span> | A group of fields, on a `<fieldset>` |
+| fieldset-legend | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | The name of the group, on its `<legend>` |
+| fieldset-description | <span class="badge badge-xs badge-secondary badge-soft">Modifier</span> | A line of explanation under the legend |
+
+</DocTable>
+
+## Basic Usage
+
+Connect the label with `for` and `id`, and the hint with `aria-describedby`, so a screen reader reads both with the control.
+
+<Snippet>
+
+```html
+<div class="field w-full max-w-sm">
+  <label for="display-name" class="field-label">Display name</label>
+  <input type="text" id="display-name" class="input" autocomplete="nickname" aria-describedby="display-name-hint">
+  <p id="display-name-hint" class="field-description">Shown next to your comments.</p>
+</div>
+```
+
+</Snippet>
+
+## Errors
+
+An error shows, and the control turns red, in two cases:
+
+- **The browser finds the value invalid**, by `required`, `type`, `pattern`, `min`, `max` or `minlength`. It waits until the visitor has changed the field and left it, or has tried to send the form. This needs a browser from late 2023 or later; in an older one the browser's own message still appears on submit.
+- **The control has `aria-invalid="true"`.** Set it when your server or your script finds the value invalid.
+
+### Checked by the browser
+
+Type something that is not an email address and leave the field.
+
+<Snippet>
+
+```html
+<form class="grid gap-5 w-full max-w-sm">
+  <div class="field">
+    <label for="signup-email" class="field-label">Email address</label>
+    <input type="email" id="signup-email" class="input" required autocomplete="email" aria-errormessage="signup-email-error">
+    <p id="signup-email-error" class="field-error">Enter an email address, like name@example.com.</p>
+  </div>
+  <div class="field">
+    <label for="signup-plan" class="field-label">Plan</label>
+    <select id="signup-plan" class="select" required>
+      <option value="">Choose a plan</option>
+      <option value="free">Free</option>
+      <option value="pro">Pro</option>
+    </select>
+    <p class="field-error">Choose a plan to continue.</p>
+  </div>
+  <button type="submit" class="btn btn-primary">Create account</button>
+</form>
+```
+
+</Snippet>
+
+On submit the browser also moves focus to the first invalid control and announces its own message. Add `novalidate` to the form only if your script does both.
+
+### Checked by your server
+
+Render the error with `aria-invalid="true"` on the control, and name both the hint and the error in `aria-describedby`. Leave the error out of `aria-describedby` while the value is fine: a screen reader reads a hidden text that it points to.
+
+<Snippet>
+
+```html
+<div class="field w-full max-w-sm">
+  <label for="username" class="field-label">Username</label>
+  <input type="text" id="username" class="input" value="frutjam" aria-invalid="true" aria-describedby="username-error username-hint">
+  <p id="username-error" class="field-error">This username is taken.</p>
+  <p id="username-hint" class="field-description">3 to 20 letters, digits or hyphens.</p>
+</div>
+```
+
+</Snippet>
+
+Outside a `field`, a `field-error` is always visible. Use that for an error about a whole form or a group.
+
+## Checkboxes, Radios and Toggles
+
+`field-horizontal` puts a small control beside its text, on the side where it comes in the markup.
+
+<Snippet>
+
+```html
+<div class="grid gap-5 w-full max-w-sm">
+  <div class="field field-horizontal">
+    <input type="checkbox" id="newsletter" class="checkbox" aria-describedby="newsletter-hint" checked>
+    <div class="field-content">
+      <label for="newsletter" class="field-label">Product news</label>
+      <p id="newsletter-hint" class="field-description">One email a month, no more.</p>
+    </div>
+  </div>
+  <div class="field field-horizontal">
+    <div class="field-content">
+      <label for="two-step" class="field-label">Two-step sign-in</label>
+      <p id="two-step-hint" class="field-description">Ask for a code when you sign in on a new device.</p>
+    </div>
+    <input type="checkbox" role="switch" id="two-step" class="toggle" aria-describedby="two-step-hint">
+  </div>
+</div>
+```
+
+</Snippet>
+
+## Fieldset
+
+Group fields that belong together, and every set of radio buttons, in a `<fieldset>`: a screen reader says the legend when the visitor enters the group. `disabled` on the fieldset turns off all its controls.
+
+<Snippet>
+
+```html
+<fieldset class="fieldset w-full max-w-sm">
+  <legend class="fieldset-legend">Delivery</legend>
+  <p class="fieldset-description">You can change this until the order ships.</p>
+  <div class="field field-horizontal">
+    <input type="radio" name="delivery" id="delivery-standard" class="radio" checked>
+    <div class="field-content">
+      <label for="delivery-standard" class="field-label">Standard</label>
+      <p class="field-description">3 to 5 days, free.</p>
+    </div>
+  </div>
+  <div class="field field-horizontal">
+    <input type="radio" name="delivery" id="delivery-express" class="radio">
+    <div class="field-content">
+      <label for="delivery-express" class="field-label">Express</label>
+      <p class="field-description">Tomorrow, €9.</p>
+    </div>
+  </div>
+  <div class="field">
+    <label for="delivery-note" class="field-label">Note for the courier</label>
+    <textarea id="delivery-note" class="textarea" rows="2"></textarea>
+  </div>
+</fieldset>
+```
+
+</Snippet>

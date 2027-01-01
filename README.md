@@ -129,6 +129,7 @@ Without Cherry, AI assistants (Claude Code, Cursor, GitHub Copilot) hallucinate 
 - [Radio](https://frutjam.com/components/radio)
 - [Toggle](https://frutjam.com/components/toggle)
 - [Input](https://frutjam.com/components/input)
+- [Field](https://frutjam.com/components/field)
 - [Textarea](https://frutjam.com/components/textarea)
 - [Select](https://frutjam.com/components/select)
 - [Range](https://frutjam.com/components/range)

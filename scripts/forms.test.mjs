@@ -1,0 +1,121 @@
+/**
+ * The form system, in three browser engines: fields and their errors.
+ *
+ *  - A control in a field fills it; a width utility on the control wins.
+ *  - Before the visitor has touched a control its error is hidden and it
+ *    looks valid, also when it is required and empty.
+ *  - Once the browser finds it invalid, after it is left or the form is
+ *    submitted, it renders exactly as with aria-invalid="true", and the error
+ *    shows. Both go away when the value is right.
+ *  - aria-invalid="true" shows the error without any of that, for a form that
+ *    a server checked.
+ *  - Outside a field nothing changes on :user-invalid.
+ *
+ * FORMS_ENGINES=chromium (comma-separated) limits a run to some engines.
+ */
+import { test, after } from "node:test"
+import assert from "node:assert/strict"
+import { existsSync } from "node:fs"
+import { join } from "node:path"
+import { ROOT, findChrome } from "./lib/chrome.mjs"
+import { launchEngine } from "./lib/pointer.mjs"
+import { compile } from "./lib/visual.mjs"
+
+const PLUGIN = join(ROOT, "dist", "plugin.js")
+const ENGINES = (process.env.FORMS_ENGINES ?? "chromium,firefox,webkit").split(",")
+let pw = null
+try { pw = await import("playwright") } catch {}
+const skip = !pw ? "no Playwright" : !existsSync(PLUGIN) ? "run npm run build first" : false
+
+const browsers = new Map()
+after(() => Promise.all([...browsers.values()].map((b) => b.close())))
+
+/** Runs fn in each engine, on a page with this markup. */
+function inEngines(name, html, fn) {
+  for (const engine of ENGINES) {
+    test(`${name} (${engine})`, { skip, timeout: 120000 }, async (t) => {
+      const path = engine === "chromium" ? findChrome() : undefined
+      if (!browsers.has(engine)) {
+        try { browsers.set(engine, await launchEngine(pw, engine, path)) } catch (e) { return t.skip(`${engine} does not start: ${e.message.split("\n")[0]}`) }
+      }
+      const css = await compile(PLUGIN, [{ cls: "", html }])
+      const context = await browsers.get(engine).newContext({ viewport: { width: 600, height: 800 } })
+      const page = await context.newPage()
+      try {
+        await page.setContent(`<!doctype html><html data-theme="light"><style>${css}</style><style>*, ::before, ::after { transition: none !important; animation: none !important }</style><body class="bg-base p-4">${html}</body></html>`)
+        await fn(page, engine)
+      } finally { await context.close() }
+    })
+  }
+}
+
+/** The parts of a control's look that say "invalid". */
+const look = (page, selector) => page.$eval(selector, (el) => {
+  const s = getComputedStyle(el)
+  return [s.borderTopColor, s.backgroundColor, s.color, s.boxShadow, s.getPropertyValue("--color-ring")].join(" | ")
+})
+const shown = (page, selector) => page.$eval(selector, (el) => getComputedStyle(el).display !== "none")
+
+const control = {
+  input: (a) => `<input class="input" type="text" ${a}>`,
+  select: (a) => `<select class="select" ${a}><option value="">Pick one</option><option value="a">A</option></select>`,
+  textarea: (a) => `<textarea class="textarea" ${a}></textarea>`,
+  checkbox: (a) => `<input class="checkbox" type="checkbox" ${a}>`,
+  radio: (a) => `<input class="radio" type="radio" ${a}>`,
+  toggle: (a) => `<input class="toggle" type="checkbox" ${a}>`,
+}
+const wrapped = (a) => `<label class="input"><span>@</span><input type="text" ${a}></label>`
+const FIELDS = `<form id="form" onsubmit="return false">${Object.entries(control).map(([k, html]) => `
+  <div class="field" id="f-${k}">${html(`id="${k}" name="${k}" required`)}<p class="field-error" id="e-${k}">Wrong</p></div>
+  ${html(`id="aria-${k}" name="aria-${k}" aria-invalid="true"`)}`).join("")}
+  <div class="field" id="f-wrap">${wrapped('id="wrap" required')}<p class="field-error" id="e-wrap">Wrong</p></div>
+  ${wrapped('id="aria-wrap" aria-invalid="true"')}
+  <button id="send">Send</button></form>
+  <form id="bare" onsubmit="return false"><input class="input" id="outside" required><button id="send-bare">Send</button></form>
+  <div class="field"><input class="input" aria-invalid="true"><p class="field-error" id="e-server">From the server</p></div>
+  <p class="field-error" id="e-alone">On its own</p>
+  <div class="field"><input class="input w-24" id="narrow"></div>`
+
+inEngines("a field shows an error once the browser or ARIA says so", FIELDS, async (page) => {
+  const kinds = [...Object.keys(control), "wrap"]
+  const el = (k) => (k === "wrap" ? "label:has(#wrap)" : `#${k}`)
+  const aria = (k) => (k === "wrap" ? "label:has(#aria-wrap)" : `#aria-${k}`)
+  const bare = await look(page, "#outside")
+
+  for (const k of kinds) {
+    assert.equal(await shown(page, `#e-${k}`), false, `${k}: no error before it is touched`)
+    assert.notEqual(await look(page, el(k)), await look(page, aria(k)), `${k}: does not look invalid before it is touched`)
+  }
+  assert.equal(await shown(page, "#e-server"), true, "aria-invalid shows the error")
+  assert.equal(await shown(page, "#e-alone"), true, "an error outside a field is always visible")
+
+  await page.click("#send")
+  await page.evaluate(() => document.activeElement.blur())
+  for (const k of kinds) {
+    assert.equal(await shown(page, `#e-${k}`), true, `${k}: the error shows after a submit`)
+    assert.equal(await look(page, el(k)), await look(page, aria(k)), `${k}: renders as aria-invalid`)
+  }
+
+  await page.fill("#input", "text")
+  await page.check("#checkbox")
+  await page.selectOption("#select", "a")
+  await page.evaluate(() => document.activeElement.blur())
+  for (const k of ["input", "checkbox", "select"]) assert.equal(await shown(page, `#e-${k}`), false, `${k}: the error goes when the value is right`)
+
+  await page.click("#send-bare")
+  await page.evaluate(() => document.activeElement.blur())
+  assert.equal(await look(page, "#outside"), bare, "outside a field nothing changes")
+})
+
+inEngines("a control fills its field, and a fieldset can shrink", `${FIELDS}
+  <fieldset class="fieldset w-40" id="set"><legend class="fieldset-legend">A name</legend><div class="field"><input class="input" id="in-set"></div></fieldset>
+  <div class="field field-horizontal"><input type="checkbox" class="checkbox" id="c"><div class="field-content"><label class="field-label" id="l">Text</label><p class="field-description">More</p></div></div>`, async (page) => {
+  const box = (s) => page.$eval(s, (e) => { const { x, y, width, height } = e.getBoundingClientRect(); return { x, y, width, height } })
+  for (const k of ["input", "select", "textarea"]) assert.equal((await box(`#${k}`)).width, (await box(`#f-${k}`)).width, k)
+  assert.equal((await box("label:has(#wrap)")).width, (await box("#f-wrap")).width, "wrapper")
+  assert.equal((await box("#narrow")).width, 96, "w-24 wins")
+  assert.equal((await box("#in-set")).width, 160, "the fieldset is as narrow as it is told")
+  const c = await box("#c"), l = await box("#l")
+  assert.ok(Math.abs(c.y + c.height / 2 - (l.y + l.height / 2)) <= 1, `the checkbox is centered on the first line: ${JSON.stringify([c, l])}`)
+  assert.ok(l.x > c.x + c.width)
+})

@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`breadcrumb-{color}`**: sets the current page apart from the links before it, in any of the eight colors.
 - **`btn-loading`**: a spinner takes the place of a button's icon, or comes before its label, and the button takes no clicks. The label stays readable. With reduced motion the spinner is slow.
 - **`alert-xl`, `header-md`, `tag-dashed` and `tag-ghost`** complete the sizes and styles that other components already had.
+- **`field` and `fieldset`**: a label, a control, a hint and an error as one block of a form. `field-error` shows by itself when the browser finds the value invalid, after the visitor has left the control or tried to submit, or when the control has `aria-invalid="true"`. Inside a `field` the control turns red on the same terms; outside one nothing changes.
 
 ### Fixed
 
