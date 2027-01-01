@@ -1,5 +1,5 @@
-import { readFileSync, readdirSync, statSync, existsSync } from "fs"
-import { join, dirname, basename, extname } from "path"
+import { readFileSync, readdirSync, existsSync } from "fs"
+import { join, dirname, relative } from "path"
 import { fileURLToPath } from "url"
 import postcss from "postcss"
 
@@ -7,6 +7,21 @@ const __filename = fileURLToPath(import.meta.url)
 const __dir = dirname(__filename)
 const srcDir = join(__dir, "src")
 const VERSION = JSON.parse(readFileSync(join(__dir, "package.json"), "utf8")).version
+
+// ── Source CSS ──────────────────────────────────────────────────────────────
+
+// Every source file by its path under src/. The npm package has no src/: there
+// it is dist/source.json, which scripts/build-plugin.mjs writes from this map.
+function readSource(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const path = join(dir, e.name)
+    return e.isDirectory() ? readSource(path) : [[relative(srcDir, path).replaceAll("\\", "/"), readFileSync(path, "utf8")]]
+  })
+}
+
+const SOURCE = existsSync(srcDir)
+  ? Object.fromEntries(readSource(srcDir))
+  : JSON.parse(readFileSync(join(__dir, "dist/source.json"), "utf8"))
 
 // ── Keys that must be injected after Tailwind processes layers ───────────────
 // These files conflict with @layer utilities from Tailwind plugins (e.g. typography),
@@ -17,24 +32,12 @@ const LATE_INJECT = new Set(['typography'])
 
 function buildRegistry() {
   const registry = {}
-
-  // Components: src/components/*/base.css — keyed by folder name
-  const componentsDir = join(srcDir, "components")
-  for (const name of readdirSync(componentsDir)) {
-    const entry = join(componentsDir, name, "base.css")
-    if (statSync(join(componentsDir, name)).isDirectory() && existsSync(entry)) {
-      registry[name] = entry
-    }
+  for (const path of Object.keys(SOURCE)) {
+    // Components: src/components/*/base.css, keyed by folder name
+    // Utilities: src/utilities/*.css, keyed by filename without extension
+    const m = /^components\/([^/]+)\/base\.css$/.exec(path) ?? /^utilities\/([^/]+)\.css$/.exec(path)
+    if (m) registry[m[1]] = join(srcDir, path)
   }
-
-  // Utilities: src/utilities/*.css — keyed by filename without extension
-  const utilitiesDir = join(srcDir, "utilities")
-  for (const file of readdirSync(utilitiesDir)) {
-    if (extname(file) === ".css") {
-      registry[basename(file, ".css")] = join(utilitiesDir, file)
-    }
-  }
-
   return registry
 }
 
@@ -42,7 +45,11 @@ const REGISTRY = buildRegistry()
 
 // ── Helpers ─────────────────────────────────────────────────────────────────
 
-function readFile(p) { return readFileSync(p, "utf8") }
+function readFile(p) {
+  const css = SOURCE[relative(srcDir, p).replaceAll("\\", "/")]
+  if (css === undefined) throw new Error(`frutjam: no source file ${p}`)
+  return css
+}
 
 function parseList(val) {
   if (!val) return []
@@ -265,7 +272,7 @@ function parseAtPluginOptions(atRule) {
   return opts
 }
 
-export { buildUtilityMap, resolveCopy, applyPrefix }
+export { SOURCE, buildUtilityMap, resolveCopy, applyPrefix }
 
 export default function frutjam(options = {}) {
   let _lateCss = ""

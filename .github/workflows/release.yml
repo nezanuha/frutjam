@@ -34,8 +34,12 @@ jobs:
       - name: Build and test
         run: npm run build && npm test
 
+      # Said outright, not left to npm's default: npm refuses to move latest by
+      # itself below a higher published version, and 3.0.0 (2.x code, published
+      # by mistake) is one the moment it is not deprecated. 2.x is latest until
+      # 4.0.0 is out; from then on a 2.x release must use --tag latest-2.
       - name: Publish to npm
-        run: NODE_AUTH_TOKEN="" npm publish
+        run: NODE_AUTH_TOKEN="" npm publish --tag latest
 
       - name: Extract changelog notes
         run: |
