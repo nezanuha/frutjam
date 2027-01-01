@@ -126,7 +126,7 @@ export async function inChrome(t, pages, expression, options) {
     for (const [name, html] of Object.entries(pages)) writeFileSync(join(dir, `${name}.html`), html);
 
     proc = spawn(chrome, [
-      '--headless', '--disable-gpu', '--no-first-run', '--no-default-browser-check',
+      '--headless', '--no-first-run', '--no-default-browser-check',
       `--remote-debugging-port=${port}`, `--user-data-dir=${join(dir, 'profile')}`,
       '--allow-file-access-from-files', ...CHROMIUM_ARGS, 'about:blank',
     ], { stdio: ['ignore', 'ignore', 'pipe'] });

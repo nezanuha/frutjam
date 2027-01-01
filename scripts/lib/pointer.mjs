@@ -39,8 +39,15 @@ export function findChrome() {
  * Chromium: Blink's own input-device settings. Values are ui::HoverType
  * (none 1, hover 2) and ui::PointerType (none 1, coarse 2, fine 4); the
  * "available" ones are bit masks, read by any-hover and any-pointer.
+ *
+ * And it draws in software, as on a CI runner, which has no graphics card. On
+ * a laptop's card Chrome now and then draws the corner of a dashed border a
+ * shade apart from one page to the next (9 of 89 drawings of the same page on
+ * a busy Intel laptop, none of 131 in software), which the before-and-after
+ * screenshots reported as a change.
  */
 export const CHROMIUM_ARGS = [
+  '--disable-gpu',
   '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4',
 ];
 
