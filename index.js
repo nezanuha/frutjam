@@ -113,6 +113,29 @@ function buildCustomThemes(themes) {
     .join("\n\n")
 }
 
+/*
+ * The names in the dark-themes option (darkThemes in a JS config): themes
+ * written only in CSS that dark: has to know by name. A list or one string,
+ * quoted or not, as Tailwind and PostCSS each hand it over.
+ */
+function darkThemeNames(options) {
+  return [options["dark-themes"], options.darkThemes].flat()
+    .flatMap(v => String(v ?? "").split(","))
+    .map(v => v.trim().replace(/^["']|["']$/g, ""))
+    .filter(Boolean)
+}
+
+/*
+ * src/theme/variants.css names the built-in themes; the project's own go in
+ * after the last one of each kind, wherever that list is written. Shared
+ * with the Tailwind plugin (scripts/build-plugin.mjs writes it in there).
+ */
+function addThemeNames(css, dark, light = []) {
+  const after = (text, last, names) => text.replaceAll(last, () =>
+    [last, ...names.map(n => `[data-theme="${n.replace(/["\\]/g, "\\$&")}"]`)].join(", "))
+  return after(after(css, '[data-theme="frutjam-classic-dark"]', dark), '[data-theme="frutjam-classic"]', light)
+}
+
 // ── Base layers (inlined — no entry CSS files needed) ───────────────────────
 
 const BASE_FULL = [
@@ -169,7 +192,7 @@ function scopeThemeSelector(sel, rootSelector) {
   return [sel]
 }
 
-function buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic = false) {
+function buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic = false, darkThemes = []) {
   // Resolve which components+utilities to include
   let keys = Object.keys(REGISTRY)
   if (include.length > 0) {
@@ -181,9 +204,15 @@ function buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic
 
   // Base layer (full with reboot, or core without)
   const baseFiles = reset ? BASE_FULL : BASE_CORE
-  const baseCss = [...baseFiles, ...(classic ? [CLASSIC_THEME] : [])]
+  const base = baseFiles
     .map(f => resolveImports(readFile(join(srcDir, f)), join(srcDir, dirname(f))))
     .join("\n")
+
+  // dark: knows the themes defined in the options by what they say they are
+  const ofScheme = scheme => Object.keys(themes ?? {}).filter(n =>
+    !darkThemes.includes(n) && String(themes[n]["--scheme-color"]).trim() === scheme)
+  const baseCss = addThemeNames(base, [...darkThemes, ...ofScheme("dark")], ofScheme("light"))
+    + (classic ? "\n" + readFile(join(srcDir, CLASSIC_THEME)) : "")
 
   // Components + utilities
   const modulesCss = keys
@@ -248,7 +277,7 @@ function parseAtPluginOptions(atRule) {
   return opts
 }
 
-export { buildUtilityMap, resolveCopy, applyPrefix }
+export { buildUtilityMap, resolveCopy, applyPrefix, darkThemeNames, addThemeNames }
 
 export default function frutjam(options = {}) {
   let _lateCss = ""
@@ -284,7 +313,7 @@ export default function frutjam(options = {}) {
       const exclude      = parseList(merged.exclude)
       const classic      = merged.classicTheme === true || merged.classicTheme === "true"
 
-      const { css, textColorOverrides } = buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic)
+      const { css, textColorOverrides } = buildCSS(prefix, themes, reset, rootSelector, include, exclude, classic, darkThemeNames(merged))
       root.append(postcss.parse(css).nodes)
       _lateCss = textColorOverrides
       if (logs) {

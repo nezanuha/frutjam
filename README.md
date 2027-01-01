@@ -21,7 +21,7 @@
 
 ![The same button, badges and progress bar shown in the light, dark, blueberry and peachberry themes](https://cdn.frutjam.com/media/github/themes.webp)
 
-Two palettes ship with the package, `light` and `dark` (also available as `snowberry` and `darkberry`). Switch with `data-theme="dark"` on any ancestor element. Your own themes are a handful of OKLCH tokens: blueberry and peachberry above are two of the four ready to copy from [the themes page](https://frutjam.com/docs/themes).
+Two palettes ship with the package, `light` and `dark` (also available as `snowberry` and `darkberry`). Switch with `data-theme="dark"` on any ancestor element, or follow the visitor's setting with `data-theme="system"`. Your own themes are a handful of OKLCH tokens: blueberry and peachberry above are two of the four ready to copy from [the themes page](https://frutjam.com/docs/themes).
 
 </details>
 
@@ -90,7 +90,7 @@ export default defineConfig({ presets: [presetWind4(), presetFrutjam()] });
 - **WCAG AA text contrast**: every color pair in the built-in themes (`--color-primary` / `--color-on-primary`) is hand-tuned in OKLCH to meet WCAG AA text contrast. Semantic HTML throughout.
 - **Tailwind v4 native**: built as a Tailwind v4 plugin using `@plugin`. No legacy `tailwind.config.js`. OKLCH design tokens via CSS custom properties.
 - **Framework-agnostic**: works with React, Next.js, Vue, Nuxt, Svelte, HTMX, Django, Laravel Blade, Astro, Rails, plain HTML, anything that outputs HTML.
-- **Themeable**: swap themes with `data-theme="dark"`. Build custom themes in CSS with OKLCH tokens. Supports light, dark, and system preference automatically.
+- **Themeable**: swap themes with `data-theme="dark"`, or follow the visitor's system with `data-theme="system"`. Build custom themes in CSS with OKLCH tokens.
 - **Treeshaken**: only the components you use are included. Tailwind's engine removes unused styles at build time.
 - **CDN-ready**: no build step needed. Import directly from jsDelivr.
 

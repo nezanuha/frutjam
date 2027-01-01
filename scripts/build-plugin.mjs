@@ -1,7 +1,7 @@
 import postcss from "postcss"
 import postcssJs from "postcss-js"
 import tailwindcss from "@tailwindcss/postcss"
-import { buildUtilityMap, resolveCopy, applyPrefix } from "../index.js"
+import { buildUtilityMap, resolveCopy, applyPrefix, darkThemeNames, addThemeNames } from "../index.js"
 import { writeFileSync, mkdirSync, readFileSync, readdirSync, statSync, existsSync } from "fs"
 import { fileURLToPath } from "url"
 import { dirname, join, basename, extname } from "path"
@@ -368,10 +368,11 @@ writeDist(join(distDir, "base/reboot/index.js"), [
   ``,
 ].join("\n"))
 
-// 2. Themes
+// 2. Themes, in the order of theme/default/base.css: data-theme="system" is in
+//    both, and under a custom root selector only the order says dark wins.
 console.log("\n[themes]")
 const THEMES = {}
-for (const theme of ["darkberry", "snowberry"]) {
+for (const theme of ["snowberry", "darkberry"]) {
   const css = readFile(join(srcDir, `theme/default/${theme}.css`))
   const compiled = await runPostCSS(css)
   THEMES[theme] = cssToJsObject(compiled)
@@ -570,6 +571,16 @@ const UTILITIES = ${toJSON(UTILITIES)}
 // addVariant() objects. owners null: always registered; otherwise with the
 // first of those components that is included, and prefixed with it.
 const VARIANTS = ${toJSON(VARIANTS)}
+
+// The dark-themes option, and where its names go in dark: and not-dark:
+${darkThemeNames}
+
+${addThemeNames}
+
+function nameThemes(def, names) {
+  if (typeof def !== "object") return def
+  return Object.fromEntries(Object.entries(def).map(([k, v]) => [addThemeNames(k, names), nameThemes(v, names)]))
+}
 
 // Text-color semantic overrides — registered without prefix so they override Tailwind's
 // theme-generated text-{color} utilities (which use --color-{color}-500 flat value).
@@ -772,6 +783,8 @@ export default plugin.withOptions(
       classicTheme = false,
     } = typeof options === "string" ? {} : (options || {})
 
+    const darkThemes = darkThemeNames(options || {})
+
     const p = prefix ? prefix + "-" : ""
 
     const shouldInclude = (name) => {
@@ -789,7 +802,7 @@ export default plugin.withOptions(
 
     // Variants, before anything that could use them
     for (const [name, { def, owners }] of Object.entries(VARIANTS)) {
-      if (owners === null) addVariant(name, def)
+      if (owners === null) addVariant(name, nameThemes(def, darkThemes))
       else if (owners.some(shouldInclude)) addVariant(name, p ? addPrefix(def, p) : def)
     }
 

@@ -6,7 +6,7 @@
   "fields": {
     "old": "Name or pattern; {placeholders} expand from sets.",
     "new": "Replacement, or null.",
-    "type": "class (a Frutjam component class: takes the plugin prefix, e.g. fj-), utility (generated from theme keys: never prefixed), css-variable, variant (a Tailwind variant, as in prose-headings:underline).",
+    "type": "class (a Frutjam component class: takes the plugin prefix, e.g. fj-), utility (generated from theme keys: never prefixed), css-variable, css-declaration (a property and its value in a stylesheet), variant (a Tailwind variant, as in prose-headings:underline).",
     "action": "rewrite: replace. remove: delete the class. hoist: move to the container (see entry). flag: report file:line and message, change nothing. internal: renamed in Frutjam's source only; user files are not touched.",
     "check": "true: --check fails while the old name remains. false: informational (a behavior change, or a name that is most likely Tailwind's); never fails --check.",
     "onlyFrom2x": "The old name is still valid in 4.0 with another meaning. The entry runs only when the project is migrating from 2.x (frutjam 2.x in the lockfile or package.json, or --from 2); on a 4.x project it is skipped, so a second run never rewrites a 4.0 class.",
@@ -834,6 +834,22 @@
           "reused": false,
           "newType": "class",
           "message": "This is the switch inside rich-text. Inside a plain prose, keep not-prose."
+        }
+      ]
+    },
+    {
+      "id": "dark-themes",
+      "title": "Dark themes of your own",
+      "entries": [
+        {
+          "old": "color-scheme: dark",
+          "new": null,
+          "type": "css-declaration",
+          "action": "flag",
+          "check": false,
+          "released": "2.x",
+          "why": "In a `[data-theme]` rule without --scheme-color. In 4.0 `dark:` works in any theme that sets `--scheme-color: dark`, and `color-scheme` follows it.",
+          "message": "dark: does not know that this theme is dark. Replace color-scheme: dark with --scheme-color: dark, which sets color-scheme too. If you put dark: classes on the element that has this data-theme, or support Firefox before 151 or Safari before 18, also list the theme's name in the plugin's dark-themes option."
         }
       ]
     },

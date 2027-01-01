@@ -63,6 +63,9 @@ const EXCLUDED_THEMES = {
   // replaced for that reason. Not in any default bundle.
   'frutjam-classic': 'deprecated 2.x palette, does not meet WCAG AA',
   'frutjam-classic-dark': 'deprecated 2.x palette, does not meet WCAG AA',
+  // light or dark, value for value, as the visitor prefers: dark.test.mjs
+  // compares them in every build.
+  system: 'light or dark, which are both measured',
 };
 
 /** The semantic palette, plus the colourless default every component has. */

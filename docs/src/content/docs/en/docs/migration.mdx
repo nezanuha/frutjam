@@ -107,6 +107,21 @@ The codemod changes names, not looks. After the upgrade the same markup looks di
 
 [Shapes](/docs/shapes#corners-by-role) has the corners of every role.
 
+## Dark Mode, Before and After
+
+In 2.x, `dark:` went by the theme's name and applied in `dark` and `darkberry`. With `@plugin "frutjam"` before 2.5.0 it followed the visitor's system instead. In 4.0 it goes by the theme's color scheme: it applies in any theme that sets `--scheme-color: dark`, as Darkberry does.
+
+<DocTable wrapper="overflow-x-auto" table="table table-sm">
+
+| If your project | In 4.0 |
+| --- | --- |
+| Uses `dark:` to follow the visitor's system | Put `data-theme="system"` on `<html>`. The page and the components then follow it too; in 2.x they stayed light |
+| Has a dark theme of its own | Set `--scheme-color: dark` in it. The codemod reports a `[data-theme]` rule that sets only `color-scheme: dark` |
+| Puts `dark:` on the element that has that theme's `data-theme`, often `<html>` | List the theme: `dark-themes: ocean;` in the plugin options. See [When to List a Theme](/docs/themes#when-to-list-a-theme) |
+| Has a light section in a dark page | `dark:` no longer applies inside the section |
+
+</DocTable>
+
 ## Navbar, Before and After
 
 `navbar` is gone. It laid out a list of links and styled none of them, so it was a flex row with eight names. In a [header](/components/header) the header's slots place the list, elsewhere Tailwind does, and the links themselves have a class of their own: [`nav-link`](/components/nav-link), with its hover and focus looks and a tint on the page marked `aria-current="page"`. The codemod lists every `navbar` class and does not change it, as the markup changes shape. These are the three ways it was used.
@@ -434,6 +449,14 @@ Tailwind's text-base is the 1rem font size; Frutjam's color-only version broke i
 | `not-prose` | `not-rich-text`, reported for you to change | Reported only in a 2.x project (see above). The same switch, for rich-text. |
 
 `{proseSize}`: sm, lg. `{proseGray}`: gray, slate, zinc, neutral, stone. `{proseBig}`: xl, 2xl. `{proseElement}`: headings, lead, h1, h2, h3, h4, h5, h6, p, a, blockquote, figure, figcaption, strong, em, kbd, code, pre, ol, ul, li, dl, dt, dd, table, thead, tr, th, td, img, picture, video, hr.
+
+### Dark themes of your own
+
+In a `[data-theme]` rule without `--scheme-color`. In 4.0 `dark:` works in any theme that sets `--scheme-color: dark`, and `color-scheme` follows it.
+
+| 2.x | 4.0 | Notes |
+| --- | --- | --- |
+| `color-scheme: dark` | reported for you to check |  |
 
 ### Duplicates, no-ops and stray names
 
