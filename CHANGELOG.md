@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.5.3] - 2027-01-01
+
+### Fixed
+
+- **`frutjam/postcss` did not load from npm**: the PostCSS plugin reads Frutjam's source CSS, and the package has not contained it since 2.0.0, so a build with `frutjam/postcss` stopped with `ENOENT: no such file or directory … src/components`. The package now ships that CSS in one file, and the plugin reads it from there. Projects that use `@plugin "frutjam"` or the CDN file were not affected and get the same CSS as in 2.5.2. A test now packs the package as it is published and compiles the library from the packed copy.
+
+## [2.5.2] - 2026-12-14
+
+### Fixed
+
+- **`rating-xs`, `rating-sm`, `rating-lg` and `rating-xl` did nothing**: every star declared its own default size (`--rate--size: 1.5rem`), which hid the size a class sets on the `.rating`, so every rating drew 24px stars whatever its size class. The stars now take the size from the `.rating`, half stars included, and fall back to 1.5rem without a size class, as before. A test now checks the built stylesheet for it.
+
 ## [2.5.1] - 2026-12-14
 
 ### Fixed
@@ -708,7 +720,9 @@ A fix release. It is a minor version rather than a patch because some of the fix
 
 ---
 
-[Unreleased]: https://github.com/nezanuha/frutjam/compare/v2.5.1...HEAD
+[Unreleased]: https://github.com/nezanuha/frutjam/compare/v2.5.3...HEAD
+[2.5.3]: https://github.com/nezanuha/frutjam/compare/v2.5.2...v2.5.3
+[2.5.2]: https://github.com/nezanuha/frutjam/compare/v2.5.1...v2.5.2
 [2.5.1]: https://github.com/nezanuha/frutjam/compare/v2.5.0...v2.5.1
 [2.5.0]: https://github.com/nezanuha/frutjam/compare/v2.4.3...v2.5.0
 [2.4.3]: https://github.com/nezanuha/frutjam/compare/v2.4.2...v2.4.3

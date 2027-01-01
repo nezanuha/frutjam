@@ -23,7 +23,7 @@
 ─────────────────────────────────────────────────────────────────── */
 @utility rating-half {
   gap: 0;
-  --rate--width: calc(var(--rate--size) / 2);
+  --rate--width: calc(var(--rate--size, 1.5rem) / 2);
   --rate--mask-size: 200%;
   --rate--mask-position: left;
 
@@ -37,8 +37,9 @@
   --color-rate: var(--color-warning);
   --color-rate-empty: var(--color-base-soft);
 
-  /* Size */
-  --rate--size: 1.5rem;
+  /* Size: rating-{size} sets --rate--size on the rating, and each item
+     reads it with the md default as fallback. Declaring it here would
+     shadow the container, which is why rating-xs … xl did nothing. */
 
   /* Fill — toggled by checked/hover state */
   --rate--fill: var(--color-rate-empty);
@@ -46,8 +47,8 @@
   appearance: none;
   border: none;
   cursor: pointer;
-  width: var(--rate--width, var(--rate--size));
-  height: var(--rate--size);
+  width: var(--rate--width, var(--rate--size, 1.5rem));
+  height: var(--rate--size, 1.5rem);
   display: inline-block;
   flex-shrink: 0;
   background-color: var(--rate--fill);

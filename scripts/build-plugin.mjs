@@ -1,7 +1,7 @@
 import postcss from "postcss"
 import postcssJs from "postcss-js"
 import tailwindcss from "@tailwindcss/postcss"
-import { buildUtilityMap, resolveCopy, applyPrefix } from "../index.js"
+import { SOURCE, buildUtilityMap, resolveCopy, applyPrefix } from "../index.js"
 import { writeFileSync, mkdirSync, readFileSync, readdirSync, statSync, existsSync } from "fs"
 import { fileURLToPath } from "url"
 import { dirname, join, basename, extname } from "path"
@@ -808,5 +808,11 @@ export default plugin.withOptions(
 `
 
 writeDist(join(distDir, "plugin.js"), pluginJs)
+
+// 8. The source CSS for frutjam/postcss (index.js), which hands it to the
+//    project's own Tailwind. One file without comments, as the package has no src/.
+console.log("\n[source.json]")
+writeDist(join(distDir, "source.json"), toJSON(Object.fromEntries(Object.entries(SOURCE).map(([path, css]) =>
+  [path, css.replace(/\r\n/g, "\n").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s+/gm, "")]))))
 
 console.log(`\n🎉 Plugin build complete!`)
