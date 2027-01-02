@@ -4,9 +4,13 @@ name: Test
 # the WCAG 2.2 AA sweep of every documented example and the app-shell suite
 # in Chromium, Firefox and WebKit. A doc page may claim AA only while the
 # sweep passes, so it runs on every change to the CSS or the docs.
+#
+# v4/tokens is the branch 4.0 is released from: push it, wait for this to pass
+# on Linux, and only then push the tag. The release workflow runs the same two
+# suites, but by then a failure means moving the tag.
 on:
   push:
-    branches: [main]
+    branches: [main, v4/tokens]
   pull_request:
   workflow_dispatch:
 
