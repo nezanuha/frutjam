@@ -147,6 +147,48 @@ inEngines("an input add-on fills its end of the field, in both directions", GROU
   }
 })
 
+/*
+ * WebKit gives the focus of a date or time input to its first segment, which
+ * is inside the input's own shadow tree: the input matches :focus-within, and
+ * not :focus-visible. That is Safari on a Mac, and WebKit on Linux. On Windows
+ * its build has plain text fields instead, so an element with a shadow tree of
+ * its own stands in for one, in every engine.
+ */
+const DATES = ["date", "time", "datetime-local", "month", "week"]
+inEngines("a date or time input has the focus ring, also when the browser focuses a part inside it", `<button id="start">Start</button>${DATES.map((type) => `
+  <input type="${type}" class="input" id="${type}"><label class="input" id="w-${type}"><input type="${type}" id="in-${type}"></label>
+  <div type="${type}" class="input" id="host-${type}"></div>`).join("")}<div class="input" id="host-other"></div>`, async (page) => {
+  await page.evaluate(() => {
+    for (const host of document.querySelectorAll("[id^=host-]")) host.attachShadow({ mode: "open" }).innerHTML = '<input value="01" style="all: unset; width: 3em">'
+  })
+  const ring = (id) => page.$eval(`#${id}`, (e) => { const s = getComputedStyle(e); return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor}` })
+  const active = () => page.evaluate(() => document.activeElement.id)
+  await page.focus("#date")
+  const want = await ring("date")
+  assert.match(want, /^solid 2px/)
+  await page.evaluate(() => document.activeElement.blur())
+  for (const type of DATES) {
+    for (const [target, drawn] of [[type, type], [`in-${type}`, `w-${type}`], [`host-${type}`, `host-${type}`]]) {
+      assert.match(await ring(drawn), /^none/, `${drawn}: no ring at rest`)
+      const { x, y, height } = await page.locator(`#${target}`).boundingBox()
+      const how = {
+        "by script": () => page.evaluate((id) => { const e = document.getElementById(id); (e.shadowRoot?.querySelector("input") ?? e).focus() }, target),
+        "by mouse": () => page.mouse.click(x + 18, y + height / 2),
+      }
+      for (const [name, focus] of Object.entries(how)) {
+        await focus()
+        assert.equal(await active(), target, `${target} takes the focus ${name}`)
+        assert.equal(await ring(drawn), want, `${drawn}: the ring, focused ${name}`)
+        if (drawn !== target) assert.match(await ring(target), /^none/, `${target}: the wrapper has the ring, not the input in it`)
+        await page.keyboard.press("Escape")
+        await page.evaluate(() => document.activeElement.blur())
+      }
+    }
+  }
+  await page.evaluate(() => document.querySelector("#host-other").shadowRoot.querySelector("input").focus())
+  assert.match(await ring("host-other"), /^none/, "only these types: another element answers for its own focus")
+})
+
 inEngines("the arrow of a select is at its end, clear of the text", `${["ltr", "rtl"].map((dir) => `<div dir="${dir}"><select class="select" data-d="${dir}"><option>One</option></select><div class="input"><select class="input-addon" data-d="${dir}"><option>One</option></select><input></div></div>`).join("")}`, async (page) => {
   const all = await page.$$eval("select", (els) => els.map((e) => { const s = getComputedStyle(e); return { dir: e.dataset.d, x: s.backgroundPositionX, left: parseFloat(s.paddingLeft), right: parseFloat(s.paddingRight), icon: parseFloat(s.backgroundSize) } }))
   for (const s of all) {

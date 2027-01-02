@@ -383,6 +383,15 @@ const PAGE_JS = `(() => {
     return rings;
   };
 
+  /**
+   * Is this the state keyboard focus puts el in? :focus-visible says so, but
+   * not in WebKit for a date or time input: it focuses the first segment,
+   * inside the input's shadow tree, where :focus-visible does not reach the
+   * input and :focus-within does. This only asks whether there is something
+   * to measure: the ring itself has to pass like any other.
+   */
+  const keyboardFocus = (el) => el.matches(':focus-visible, input:is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]):focus-within');
+
   const focus = () => {
     const els = [...document.querySelectorAll(FOCUSABLE)].filter((el) => el.tabIndex >= 0 && !el.disabled && !el.closest('[inert]') && !el.closest('dialog:not([open]), [popover]:not(:popover-open)'));
     const seen = [];
@@ -392,7 +401,7 @@ const PAGE_JS = `(() => {
       // Tab scrolls the focused element into view in every engine; focus()
       // does not in WebKit. Do what Tab does, and no more.
       el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      seen.push({ el, visible: el.matches(':focus-visible'), focused: snap(el) });
+      seen.push({ el, visible: keyboardFocus(el), focused: snap(el) });
       // 2.4.11, measured now, while the browser has scrolled it into view.
       const holderRects = [el, ...(el.labels ?? [])].filter((n) => n.checkVisibility({ opacityProperty: true, visibilityProperty: true })).map((n) => n.getBoundingClientRect()).filter((r) => r.width > 0 && r.height > 0);
       const s = seen[seen.length - 1];
@@ -482,7 +491,7 @@ const PAGE_JS = `(() => {
     return { n: list.length, out };
   };
 
-  window.__wcag = { text, nonText, focus, targets, over, ratio };
+  window.__wcag = { text, nonText, focus, keyboardFocus, targets, over, ratio };
 })()`;
 
 // ── Running it ────────────────────────────────────────────────────────────
@@ -518,7 +527,7 @@ async function pixelRing(page, id) {
     if (!rs.length) return null;
     const x = Math.max(0, Math.min(...rs.map((r) => r.left)) - 8), y = Math.max(0, Math.min(...rs.map((r) => r.top)) - 8);
     const r = Math.min(innerWidth, Math.max(...rs.map((r) => r.right)) + 8), b = Math.min(innerHeight, Math.max(...rs.map((r) => r.bottom)) + 8);
-    return r > x && b > y ? { x, y, width: r - x, height: b - y, visible: n.matches(':focus-visible') } : null;
+    return r > x && b > y ? { x, y, width: r - x, height: b - y, visible: window.__wcag.keyboardFocus(n) } : null;
   });
   if (!clip) return { fail: 'no focus indicator' };
   if (!clip.visible) return { unmeasured: ':focus-visible did not match' };

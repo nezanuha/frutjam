@@ -129,8 +129,17 @@
 
     /* Keyboard focus, on the field or on the input inside a wrapper. A text
        field shows it on click too: the browser treats typing as keyboard use. A
-       button or a select beside the input draws its own ring. */
-    &:where(:focus-visible, :has(:focus-visible:not(button, select, a))) {
+       button or a select beside the input draws its own ring.
+
+       Safari puts the focus of a date or time input on the day, month or hour
+       inside it, and :focus-visible does not reach the input from there;
+       :focus-within does. It adds nothing elsewhere: the other browsers show
+       the ring of these types on every focus. */
+    &:where(
+        :focus-visible, :has(:focus-visible:not(button, select, a)),
+        :is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]):focus-within,
+        :has(> :is([type="date"], [type="time"], [type="datetime-local"], [type="month"], [type="week"]):focus-within)
+    ) {
         outline: var(--focus-ring-width) solid var(--color-ring);
         outline-offset: var(--focus-ring-offset);
     }
